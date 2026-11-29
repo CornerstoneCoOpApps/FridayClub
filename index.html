@@ -301,7 +301,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 
-  <script>
+<script>
     if (!Array.prototype.at) { Array.prototype.at = function(n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; if (n < 0 || n >= this.length) return undefined; return this.slice(n, n + 1).pop(); }; }
 
     // ==========================================
@@ -326,7 +326,6 @@
 
     function playSoundFX(type) { if (audioMap[type]) { audioMap[type].currentTime = 0; audioMap[type].play().catch(e => console.log("Audio blocked.")); } }
 
-    // 🔥 DELAYED AUDIO SYNC TO PREVENT BOOT FREEZE
     function syncCustomAudio() {
         fetch(FB_BASE_URL + "customAudioData.json")
         .then(res => res.json())
@@ -341,19 +340,15 @@
         }).catch(e => console.log("No custom audio found."));
     }
 
-    // 🛡️ THE WRITER: Uses Instant VIP Speed if it has a token, otherwise uses the proxy
     function proxyFirebaseWrite(path, method, payload) {
         if (!projectorSessionPin) return; 
-        
         if (!sessionToken) sessionToken = sessionStorage.getItem('sessionToken');
-        
         if (sessionToken) {
             let options = { method: method, headers: { 'Content-Type': 'application/json' } };
             if (payload !== undefined) options.body = JSON.stringify(payload);
             fetch(FB_BASE_URL + path + "?auth=" + sessionToken, options);
             return;
         }
-
         let body = { action: 'secureFirebaseWrite', pin: projectorSessionPin, path: path, method: method };
         if (payload !== undefined) body.payload = payload;
         fetch(API_URL, { method: 'POST', body: JSON.stringify(body) });
@@ -368,7 +363,6 @@
             let url = API_URL + "?action=" + action;
             if (params) { for (let key in params) url += "&" + key + "=" + encodeURIComponent(params[key]); }
             let successCb = this._onSuccess; let failureCb = this._onFailure;
-            
             fetch(url).then(res => res.json()).then(data => {
                 if (data.error && failureCb) failureCb(data.error);
                 else if (successCb) {
@@ -408,22 +402,15 @@
     
     let editMode = false; let draggedBox = null; let offsetX = 0; let offsetY = 0;
 
-    function saveToCloud(path, dataObj) { 
-        proxyFirebaseWrite("boxes/" + path + ".json", 'PUT', dataObj);
-    }
+    function saveToCloud(path, dataObj) { proxyFirebaseWrite("boxes/" + path + ".json", 'PUT', dataObj); }
 
-    // ==========================================
-    // 🔐 TV INTRO GATE VERIFICATION
-    // ==========================================
     function verifyGatePin() {
         let pin = document.getElementById('gate-pin-input').value;
         if (!pin) return;
         let btn = document.getElementById('gate-btn');
         btn.innerText = "VERIFYING...";
         
-        fetch(API_URL + "?action=verifyPin&pin=" + pin)
-        .then(r => r.json())
-        .then(res => {
+        fetch(API_URL + "?action=verifyPin&pin=" + pin).then(r => r.json()).then(res => {
             if (res.success) {
                 sessionStorage.setItem('hostPin', pin);
                 sessionStorage.setItem('hostName', res.name);
@@ -439,49 +426,28 @@
     }
 
     function unlockProjectorGate(pin, name) {
-        projectorSessionPin = pin;
-        sessionToken = sessionStorage.getItem('sessionToken'); 
+        projectorSessionPin = pin; sessionToken = sessionStorage.getItem('sessionToken'); 
         let gate = document.getElementById('tv-intro-gate');
-        if(gate) {
-            gate.classList.add('unlocked');
-            setTimeout(() => gate.style.display = 'none', 1500);
-        }
-        showToast("WELCOME, " + (name || "HOST").toUpperCase(), true);
-        playSoundFX('celebrate');
+        if(gate) { gate.classList.add('unlocked'); setTimeout(() => gate.style.display = 'none', 1500); }
+        showToast("WELCOME, " + (name || "HOST").toUpperCase(), true); playSoundFX('celebrate');
     }
 
-    // ==========================================
-    // 📻 THE RECEIVER: FIREBASE LISTENER LOGIC
-    // ==========================================
-    let remoteListenerActive = true; 
-    let remoteTimer = null; let lastCommandTime = Date.now();
-
+    let remoteListenerActive = true; let remoteTimer = null; let lastCommandTime = Date.now();
     function startRemoteListener() {
         if (remoteTimer) clearInterval(remoteTimer);
         remoteTimer = setInterval(() => {
-            fetch(FB_BASE_URL + "remoteCommand.json")
-            .then(res => res.json())
-            .then(cmd => {
+            fetch(FB_BASE_URL + "remoteCommand.json").then(res => res.json()).then(cmd => {
                 if (!cmd) return;
                 if (cmd.timestamp > lastCommandTime) {
                     lastCommandTime = cmd.timestamp;
-
-                    if (cmd.token && sessionToken !== cmd.token) {
-                        sessionToken = cmd.token;
-                        sessionStorage.setItem('sessionToken', sessionToken);
-                    }
-
+                    if (cmd.token && sessionToken !== cmd.token) { sessionToken = cmd.token; sessionStorage.setItem('sessionToken', sessionToken); }
                     let gate = document.getElementById('tv-intro-gate');
-                    if (gate && gate.style.display !== 'none' && !gate.classList.contains('unlocked')) {
-                        sessionStorage.setItem('hostPin', cmd.pin);
-                        unlockProjectorGate(cmd.pin, "HOST");
-                    }
+                    if (gate && gate.style.display !== 'none' && !gate.classList.contains('unlocked')) { sessionStorage.setItem('hostPin', cmd.pin); unlockProjectorGate(cmd.pin, "HOST"); }
                     
                     if (cmd.type === 'sound') playSoundFX(cmd.action);
                     else if (cmd.type === 'stage') {
                         if (cmd.action === 'navMembers') window.top.location.href = "MembersDraw.html";
                         if (cmd.action === 'navFriday') window.top.location.href = "https://cornerstonecoopapps.github.io/FridayClub/";
-                        
                         if (cmd.action === 'spinWheel') triggerSpinAction();
                         if (cmd.action === 'triggerVAR') triggerVAR();
                         if (cmd.action === 'toggleBox') toggleBoxStage();
@@ -493,11 +459,7 @@
                     else if (cmd.type === 'box') {
                         if (cmd.action.startsWith('select|')) openPrizeBox(parseInt(cmd.action.split('|')[1]));
                         else if (cmd.action === 'autoReveal') attemptReveal();
-                        else if (cmd.action === 'clearBoard') { 
-                            openedBoxes = {}; 
-                            proxyFirebaseWrite("boxes/opened.json", 'DELETE');
-                            renderBoxGrid(); 
-                        }
+                        else if (cmd.action === 'clearBoard') { openedBoxes = {}; proxyFirebaseWrite("boxes/opened.json", 'DELETE'); renderBoxGrid(); }
                         else if (cmd.action === 'manualAward') executeReveal(cmd.desc, cmd.isCash, cmd.isPint, cmd.pin, null);
                     }
                     else if (cmd.type === 'wheel') {
@@ -508,12 +470,9 @@
                              sendPrize(cmd.prizeType, cmd.pin); 
                         }
                     }
-                    // 🔥 NEW: Add Admin listener so the projector fetches the undo list!
                     else if (cmd.type === 'admin') {
                         if (cmd.action === 'requestWinners') {
-                            google.script.run.withSuccessHandler(data => {
-                                proxyFirebaseWrite("admin/winners.json", 'PUT', data);
-                            }).getTodayWinnersForRemote();
+                            google.script.run.withSuccessHandler(data => { proxyFirebaseWrite("admin/winners.json", 'PUT', data); }).getTodayWinnersForRemote();
                         }
                     }
                 }
@@ -521,105 +480,19 @@
         }, 500);
     }
 
-    // ==========================================
-    // 🛠️ DRAGGABLE BOX EDITOR & KEYBINDS
-    // ==========================================
     document.addEventListener('keydown', function(event) { 
         var target = event.target || event.srcElement; if (target.tagName.toUpperCase() === 'INPUT') return;
-        
         if (event.key === 'E' || event.key === 'e') { toggleEditMode(); return; }
         if (event.key === 'S' || event.key === 's') { saveBoxPositions(); return; }
         if (event.key === 'H' || event.key === 'h') { document.getElementById('hydration-break-overlay').classList.toggle('active'); return; }
         if (event.key === 'B' || event.key === 'b') { toggleBoxStage(); return; }
         if (event.key === 'V' || event.key === 'v') { triggerVAR(); return; }
-        
         if (event.code === 'Space' || event.code === 'Enter') { 
             let gate = document.getElementById('tv-intro-gate');
-            if(!gate || gate.style.display === 'none') {
-                event.preventDefault(); triggerSpinAction(); 
-            }
+            if(!gate || gate.style.display === 'none') { event.preventDefault(); triggerSpinAction(); }
         }
     });
 
-    function toggleEditMode() {
-        if(document.getElementById('open-box-overlay').style.opacity === '0' || !document.getElementById('open-box-overlay').classList.contains('active')) return;
-        editMode = !editMode;
-        const container = document.getElementById('gate-wheel-container');
-        if (editMode) {
-            container.classList.add('editing');
-            document.querySelectorAll('.mapped-door').forEach(box => {
-                box.style.cursor = "move";
-                box.onmousedown = startDrag;
-            });
-        } else {
-            container.classList.remove('editing');
-            document.querySelectorAll('.mapped-door').forEach(box => {
-                box.style.cursor = "pointer";
-                box.onmousedown = null;
-            });
-            renderBoxGrid(); 
-        }
-    }
-
-    function startDrag(e) {
-        if (!editMode) return;
-        draggedBox = this;
-        const rect = draggedBox.getBoundingClientRect();
-        offsetX = e.clientX - rect.left;
-        offsetY = e.clientY - rect.top;
-        document.onmousemove = dragBox;
-        document.onmouseup = stopDrag;
-    }
-
-    function dragBox(e) {
-        if (!draggedBox) return;
-        const container = document.getElementById('gate-wheel-container');
-        const rect = container.getBoundingClientRect();
-        
-        let newLeft = e.clientX - rect.left - offsetX;
-        let newTop = e.clientY - rect.top - offsetY;
-
-        let leftPct = (newLeft / rect.width) * 100;
-        let topPct = (newTop / rect.height) * 100;
-
-        draggedBox.style.left = leftPct + "%";
-        draggedBox.style.top = topPct + "%";
-    }
-
-    function stopDrag() {
-        draggedBox = null;
-        document.onmousemove = null;
-        document.onmouseup = null;
-    }
-
-    function saveBoxPositions() {
-        if (!editMode) return;
-        let newDoorMap = {};
-        document.querySelectorAll('.mapped-door').forEach(box => {
-            let id = parseInt(box.id.replace('pbox-', ''));
-            newDoorMap[id] = {
-                t: parseFloat(box.style.top),
-                l: parseFloat(box.style.left),
-                w: doorMap[id].w, 
-                h: doorMap[id].h
-            };
-        });
-        doorMap = newDoorMap; 
-        saveToCloud("doorMap", doorMap);
-        
-        const container = document.getElementById('gate-wheel-container');
-        container.classList.remove('editing');
-        editMode = false;
-        
-        document.querySelectorAll('.mapped-door').forEach(box => {
-            box.style.cursor = "pointer";
-            box.onmousedown = null;
-        });
-    }
-
-    // ==========================================
-    // 🎁 GATE WHEEL LOGIC
-    // ==========================================
     let currentOpenBox = null;
     function toggleBoxStage() {
         const boxOverlay = document.getElementById('open-box-overlay');
@@ -641,11 +514,17 @@
                     if (cloudData.doorMap) doorMap = cloudData.doorMap; 
                 }
                 renderBoxGrid();
+                
+                // 🔥 SHOW THE LIVE CALIBRATION PANEL ONLY WHEN BOX STAGE OPENS
+                if(document.getElementById('live-3d-controls')) document.getElementById('live-3d-controls').style.display = 'block';
             }).catch(e => renderBoxGrid()); 
         } else { 
             container.querySelectorAll('.mapped-door, .edit-mode-indicator, h2').forEach(el => el.remove());
             container.classList.remove('zoomed');
             if(editMode) toggleEditMode(); 
+            
+            // 🔥 HIDE CALIBRATION PANEL
+            if(document.getElementById('live-3d-controls')) document.getElementById('live-3d-controls').style.display = 'none';
         }
     }
 
@@ -677,7 +556,7 @@
         if (!box.classList.contains('selected')) {
             document.querySelectorAll('.mapped-door').forEach(d => d.classList.remove('selected'));
             box.classList.add('selected'); currentOpenBox = i; playSoundFX('drumroll');
-            document.getElementById('gate-wheel-container').classList.add('zoomed'); // 🔥 3D ZOOM!
+            document.getElementById('gate-wheel-container').classList.add('zoomed'); 
         }
     }
 
@@ -710,7 +589,7 @@
         if(customSound && customSound !== "DEFAULT") { playSoundFX(customSound); } 
         else { if (isCash || isPint) playSoundFX('celebrate'); else playSoundFX('sad'); }
 
-        document.getElementById('gate-wheel-container').classList.remove('zoomed'); // Unzoom
+        document.getElementById('gate-wheel-container').classList.remove('zoomed'); 
         if (typeof winningPlayer !== 'undefined' && winningPlayer && winningPlayer.id) {
             let pType = 'CUSTOM'; let pAmt = desc;
             if (isCash) { pType = 'PHYSICAL_CASH'; pAmt = desc.replace(/[^\d.-]/g, ''); } else if (isPint) { pType = 'PINT'; pAmt = desc.replace(/[^\d.-]/g, '') || "1"; }
@@ -721,25 +600,48 @@
         }
         currentOpenBox = null;
     }
+    
+    function toggleEditMode() {
+        if(document.getElementById('open-box-overlay').style.opacity === '0' || !document.getElementById('open-box-overlay').classList.contains('active')) return;
+        editMode = !editMode;
+        const container = document.getElementById('gate-wheel-container');
+        if (editMode) {
+            container.classList.add('editing');
+            document.querySelectorAll('.mapped-door').forEach(box => { box.style.cursor = "move"; box.onmousedown = startDrag; });
+        } else {
+            container.classList.remove('editing');
+            document.querySelectorAll('.mapped-door').forEach(box => { box.style.cursor = "pointer"; box.onmousedown = null; });
+            renderBoxGrid(); 
+        }
+    }
+    function startDrag(e) { if (!editMode) return; draggedBox = this; const rect = draggedBox.getBoundingClientRect(); offsetX = e.clientX - rect.left; offsetY = e.clientY - rect.top; document.onmousemove = dragBox; document.onmouseup = stopDrag; }
+    function dragBox(e) { if (!draggedBox) return; const container = document.getElementById('gate-wheel-container'); const rect = container.getBoundingClientRect(); let newLeft = e.clientX - rect.left - offsetX; let newTop = e.clientY - rect.top - offsetY; let leftPct = (newLeft / rect.width) * 100; let topPct = (newTop / rect.height) * 100; draggedBox.style.left = leftPct + "%"; draggedBox.style.top = topPct + "%"; }
+    function stopDrag() { draggedBox = null; document.onmousemove = null; document.onmouseup = null; }
+    function saveBoxPositions() {
+        if (!editMode) return;
+        let newDoorMap = {};
+        document.querySelectorAll('.mapped-door').forEach(box => { let id = parseInt(box.id.replace('pbox-', '')); newDoorMap[id] = { t: parseFloat(box.style.top), l: parseFloat(box.style.left), w: doorMap[id].w, h: doorMap[id].h }; });
+        doorMap = newDoorMap; proxyFirebaseWrite("boxes/doorMap.json", 'PUT', doorMap);
+        const container = document.getElementById('gate-wheel-container'); container.classList.remove('editing'); editMode = false;
+        document.querySelectorAll('.mapped-door').forEach(box => { box.style.cursor = "pointer"; box.onmousedown = null; });
+    }
 
     // ==========================================
-    // ⚙️ CORE GAME LOGIC
+    // ⚙️ LIVE 3D CALIBRATION ENGINE
     // ==========================================
-    function startConfetti() { const canvas = document.getElementById('confetti-canvas'); const ctx = canvas.getContext('2d'); canvas.width = window.innerWidth; canvas.height = window.innerHeight; particles = []; const colors = ['#ffd700', '#ff5252', '#ffffff', '#00f2fe']; for(let i=0; i<100; i++) { particles.push({ x: window.innerWidth / 2, y: window.innerHeight / 2, vx: (Math.random() - 0.5) * 20, vy: (Math.random() - 0.5) * 20 - 5, color: colors.at(Math.floor(Math.random() * colors.length)), size: Math.random() * 25 + 15, drag: 0.95, gravity: 0.5 }); } if(confettiLoop) cancelAnimationFrame(confettiLoop); function render() { ctx.clearRect(0, 0, canvas.width, canvas.height); let active = false; particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.vx *= p.drag; p.vy *= p.drag; if(p.y < canvas.height + p.size) active = true; ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.size, p.size); }); if(active) confettiLoop = requestAnimationFrame(render); else ctx.clearRect(0,0, canvas.width, canvas.height); } render(); }
-    
     function init3DBox() {
         const container = document.getElementById('gate-wheel-container');
         if (!container || boxRenderer) return; 
         
         boxScene = new THREE.Scene();
         boxCamera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
-        boxCamera.position.set(0, 0, 15); // Distance from the model
+        boxCamera.position.set(0, 0, 15); 
 
         boxRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
         boxRenderer.setSize(container.clientWidth, container.clientHeight);
         
         boxRenderer.domElement.style.position = 'absolute';
-        boxRenderer.domElement.style.zIndex = '-1'; // Behind HTML doors
+        boxRenderer.domElement.style.zIndex = '-1'; 
         boxRenderer.domElement.style.top = '0';
         boxRenderer.domElement.style.left = '0';
         container.appendChild(boxRenderer.domElement);
@@ -756,15 +658,19 @@
         const loader = new THREE.GLTFLoader();
         loader.load(BOX_URL, function(gltf) {
             boxModel = gltf.scene;
-            boxModel.scale.set(1, 1, 1); 
             
+            // Center the model's pivot
             const box3 = new THREE.Box3().setFromObject(boxModel);
             const center = box3.getCenter(new THREE.Vector3());
             boxModel.position.x += (boxModel.position.x - center.x);
             boxModel.position.y += (boxModel.position.y - center.y);
             boxModel.position.z += (boxModel.position.z - center.z);
             
+            // Set initial defaults
+            boxModel.scale.set(50, 50, 50); // Bumped default up because it was tiny!
+            
             boxScene.add(boxModel);
+            buildLiveCalibrationPanel();
             animate3DBox();
         });
     }
@@ -772,13 +678,64 @@
     function animate3DBox() {
         requestAnimationFrame(animate3DBox);
         if (boxModel) {
-            boxModel.position.y = Math.sin(Date.now() * 0.001) * 0.05; // Gentle float
+            // Apply Live Slider Values
+            const scale = document.getElementById('scale-slider') ? parseFloat(document.getElementById('scale-slider').value) : 50;
+            const posX = document.getElementById('posx-slider') ? parseFloat(document.getElementById('posx-slider').value) : 0;
+            const posY = document.getElementById('posy-slider') ? parseFloat(document.getElementById('posy-slider').value) : 0;
+            const rotX = document.getElementById('rotx-slider') ? parseFloat(document.getElementById('rotx-slider').value) : 0;
+            const rotY = document.getElementById('roty-slider') ? parseFloat(document.getElementById('roty-slider').value) : 0;
+
+            boxModel.scale.set(scale, scale, scale);
+            boxModel.position.x = posX;
+            boxModel.position.y = posY + (Math.sin(Date.now() * 0.001) * 0.05); // Include the hover effect
+            boxModel.rotation.x = rotX;
+            boxModel.rotation.y = rotY;
         }
         boxRenderer.render(boxScene, boxCamera);
     }
     
-    setTimeout(init3DBox, 2000); // Give the DOM a moment to load before injecting 3D
+    // 🔥 INJECT THE CALIBRATION UI
+    function buildLiveCalibrationPanel() {
+        const panel = document.createElement('div');
+        panel.id = 'live-3d-controls';
+        panel.style.cssText = "position:fixed; top:20px; left:20px; background:rgba(0,0,0,0.8); padding:15px; border-radius:10px; border:2px solid #ffd700; color:#fff; font-family:sans-serif; font-size:14px; z-index:999999; display:none; width:200px;";
+        
+        panel.innerHTML = `
+            <div style="color:#ffd700; font-weight:bold; margin-bottom:10px; text-align:center;">3D CALIBRATION</div>
+            <label>Scale: <span id="scale-val">50</span></label><br>
+            <input type="range" id="scale-slider" min="1" max="500" value="50" style="width:100%"><br><br>
+            
+            <label>Pos X (Left/Right): <span id="posx-val">0</span></label><br>
+            <input type="range" id="posx-slider" min="-10" max="10" step="0.1" value="0" style="width:100%"><br><br>
+            
+            <label>Pos Y (Up/Down): <span id="posy-val">0</span></label><br>
+            <input type="range" id="posy-slider" min="-10" max="10" step="0.1" value="0" style="width:100%"><br><br>
+            
+            <label>Rotate X (Tilt): <span id="rotx-val">0</span></label><br>
+            <input type="range" id="rotx-slider" min="-3.14" max="3.14" step="0.01" value="0" style="width:100%"><br><br>
+            
+            <label>Rotate Y (Spin): <span id="roty-val">0</span></label><br>
+            <input type="range" id="roty-slider" min="-3.14" max="3.14" step="0.01" value="0" style="width:100%"><br>
+            
+            <div style="font-size:10px; color:#aaa; margin-top:10px; text-align:center;">Dial it in, take a screenshot of the numbers, and hide this panel!</div>
+        `;
+        document.body.appendChild(panel);
 
+        // Update labels live
+        ['scale', 'posx', 'posy', 'rotx', 'roty'].forEach(id => {
+            document.getElementById(id+'-slider').addEventListener('input', function(e) {
+                document.getElementById(id+'-val').innerText = e.target.value;
+            });
+        });
+    }
+
+    setTimeout(init3DBox, 2000); 
+
+    // ==========================================
+    // ⚙️ CORE WHEEL LOGIC
+    // ==========================================
+    function startConfetti() { const canvas = document.getElementById('confetti-canvas'); const ctx = canvas.getContext('2d'); canvas.width = window.innerWidth; canvas.height = window.innerHeight; particles = []; const colors = ['#ffd700', '#ff5252', '#ffffff', '#00f2fe']; for(let i=0; i<100; i++) { particles.push({ x: window.innerWidth / 2, y: window.innerHeight / 2, vx: (Math.random() - 0.5) * 20, vy: (Math.random() - 0.5) * 20 - 5, color: colors.at(Math.floor(Math.random() * colors.length)), size: Math.random() * 25 + 15, drag: 0.95, gravity: 0.5 }); } if(confettiLoop) cancelAnimationFrame(confettiLoop); function render() { ctx.clearRect(0, 0, canvas.width, canvas.height); let active = false; particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.vx *= p.drag; p.vy *= p.drag; if(p.y < canvas.height + p.size) active = true; ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.size, p.size); }); if(active) confettiLoop = requestAnimationFrame(render); else ctx.clearRect(0,0, canvas.width, canvas.height); } render(); }
+    
     window.onload = function() { 
         document.getElementById('spin-btn').disabled = true; setTimeout(() => { document.body.classList.remove('intro-mode'); }, 1500); 
         initMarqueeLights(); 
@@ -796,7 +753,6 @@
             if (gate) gate.style.display = 'none'; 
         }
         
-        // 🔥 DELAYED AUDIO FETCH (No Boot Freezes!)
         setTimeout(syncCustomAudio, 2500);
 
         fetch(FB_BASE_URL + "players.json").then(res => res.json()).then(data => {
@@ -917,7 +873,6 @@
         setTimeout(function(){ x.className = x.className.replace("show", ""); }, 4000);
     }
 
-    // 🔥 THE FIX: Now safely accepts PHYSICAL_CASH and bypasses the till logic 
     function sendPrize(type, pinOverride) { 
       let activePin = pinOverride;
       
@@ -986,5 +941,7 @@
     function archiveReport() { const btn = document.getElementById('btn-archive'); btn.innerText = "SAVED (Check Sheet)"; btn.disabled = true; }
     function closeReport() { document.getElementById('report-overlay').style.display='none'; document.getElementById('global-dimmer').style.display='none'; }
   </script>
+</body>
+</html>
 </body>
 </html>
