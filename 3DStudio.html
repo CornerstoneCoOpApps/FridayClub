@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Friday Club 3D Test Studio</title>
+  <style>
+    body { background-color: #1a0101; color: white; font-family: sans-serif; margin: 0; overflow: hidden; height: 100vh; display: flex; align-items: center; justify-content: center; }
+    #cabinet { width: 100vw; height: 100vh; position: relative; }
+    #live-3d-controls { position:fixed; top:20px; left:20px; background:rgba(0,0,0,0.8); padding:15px; border-radius:10px; border:2px solid #ffd700; z-index:999999; width:250px; }
+    #live-3d-controls label { display: block; margin-top: 10px; font-size: 12px; color: #ccc; }
+    input[type=range] { width: 100%; }
+  </style>
+</head>
+<body>
+
+  <!-- The 3D Canvas Container -->
+  <div id="cabinet"></div>
+
+  <!-- The Control Panel -->
+  <div id="live-3d-controls">
+      <div style="color:#ffd700; font-weight:bold; margin-bottom:10px; text-align:center;">3D STUDIO DEBUGGER</div>
+      
+      <label>Scale: <span id="scale-val">50</span></label>
+      <input type="range" id="scale-slider" min="1" max="500" value="50">
+      
+      <label>Pos X (Left/Right): <span id="posx-val">0</span></label>
+      <input type="range" id="posx-slider" min="-15" max="15" step="0.1" value="0">
+      
+      <label>Pos Y (Up/Down): <span id="posy-val">-3.5</span></label>
+      <input type="range" id="posy-slider" min="-15" max="15" step="0.1" value="-3.5">
+      
+      <label>Rotate X (Tilt): <span id="rotx-val">0</span></label>
+      <input type="range" id="rotx-slider" min="-3.14" max="3.14" step="0.01" value="0">
+      
+      <label>Rotate Y (Spin): <span id="roty-val">0</span></label>
+      <input type="range" id="roty-slider" min="-3.14" max="3.14" step="0.01" value="0">
+  </div>
+
+  <!-- Three.js Engine -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+
+  <script>
+    let scene, camera, renderer, boxModel;
+    const BOX_URL = "https://raw.githubusercontent.com/CornerstoneCoOpApps/FridayClub/refs/heads/main/Open%20The%20Box.glb";
+
+    function initStudio() {
+        const container = document.getElementById('cabinet');
+        
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+        camera.position.set(0, 0, 15); 
+
+        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        container.appendChild(renderer.domElement);
+
+        // Standard Studio Lighting
+        scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+        
+        const mainLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        mainLight.position.set(5, 10, 7);
+        scene.add(mainLight);
+        
+        const fillLight = new THREE.DirectionalLight(0xffaa55, 0.5);
+        fillLight.position.set(-5, 0, 5);
+        scene.add(fillLight);
+
+        // Load the Model
+        const loader = new THREE.GLTFLoader();
+        loader.load(BOX_URL, function(gltf) {
+            boxModel = gltf.scene;
+            
+            // 🔥 THE VANISHING FIX: Tell Three.js to NEVER hide this object
+            boxModel.traverse(function(child) {
+                if (child.isMesh) {
+                    child.frustumCulled = false;
+                }
+            });
+
+            // Center the pivot
+            const box3 = new THREE.Box3().setFromObject(boxModel);
+            const center = box3.getCenter(new THREE.Vector3());
+            boxModel.position.x -= center.x;
+            boxModel.position.y -= center.y;
+            boxModel.position.z -= center.z;
+            
+            scene.add(boxModel);
+            animateStudio();
+        }, undefined, function(error) {
+            console.error("Error loading model:", error);
+            alert("Failed to load model from GitHub.");
+        });
+
+        // Wire up UI Sliders
+        ['scale', 'posx', 'posy', 'rotx', 'roty'].forEach(id => {
+            document.getElementById(id+'-slider').addEventListener('input', function(e) {
+                document.getElementById(id+'-val').innerText = e.target.value;
+            });
+        });
+    }
+
+    function animateStudio() {
+        requestAnimationFrame(animateStudio);
+        if (boxModel) {
+            const scale = parseFloat(document.getElementById('scale-slider').value);
+            boxModel.scale.set(scale, scale, scale);
+            boxModel.position.x = parseFloat(document.getElementById('posx-slider').value);
+            boxModel.position.y = parseFloat(document.getElementById('posy-slider').value);
+            boxModel.rotation.x = parseFloat(document.getElementById('rotx-slider').value);
+            boxModel.rotation.y = parseFloat(document.getElementById('roty-slider').value);
+        }
+        renderer.render(scene, camera);
+    }
+    
+    initStudio();
+  </script>
+</body>
+</html>
