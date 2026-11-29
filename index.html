@@ -138,14 +138,14 @@
     }
     #open-box-overlay.active { opacity: 1; pointer-events: auto; }
     
-    /* 🔥 THE BOX CONTAINER SIZING (Shrunk for Chromebooks) */
+    /* 🔥 THE BOX CONTAINER SIZING (Shrunk for Chromebooks + 3D Zoom enabled) */
     .gate-wheel-container { 
-      position: relative; width: 90vw; max-width: 850px; /* Reduced from 1100px to fit perfectly */
+      position: relative; width: 90vw; max-width: 850px; 
       aspect-ratio: 1.33 / 1; 
-      background-image: url('https://raw.githubusercontent.com/CornerstoneCoOpApps/appassets/refs/heads/main/GateWheel.png'); background-size: contain; background-repeat: no-repeat; background-position: center; 
-      margin-top: 20px; transition: border 0.3s; 
-      /* filter: blur(5px); <-- Uncomment this line and change the number to blur the box itself if needed */
+      /* Background image removed so the 3D model shows through! */
+      margin-top: 20px; transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1), border 0.3s; 
     }
+    .gate-wheel-container.zoomed { transform: scale(1.4) translateY(5%); }
     
     .mapped-door { position: absolute; cursor: pointer; border: 2px solid transparent; border-radius: 6px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
     .mapped-door.selected { border-color: #ffd700; box-shadow: 0 0 25px rgba(255, 215, 0, 0.9); background: rgba(255, 215, 0, 0.3); animation: pulse 0.8s infinite alternate; }
@@ -252,7 +252,6 @@
       <div class="control-row">
         <span class="control-label">CASH</span>
         <div class="input-wrapper"><span class="currency-symbol">£</span><input type="number" id="cashInput" class="control-input" value="" onfocus="this.value=''"></div>
-        <!-- 🔥 LOGS PHYSICAL CASH EXPLICITLY -->
         <button class="control-btn btn-cash" id="btnCash" onclick="sendPrize('PHYSICAL_CASH')">LOG CASH</button>
       </div>
       <div class="control-row">
@@ -297,6 +296,10 @@
     </div>
     <button style="margin-top: 20px; background: rgba(255,255,255,0.1); color: #fff; padding: 10px 30px; border: 1px solid #555; border-radius: 30px; cursor: pointer; font-family: 'Oswald';" onclick="toggleBoxStage()">CLOSE SCREEN (B)</button>
   </div>
+
+  <!-- 🔥 THREE.JS ENGINE (For 3D Box Stage) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 
   <script>
     if (!Array.prototype.at) { Array.prototype.at = function(n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; if (n < 0 || n >= this.length) return undefined; return this.slice(n, n + 1).pop(); }; }
@@ -397,7 +400,12 @@
     let knownFirebaseKeys = new Set(); let idleSpinFrame = null; let idleTop = -65; let lastWinningScroll = 0; 
 
     let doorMap = { 1: { t: 53.5, l: 44.5, w: 11, h: 18 }, 2: { t: 43, l: 69, w: 11, h: 15 }, 3: { t: 43, l: 20, w: 11, h: 15 }, 4: { t: 26, l: 69, w: 11, h: 15 }, 5: { t: 77, l: 69, w: 11, h: 15 }, 6: { t: 41, l: 44.5, w: 11, h: 11 }, 7: { t: 41, l: 56, w: 11, h: 11 }, 8: { t: 26, l: 20, w: 11, h: 15 }, 9: { t: 73, l: 56, w: 11, h: 11 }, 10: { t: 73, l: 33, w: 11, h: 11 }, 11: { t: 60, l: 69, w: 11, h: 15 }, 12: { t: 60, l: 20, w: 11, h: 15 }, 13: { t: 73, l: 44.5, w: 11, h: 11 }, 14: { t: 41, l: 33, w: 11, h: 11 }, 15: { t: 77, l: 20, w: 11, h: 15 } };
+    
+    // 🔥 3D Setup Variables
     let openedBoxes = {}; let prefilledBoxes = {};
+    let boxScene, boxCamera, boxRenderer, boxModel;
+    const BOX_URL = "https://raw.githubusercontent.com/CornerstoneCoOpApps/FridayClub/refs/heads/main/Open%20The%20Box.glb";
+    
     let editMode = false; let draggedBox = null; let offsetX = 0; let offsetY = 0;
 
     function saveToCloud(path, dataObj) { 
@@ -458,7 +466,6 @@
                 if (cmd.timestamp > lastCommandTime) {
                     lastCommandTime = cmd.timestamp;
 
-                    // 🔥 MAGIC FIX: Catch the VIP Token from the remote!
                     if (cmd.token && sessionToken !== cmd.token) {
                         sessionToken = cmd.token;
                         sessionStorage.setItem('sessionToken', sessionToken);
@@ -617,9 +624,16 @@
     function toggleBoxStage() {
         const boxOverlay = document.getElementById('open-box-overlay');
         const isShowing = boxOverlay.classList.toggle('active');
+        const container = document.getElementById('gate-wheel-container');
         if (isShowing) {
             playSoundFX('boxIntro'); currentOpenBox = null;
-            document.getElementById('gate-wheel-container').innerHTML = '<h2 style="color:#fff; text-align:center; margin-top:20%;">Syncing with Cloud...</h2>';
+            container.querySelectorAll('.mapped-door, .edit-mode-indicator, h2').forEach(el => el.remove());
+            
+            let h2 = document.createElement('h2');
+            h2.style = "color:#fff; text-align:center; margin-top:20%; position:relative; z-index:10;";
+            h2.innerText = "Syncing with Cloud...";
+            container.appendChild(h2);
+            
             fetch(FB_BASE_URL + "boxes.json").then(res => res.json()).then(cloudData => {
                 if (cloudData) { 
                     if (cloudData.opened) openedBoxes = cloudData.opened; 
@@ -629,14 +643,16 @@
                 renderBoxGrid();
             }).catch(e => renderBoxGrid()); 
         } else { 
-            document.getElementById('gate-wheel-container').innerHTML = ''; 
+            container.querySelectorAll('.mapped-door, .edit-mode-indicator, h2').forEach(el => el.remove());
+            container.classList.remove('zoomed');
             if(editMode) toggleEditMode(); 
         }
     }
 
     function renderBoxGrid() {
-        const container = document.getElementById('gate-wheel-container'); container.innerHTML = ''; 
-        // Re-add edit indicator
+        const container = document.getElementById('gate-wheel-container');
+        container.querySelectorAll('.mapped-door, .edit-mode-indicator, h2').forEach(el => el.remove());
+        
         let ind = document.createElement('div'); ind.className = 'edit-mode-indicator'; ind.innerText = "EDIT MODE ACTIVE (Press 'S' to Save)";
         container.appendChild(ind);
 
@@ -661,6 +677,7 @@
         if (!box.classList.contains('selected')) {
             document.querySelectorAll('.mapped-door').forEach(d => d.classList.remove('selected'));
             box.classList.add('selected'); currentOpenBox = i; playSoundFX('drumroll');
+            document.getElementById('gate-wheel-container').classList.add('zoomed'); // 🔥 3D ZOOM!
         }
     }
 
@@ -693,6 +710,7 @@
         if(customSound && customSound !== "DEFAULT") { playSoundFX(customSound); } 
         else { if (isCash || isPint) playSoundFX('celebrate'); else playSoundFX('sad'); }
 
+        document.getElementById('gate-wheel-container').classList.remove('zoomed'); // Unzoom
         if (typeof winningPlayer !== 'undefined' && winningPlayer && winningPlayer.id) {
             let pType = 'CUSTOM'; let pAmt = desc;
             if (isCash) { pType = 'PHYSICAL_CASH'; pAmt = desc.replace(/[^\d.-]/g, ''); } else if (isPint) { pType = 'PINT'; pAmt = desc.replace(/[^\d.-]/g, '') || "1"; }
@@ -709,6 +727,58 @@
     // ==========================================
     function startConfetti() { const canvas = document.getElementById('confetti-canvas'); const ctx = canvas.getContext('2d'); canvas.width = window.innerWidth; canvas.height = window.innerHeight; particles = []; const colors = ['#ffd700', '#ff5252', '#ffffff', '#00f2fe']; for(let i=0; i<100; i++) { particles.push({ x: window.innerWidth / 2, y: window.innerHeight / 2, vx: (Math.random() - 0.5) * 20, vy: (Math.random() - 0.5) * 20 - 5, color: colors.at(Math.floor(Math.random() * colors.length)), size: Math.random() * 25 + 15, drag: 0.95, gravity: 0.5 }); } if(confettiLoop) cancelAnimationFrame(confettiLoop); function render() { ctx.clearRect(0, 0, canvas.width, canvas.height); let active = false; particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.vx *= p.drag; p.vy *= p.drag; if(p.y < canvas.height + p.size) active = true; ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.size, p.size); }); if(active) confettiLoop = requestAnimationFrame(render); else ctx.clearRect(0,0, canvas.width, canvas.height); } render(); }
     
+    function init3DBox() {
+        const container = document.getElementById('gate-wheel-container');
+        if (!container || boxRenderer) return; 
+        
+        boxScene = new THREE.Scene();
+        boxCamera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+        boxCamera.position.set(0, 0, 15); // Distance from the model
+
+        boxRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        boxRenderer.setSize(container.clientWidth, container.clientHeight);
+        
+        boxRenderer.domElement.style.position = 'absolute';
+        boxRenderer.domElement.style.zIndex = '-1'; // Behind HTML doors
+        boxRenderer.domElement.style.top = '0';
+        boxRenderer.domElement.style.left = '0';
+        container.appendChild(boxRenderer.domElement);
+
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        boxScene.add(ambientLight);
+        const mainLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        mainLight.position.set(5, 10, 7);
+        boxScene.add(mainLight);
+        const fillLight = new THREE.DirectionalLight(0xffaa55, 0.6);
+        fillLight.position.set(-5, 0, 5);
+        boxScene.add(fillLight);
+
+        const loader = new THREE.GLTFLoader();
+        loader.load(BOX_URL, function(gltf) {
+            boxModel = gltf.scene;
+            boxModel.scale.set(1, 1, 1); 
+            
+            const box3 = new THREE.Box3().setFromObject(boxModel);
+            const center = box3.getCenter(new THREE.Vector3());
+            boxModel.position.x += (boxModel.position.x - center.x);
+            boxModel.position.y += (boxModel.position.y - center.y);
+            boxModel.position.z += (boxModel.position.z - center.z);
+            
+            boxScene.add(boxModel);
+            animate3DBox();
+        });
+    }
+
+    function animate3DBox() {
+        requestAnimationFrame(animate3DBox);
+        if (boxModel) {
+            boxModel.position.y = Math.sin(Date.now() * 0.001) * 0.05; // Gentle float
+        }
+        boxRenderer.render(boxScene, boxCamera);
+    }
+    
+    setTimeout(init3DBox, 2000); // Give the DOM a moment to load before injecting 3D
+
     window.onload = function() { 
         document.getElementById('spin-btn').disabled = true; setTimeout(() => { document.body.classList.remove('intro-mode'); }, 1500); 
         initMarqueeLights(); 
@@ -903,6 +973,7 @@
     function closeGameReset() { 
         spinMusic.pause(); document.body.classList.remove('winner-mode'); 
         document.getElementById('global-dimmer').style.display = 'none'; document.getElementById('winner-overlay').style.display = 'none'; 
+        document.getElementById('gate-wheel-container').classList.remove('zoomed'); // Unzoom
         const btn = document.getElementById('spin-btn'); btn.disabled = true; const strip = document.getElementById('spinner-strip'); strip.style.transition = "none"; 
         
         proxyFirebaseWrite("boxes/activeWinner.json", 'DELETE');
