@@ -139,12 +139,12 @@
     #open-box-overlay.active { opacity: 1; pointer-events: auto; }
     
     /* 🔥 THE BOX CONTAINER SIZING (Shrunk for Chromebooks) */
-    .gate-wheel-container { 
-      position: relative; width: 90vw; max-width: 850px; /* Reduced from 1100px to fit perfectly */
+     .gate-wheel-container { 
+      position: relative; width: 90vw; max-width: 850px; 
       aspect-ratio: 1.33 / 1; 
-      background-image: url('https://raw.githubusercontent.com/CornerstoneCoOpApps/appassets/refs/heads/main/GateWheel.png'); background-size: contain; background-repeat: no-repeat; background-position: center; 
-      margin-top: 20px; transition: border 0.3s; 
-      /* filter: blur(5px); <-- Uncomment this line and change the number to blur the box itself if needed */
+      background-image: url('https://raw.githubusercontent.com/CornerstoneCoOpApps/appassets/refs/heads/main/GateWheel.png'); 
+      background-size: contain; background-repeat: no-repeat; background-position: center; 
+      margin-top: 20px; transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1); 
     }
     
     .mapped-door { position: absolute; cursor: pointer; border: 2px solid transparent; border-radius: 6px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
@@ -663,6 +663,7 @@
         if (!box.classList.contains('selected')) {
             document.querySelectorAll('.mapped-door').forEach(d => d.classList.remove('selected'));
             box.classList.add('selected'); currentOpenBox = i; playSoundFX('drumroll');
+            document.getElementById('gate-wheel-container').classList.add('zoomed');
         }
     }
 
@@ -703,6 +704,7 @@
                 if (res.includes("UNAUTHORIZED")) { showToast(res, false); projectorSessionPin = null; }
             }).processFridayPrize(winningPlayer.name, winningPlayer.id, pType, pAmt, activePin); 
         }
+      document.getElementById('gate-wheel-container').classList.remove('zoomed')
         currentOpenBox = null;
     }
 
@@ -915,6 +917,70 @@
     function showReport() { document.getElementById('global-dimmer').style.display = 'block'; document.getElementById('report-overlay').style.display = 'flex'; const btn = document.getElementById('btn-archive'); btn.innerText = "ARCHIVE TO SHEET"; btn.disabled = false; btn.style.background = "#4caf50"; google.script.run.withSuccessHandler(function(rep) { document.getElementById('rep-entries').innerText = rep.entries || 0; document.getElementById('rep-pot').innerText = "£" + (rep.revenueTonight || 0).toFixed(2); document.getElementById('rep-late').innerText = "£" + (rep.revenueLate || 0).toFixed(2); document.getElementById('rep-payouts').innerText = "£" + (rep.cashWon || 0).toFixed(2); document.getElementById('rep-carry').innerText = "£" + (rep.carryOver || 0).toFixed(2); var listHTML = ""; if(rep.winners && rep.winners.length > 0) { rep.winners.forEach(function(w) { listHTML += `<div class='winner-row'><span>${w.name}</span><span>${w.prize}</span></div>`; }); } document.getElementById('rep-list').innerHTML = listHTML || "NO WINNERS YET."; }).getReportData(); }
     function archiveReport() { const btn = document.getElementById('btn-archive'); btn.innerText = "SAVED (Check Sheet)"; btn.disabled = true; }
     function closeReport() { document.getElementById('report-overlay').style.display='none'; document.getElementById('global-dimmer').style.display='none'; }
+    <!-- 🔥 THREE.JS ENGINE (For 3D Box Stage) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    
+    <script>
+      let boxScene, boxCamera, boxRenderer, boxModel;
+      // ⚠️ UPDATE THIS URL TO YOUR NEW 3D BOX GLB FILE
+      const BOX_URL = "https://raw.githubusercontent.com/CornerstoneCoOpApps/FridayClub/refs/heads/main/Open%20The%20Box.glb"; 
+
+      function init3DBox() {
+          const container = document.getElementById('gate-wheel-container');
+          if (!container || boxRenderer) return; // Prevent loading twice
+          
+          boxScene = new THREE.Scene();
+          boxCamera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+          boxCamera.position.set(0, 0, 15); // Adjust this so the 3D box aligns with your HTML doors!
+
+          boxRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+          boxRenderer.setSize(container.clientWidth, container.clientHeight);
+          
+          boxRenderer.domElement.style.position = 'absolute';
+          boxRenderer.domElement.style.zIndex = '-1'; // Keeps it behind your clickable HTML doors!
+          boxRenderer.domElement.style.top = '0';
+          boxRenderer.domElement.style.left = '0';
+          container.appendChild(boxRenderer.domElement);
+
+          // 🎬 Studio Lighting for the Vault
+          const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+          boxScene.add(ambientLight);
+          const mainLight = new THREE.DirectionalLight(0xffffff, 1.2);
+          mainLight.position.set(5, 10, 7);
+          boxScene.add(mainLight);
+          const fillLight = new THREE.DirectionalLight(0xffaa55, 0.6);
+          fillLight.position.set(-5, 0, 5);
+          boxScene.add(fillLight);
+
+          const loader = new THREE.GLTFLoader();
+          loader.load(BOX_URL, function(gltf) {
+              boxModel = gltf.scene;
+              boxModel.scale.set(1, 1, 1); 
+              
+              const box3 = new THREE.Box3().setFromObject(boxModel);
+              const center = box3.getCenter(new THREE.Vector3());
+              boxModel.position.x += (boxModel.position.x - center.x);
+              boxModel.position.y += (boxModel.position.y - center.y);
+              boxModel.position.z += (boxModel.position.z - center.z);
+              
+              boxScene.add(boxModel);
+              animate3DBox();
+          });
+      }
+
+      function animate3DBox() {
+          requestAnimationFrame(animate3DBox);
+          if (boxModel) {
+              // Optional: A super subtle floating effect to make it feel alive
+              boxModel.position.y = Math.sin(Date.now() * 0.001) * 0.05;
+          }
+          boxRenderer.render(boxScene, boxCamera);
+      }
+      
+      // Initialize the 3D box automatically
+      setTimeout(init3DBox, 1000);
+    </script>
   </script>
 </body>
 </html>
