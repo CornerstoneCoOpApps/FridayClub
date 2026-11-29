@@ -133,7 +133,7 @@
     #open-box-overlay { 
       position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; 
       background: radial-gradient(circle at center, #4a0404 0%, #1a0101 100%); /* Red/Black Gradient */
-      /* background: url('YOUR_IMAGE_URL_HERE.jpg') center/cover no-repeat; */
+      background: url('https://raw.githubusercontent.com/CornerstoneCoOpApps/appassets/refs/heads/main/geralt-theatre-551797.jpg') center/cover no-repeat;
       z-index: 99998; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.4s ease-in-out; 
     }
     #open-box-overlay.active { opacity: 1; pointer-events: auto; }
@@ -646,50 +646,42 @@
         boxRenderer.domElement.style.left = '0';
         container.appendChild(boxRenderer.domElement);
 
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.4); // Dropped to 0.4
         boxScene.add(ambientLight);
-        const mainLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        const mainLight = new THREE.DirectionalLight(0xffffff, 0.6); // Dropped from 1.2 to 0.6
         mainLight.position.set(5, 10, 7);
         boxScene.add(mainLight);
-        const fillLight = new THREE.DirectionalLight(0xffaa55, 0.6);
+        const fillLight = new THREE.DirectionalLight(0xffaa55, 0.3); // Dropped from 0.6 to 0.3
         fillLight.position.set(-5, 0, 5);
         boxScene.add(fillLight);
 
-        const loader = new THREE.GLTFLoader();
+const loader = new THREE.GLTFLoader();
         loader.load(BOX_URL, function(gltf) {
             boxModel = gltf.scene;
             
             // Center the model's pivot
             const box3 = new THREE.Box3().setFromObject(boxModel);
             const center = box3.getCenter(new THREE.Vector3());
-            boxModel.position.x += (boxModel.position.x - center.x);
-            boxModel.position.y += (boxModel.position.y - center.y);
-            boxModel.position.z += (boxModel.position.z - center.z);
+            boxModel.position.x -= center.x;
+            boxModel.position.y -= center.y;
+            boxModel.position.z -= center.z;
             
-            // Set initial defaults
-            boxModel.scale.set(50, 50, 50); // Bumped default up because it was tiny!
+            // 🔥 YOUR EXACT CALIBRATION NUMBERS LOCKED IN
+            boxModel.scale.set(4, 4, 4); 
+            boxModel.position.set(-0.5, -0.6, 0);
+            boxModel.rotation.set(0.05, -3.11, 0); 
             
             boxScene.add(boxModel);
-            buildLiveCalibrationPanel();
             animate3DBox();
         });
     }
 
     function animate3DBox() {
         requestAnimationFrame(animate3DBox);
+        
+        // A very subtle breathing effect so it feels alive
         if (boxModel) {
-            // Apply Live Slider Values
-            const scale = document.getElementById('scale-slider') ? parseFloat(document.getElementById('scale-slider').value) : 50;
-            const posX = document.getElementById('posx-slider') ? parseFloat(document.getElementById('posx-slider').value) : 0;
-            const posY = document.getElementById('posy-slider') ? parseFloat(document.getElementById('posy-slider').value) : 0;
-            const rotX = document.getElementById('rotx-slider') ? parseFloat(document.getElementById('rotx-slider').value) : 0;
-            const rotY = document.getElementById('roty-slider') ? parseFloat(document.getElementById('roty-slider').value) : 0;
-
-            boxModel.scale.set(scale, scale, scale);
-            boxModel.position.x = posX;
-            boxModel.position.y = posY + (Math.sin(Date.now() * 0.001) * 0.05); // Include the hover effect
-            boxModel.rotation.x = rotX;
-            boxModel.rotation.y = rotY;
+             boxModel.position.y = -0.6 + (Math.sin(Date.now() * 0.0015) * 0.03); 
         }
         boxRenderer.render(boxScene, boxCamera);
     }
