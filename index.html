@@ -14,7 +14,7 @@
     }
     body { background-color: var(--bg-base); background-image: radial-gradient(var(--bg-dot-1) 2px, transparent 2.2px), radial-gradient(var(--bg-dot-2) 2px, transparent 2.2px); background-size: 30px 30px, 15px 15px; background-position: 0 0, 15px 15px; color: white; font-family: 'Oswald', sans-serif; text-align: center; margin: 0; overflow: hidden; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none; transition: background-color 0.4s ease; }
     
-    /* 🔥 VIBRANT TV INTRO GATE (FRIDAY CLUB THEME) */
+    /* 🔥 VIBRANT TV INTRO GATE */
     #tv-intro-gate { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: var(--bg-base); background-image: radial-gradient(var(--bg-dot-1) 2px, transparent 2.2px), radial-gradient(var(--bg-dot-2) 2px, transparent 2.2px); background-size: 30px 30px, 15px 15px; background-position: 0 0, 15px 15px; z-index: 100000; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 1s cubic-bezier(0.25, 1, 0.5, 1), transform 1s cubic-bezier(0.25, 1, 0.5, 1); }
     #tv-intro-gate::before { content: ""; position: absolute; top:0; left:0; right:0; bottom:0; background: radial-gradient(circle, rgba(0,0,0,0.4) 20%, rgba(0,0,0,0.95) 100%); z-index: 0; pointer-events: none; }
     #tv-intro-gate.unlocked { opacity: 0; transform: scale(1.15); pointer-events: none; }
@@ -28,8 +28,7 @@
     .gate-input:focus { border-color: var(--accent-primary); box-shadow: 0 0 30px rgba(255, 215, 0, 0.5); background: #000; }
     .gate-btn { font-family: 'Oswald', sans-serif; font-size: 2.2em; padding: 15px 40px; background: linear-gradient(135deg, var(--accent-primary), #ffa000); color: #000; border: 4px solid #fff; border-radius: 50px; cursor: pointer; text-transform: uppercase; transition: transform 0.1s; box-shadow: 0 8px #b8860b, 0 15px 20px rgba(0,0,0,0.6); width: 100%; font-weight: bold; margin-top: 10px; }
     .gate-btn:active { transform: translateY(6px); box-shadow: 0 2px #b8860b, 0 5px 10px rgba(0,0,0,0.6); }
-    .gate-btn.denied { background: #ff0000; border-color: #880000; box-shadow: 0 8px #880000, 0 15px 20px rgba(0,0,0,0.6); color: #fff;}
-
+    
     #scaler { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; transition: transform 0.3s ease; }
     #studio-blackout { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at center, transparent 25%, rgba(0,0,0,0.75) 100%); z-index: 5; pointer-events: none; opacity: 0; transition: opacity 0.8s ease-in-out; }
     body.is-spinning #studio-blackout { opacity: 1; }
@@ -60,8 +59,6 @@
     .tracker-title { font-size: 1em; color: var(--accent-primary); text-transform: uppercase; font-weight: bold; margin-bottom: 4px; border-bottom: 1px dashed rgba(255,255,255,0.2); padding-bottom: 2px; text-align: left; }
     .tracker-item { font-size: 0.9em; padding: 4px 8px; margin-bottom: 3px; background: rgba(0,0,0,0.45); border-radius: 4px; cursor: pointer; transition: all 0.2s; border-left: 3px solid #555; text-align: left; display: flex; align-items: center; justify-content: space-between; }
     .tracker-item.active-round { background: linear-gradient(90deg, rgba(255, 215, 0, 0.28), rgba(255, 215, 0, 0.05)); border-left: 5px solid var(--accent-primary); color: #fff; font-weight: bold; transform: scale(1.02); box-shadow: 0 0 12px var(--glow-color); padding-top: 6px; padding-bottom: 6px; }
-    .tracker-item.completed { background: rgba(76, 175, 80, 0.2); border-left-color: #4caf50; color: #888; text-decoration: line-through; }
-    .tracker-item.box-game { border-left-color: #ff5252; font-weight: bold; color: #ffebee; }
     
     .game-elements { opacity: 1; transform: translateY(0); display: flex; flex-direction: column; align-items: center; }
     #marquee-frame { position: relative; padding: 50px; background: var(--frame-bg); border-radius: 60px; border: 5px solid var(--accent-secondary); box-shadow: 0 30px 80px rgba(0,0,0,0.9), 0 0 35px var(--glow-color); display: inline-block; transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.4s ease !important; }
@@ -114,13 +111,7 @@
     .report-title { margin-top:0; color: #ffd700; text-align:center; text-transform:uppercase; letter-spacing:3px; border-bottom: 2px solid #b8860b; padding-bottom: 15px; margin-bottom: 20px; text-shadow: 2px 2px 0 #000; }
     .stat-row { display: flex; justify-content: space-between; align-items: center; font-size: 1.4em; border-bottom: 1px solid rgba(0,0,0,0.3); padding: 10px 0; text-transform: uppercase; letter-spacing: 1px; }
     .stat-label { color: #ffccbc; } .stat-val { color: #fff; font-weight: bold; text-shadow: 1px 1px 0 rgba(0,0,0,0.5); }
-    .winner-list-label { margin-top: 25px; color: #ffd700; font-size: 1em; text-transform: uppercase; letter-spacing: 2px; }
-    .winner-list { max-height: 150px; overflow-y: auto; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 5px; margin-top: 5px; border: 1px solid rgba(255,215,0,0.3); }
-    .winner-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 1.2em; }
-    .btn-report { position: fixed; bottom: 20px; right: 20px; background: linear-gradient(to bottom, #FFD700, #FFA000); border: 2px solid #fff; color: #3e2723; font-family: 'Oswald', sans-serif; font-size: 0.9em; padding: 10px 20px; cursor: pointer; border-radius: 30px; box-shadow: 0 4px #b71c1c, 0 5px 10px rgba(0,0,0,0.3); text-transform: uppercase; letter-spacing: 1px; font-weight: bold; transition: all 0.1s; z-index: 50; }
-    .report-actions { display: flex; justify-content: center; gap: 20px; margin-top: 30px; }
-    .btn-archive { background: #4caf50; border: 2px solid #fff; color: white; padding: 10px 30px; border-radius: 30px; cursor: pointer; font-family: 'Oswald'; font-size: 1.2em; text-transform: uppercase; letter-spacing: 1px; }
-
+    
     #toast-container { visibility: hidden; min-width: 280px; margin-left: -140px; background-color: #222; color: #fff; text-align: center; border-radius: 50px; padding: 16px; position: fixed; z-index: 10000; left: 50%; bottom: 30px; font-size: 1.3rem; box-shadow: 0 5px 20px rgba(0,0,0,0.6); border: 2px solid var(--accent-primary); opacity: 0; transition: opacity 0.5s, bottom 0.5s; font-family: 'Oswald', sans-serif; display: flex; align-items: center; justify-content: center; gap: 15px; }
     #toast-container.show { visibility: visible; opacity: 1; bottom: 50px; }
 
@@ -129,20 +120,17 @@
     .hydration-text { font-family: 'Oswald', sans-serif; font-size: 7.5vw; font-weight: 900; font-style: italic; color: #ffffff; text-transform: uppercase; line-height: 1; margin: 0; text-shadow: 6px 6px 15px rgba(0, 0, 0, 0.4); transform: skewX(-6deg) scale(0.8); transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
     #hydration-break-overlay.active .hydration-text { transform: skewX(-6deg) scale(1); }
 
-    /* 🔥 THE BOX STAGE BACKGROUND: Change the gradient below, or uncomment the image URL to use a picture! */
+    /* 🔥 THE 3D BOX STAGE BACKGROUND (Now with a deeper, richer TV Studio Glow!) */
     #open-box-overlay { 
       position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; 
-      background: radial-gradient(circle at center, #4a0404 0%, #1a0101 100%); /* Red/Black Gradient */
-      background: url('https://raw.githubusercontent.com/CornerstoneCoOpApps/appassets/refs/heads/main/geralt-theatre-551797.jpg') center/cover no-repeat;
+      background: radial-gradient(circle at 50% 45%, #600202 0%, #1a0101 60%, #000 100%); 
       z-index: 99998; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.4s ease-in-out; 
     }
     #open-box-overlay.active { opacity: 1; pointer-events: auto; }
     
-    /* 🔥 THE BOX CONTAINER SIZING (Shrunk for Chromebooks + 3D Zoom enabled) */
     .gate-wheel-container { 
       position: relative; width: 90vw; max-width: 850px; 
       aspect-ratio: 1.33 / 1; 
-      /* Background image removed so the 3D model shows through! */
       margin-top: 20px; transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1), border 0.3s; 
     }
     .gate-wheel-container.zoomed { transform: scale(1.4) translateY(5%); }
@@ -152,22 +140,32 @@
     @keyframes pulse { from { box-shadow: 0 0 10px rgba(255, 215, 0, 0.5); } to { box-shadow: 0 0 35px rgba(255, 215, 0, 1); } }
     .mapped-door.opened { background: #111; border: 2px solid #444; box-shadow: inset 0 0 20px #000; }
     .door-prize-text { font-family: 'Oswald', sans-serif; font-size: 1.5vw; color: #ffd700; font-weight: bold; text-align: center; text-shadow: 2px 2px 0 #000; padding: 4px; line-height: 1.1; }
-    .door-prize-cash { color: #4caf50; font-size: 2vw; text-shadow: 0 0 10px #000; }
     
     .edit-mode-indicator { display: none; position: absolute; top: 10px; right: 10px; background: #ff0000; color: #fff; padding: 5px 15px; font-weight: bold; border-radius: 8px; animation: flash 1s infinite alternate; }
     @keyframes flash { from { opacity: 1; } to { opacity: 0.5; } }
     .gate-wheel-container.editing .edit-mode-indicator { display: block; }
-    .gate-wheel-container.editing .mapped-door { border: 2px dashed #00ff00 !important; background: rgba(0,255,0,0.2) !important; transition: none !important; }
+    
+    /* 🔥 RESIZABLE HITBOXES FOR EDIT MODE! */
+    .gate-wheel-container.editing .mapped-door { 
+      border: 2px dashed #00ff00 !important; 
+      background: rgba(0,255,0,0.2) !important; 
+      transition: none !important; 
+      resize: both !important; 
+      overflow: hidden !important; 
+    }
 
-    @media screen and (max-height: 950px) { #scaler { transform: scale(0.85); } }
-    @media screen and (max-height: 750px) { #scaler { transform: scale(0.70); } }
-    @media screen and (max-height: 800px) { .winner-box { transform: scale(0.9); } }
-    @media screen and (max-height: 650px) { .winner-box { transform: scale(0.75); } }
+    /* 🔥 THE BANKER'S OFFER HEARTBEAT OVERLAY */
+    @keyframes pulseHeartbeat {
+        0% { transform: scale(1); text-shadow: 0 0 20px #ff0000; }
+        15% { transform: scale(1.15); text-shadow: 0 0 60px #ff0000; }
+        30% { transform: scale(1); text-shadow: 0 0 20px #ff0000; }
+        45% { transform: scale(1.15); text-shadow: 0 0 60px #ff0000; }
+        100% { transform: scale(1); text-shadow: 0 0 20px #ff0000; }
+    }
   </style>
 </head>
 <body class="intro-mode">
   
-  <!-- 🔥 VIBRANT TV INTRO GATE (FRIDAY CLUB THEME) -->
   <div id="tv-intro-gate">
     <div class="gate-content">
       <div class="gate-logo-large"></div>
@@ -185,7 +183,6 @@
     <button class="tool-pill" onclick="toggleBoxStage()" title="Shortcut: Press B">🎁 OPEN THE BOX (B)</button>
   </div>
 
-  <!-- 🔥 HARDCODED URLS -->
   <div class="game-selector">
     <a href="MembersDraw.html" class="game-link">MEMBERS DRAW</a>
     <a href="https://cornerstonecoopapps.github.io/FridayClub/" class="game-link active">FRIDAY CLUB</a>
@@ -209,15 +206,6 @@
     </div>
     <div class="tracker-section">
       <div class="tracker-title">SECTION 2</div>
-      <div class="tracker-item" onclick="advanceTracker(this)"><span>🎡 Spin 1</span></div>
-      <div class="tracker-item" onclick="advanceTracker(this)"><span>🎡 Spin 2</span></div>
-      <div class="tracker-item" onclick="advanceTracker(this)"><span>🎡 Spin 3</span></div>
-      <div class="tracker-item" onclick="advanceTracker(this)"><span>🎡 Spin 4</span></div>
-      <div class="tracker-item" onclick="advanceTracker(this)"><span>🎡 Spin 5</span></div>
-      <div class="tracker-item box-game" onclick="advanceTracker(this)"><span>🎁 Open The Box</span></div>
-    </div>
-    <div class="tracker-section">
-      <div class="tracker-title">SECTION 3</div>
       <div class="tracker-item" onclick="advanceTracker(this)"><span>🎡 Spin 1</span></div>
       <div class="tracker-item" onclick="advanceTracker(this)"><span>🎡 Spin 2</span></div>
       <div class="tracker-item" onclick="advanceTracker(this)"><span>🎡 Spin 3</span></div>
@@ -269,16 +257,11 @@
   </div>
   
   <button class="btn-report" onclick="showReport()">END SHOW REPORT</button>
-  
   <div id="report-overlay" class="overlay">
     <div class="report-box">
       <h2 class="report-title">END OF SHOW REPORT</h2>
       <div class="stat-row"><span class="stat-label">TOTAL ENTRIES</span> <span class="stat-val" id="rep-entries">0</span></div>
       <div class="stat-row"><span class="stat-label">TONIGHT'S POT</span> <span class="stat-val" id="rep-pot">£0.00</span></div>
-      <div class="stat-row row-payouts"><span class="stat-label">CASH PAYOUTS</span> <span class="stat-val" id="rep-payouts">£0.00</span></div>
-      <div class="stat-row row-carry"><span class="stat-label">TOTAL CARRY OVER</span> <span class="stat-val" id="rep-carry">£0.00</span></div>
-      <div class="winner-list-label">WINNERS LIST</div>
-      <div class="winner-list" id="rep-list"></div>
       <div class="report-actions">
         <button id="btn-archive" class="btn-archive" onclick="archiveReport()">ARCHIVE TO SHEET</button>
         <button class="btn-archive" style="background:#b71c1c" onclick="closeReport()">CLOSE</button>
@@ -291,55 +274,39 @@
   
   <div id="open-box-overlay">
     <h1 style="font-family: 'Oswald', sans-serif; font-size: 4vw; color: #ffd700; margin: 0; text-shadow: 4px 4px 0 #000; letter-spacing: 3px;">OPEN THE BOX!</h1>
-    <div id="gate-wheel-container" class="gate-wheel-container">
-        <div class="edit-mode-indicator">EDIT MODE ACTIVE (Press 'S' to Save)</div>
-    </div>
+    <div id="gate-wheel-container" class="gate-wheel-container"></div>
     <button style="margin-top: 20px; background: rgba(255,255,255,0.1); color: #fff; padding: 10px 30px; border: 1px solid #555; border-radius: 30px; cursor: pointer; font-family: 'Oswald';" onclick="toggleBoxStage()">CLOSE SCREEN (B)</button>
   </div>
 
-  <!-- 🔥 THREE.JS ENGINE (For 3D Box Stage) -->
+  <!-- 🔥 BANKER'S OFFER HEARTBEAT HTML -->
+  <div id="offer-overlay" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:radial-gradient(circle, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.98) 100%); z-index:99999; flex-direction:column; justify-content:center; align-items:center;">
+      <h1 style="color:#ffd700; font-size:4vw; font-family:'Oswald', sans-serif; letter-spacing:10px; margin-bottom:0; text-shadow: 2px 2px 0 #000;">THE BANKER OFFERS</h1>
+      <div id="offer-amount" style="font-size:15vw; color:#fff; font-family:'Oswald', sans-serif; font-weight:bold; animation: pulseHeartbeat 1.2s infinite;">£0</div>
+  </div>
+
+  <!-- 🔥 THREE.JS ENGINE -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 
-<script>
+  <script>
     if (!Array.prototype.at) { Array.prototype.at = function(n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; if (n < 0 || n >= this.length) return undefined; return this.slice(n, n + 1).pop(); }; }
 
-    // ==========================================
-    // 🔗 API BRIDGE (NO SECRETS EXPOSED!)
-    // ==========================================
     const API_URL = "https://script.google.com/a/gateinnwinsford.com/macros/s/AKfycbwX84Y6p9mRo2SUeUOrBaiFjqaI_yQ26K2kE5wO0bofcEYUlOXEnZF7q_RZTYu0Yynb/exec";
     const FB_BASE_URL = "https://friday-club-ticker-default-rtdb.europe-west1.firebasedatabase.app/";
 
-    let projectorSessionPin = null;
-    let sessionToken = null; 
+    let projectorSessionPin = null; let sessionToken = null; 
 
-    // 🔥 AUDIO SYNC ENGINE FOR CUSTOM SOUNDS
+    // 🔥 HEARTBEAT ADDED
     const audioMap = {
         'drumroll': new Audio('https://cdn.pixabay.com/audio/2022/03/15/audio_18d09bdeaf.mp3'),
+        'heartbeat': new Audio('https://www.myinstants.com/media/sounds/heartbeat.mp3'), 
         'sad': new Audio('https://www.myinstants.com/media/sounds/sad-trombone-gaming-sound-effect-hd.mp3'),
         'celebrate': new Audio('https://cdn.pixabay.com/audio/2026/07/29/audio_6b3b29cb40.mp3'),
-        'ooh': new Audio('https://www.myinstants.com/media/sounds/sitcom-crowd-ooh_sRDaL7d.mp3'),
         'whistle': new Audio('https://www.myinstants.com/media/sounds/referee-whistle.mp3'),
-        'buzzer': new Audio('https://www.myinstants.com/media/sounds/family-feud-wrong-answer-buzzer.mp3'),
         'rewind': new Audio('https://www.myinstants.com/media/sounds/dj-record-rewind-sound-effect.mp3')
     };
 
     function playSoundFX(type) { if (audioMap[type]) { audioMap[type].currentTime = 0; audioMap[type].play().catch(e => console.log("Audio blocked.")); } }
-
-    function syncCustomAudio() {
-        fetch(FB_BASE_URL + "customAudioData.json")
-        .then(res => res.json())
-        .then(data => {
-            if (data) {
-                Object.keys(data).forEach(key => {
-                    if (!audioMap[key] && data[key].data) {
-                        audioMap[key] = new Audio(data[key].data);
-                    }
-                });
-            }
-        }).catch(e => console.log("No custom audio found."));
-    }
-
     function proxyFirebaseWrite(path, method, payload) {
         if (!projectorSessionPin) return; 
         if (!sessionToken) sessionToken = sessionStorage.getItem('sessionToken');
@@ -365,23 +332,13 @@
             let successCb = this._onSuccess; let failureCb = this._onFailure;
             fetch(url).then(res => res.json()).then(data => {
                 if (data.error && failureCb) failureCb(data.error);
-                else if (successCb) {
-                    if (data.result !== undefined) successCb(data.result);
-                    else successCb(data);
-                }
+                else if (successCb) { if (data.result !== undefined) successCb(data.result); else successCb(data); }
             }).catch(err => { if (failureCb) failureCb(err); });
             this._onSuccess = null; this._onFailure = null;
           },
           getFridayNames: function() { this._callApi('getFridayNames'); },
-          getNamesFromSheet: function() { this._callApi('getNamesFromSheet'); },
-          getTodayActivePlayers: function() { this._callApi('getTodayActive'); },
           getReportData: function() { this._callApi('getReportData'); },
-          updateRolloverPot: function(amount) { this._callApi('updatePot', {amount: amount}); },
-          getRolloverPot: function() { this._callApi('getPot'); },
           processFridayPrize: function(name, id, type, amount, pin) { this._callApi('processPrize', {name: name, id: (id||''), type: type, amount: amount, pin: (pin||'')}); },
-          processAbsentPlayer: function(name, id) { this._callApi('processAbsent', {name: name, id: (id||'')}); },
-          webApplyCorrection: function(rowNum, cid, oldCredit, newType, newAmount) { this._callApi('applyCorrection', {rowNum: rowNum, cid: cid, oldCredit: oldCredit, newType: newType, newAmount: newAmount}); },
-          webRecoverTickets: function() { this._callApi('recoverTickets'); },
           getTodayWinnersForRemote: function() { this._callApi('requestWinners'); }
         }
       }
@@ -390,16 +347,15 @@
     let spinMusic = new Audio('https://incompetech.com/music/royalty-free/mp3-royaltyfree/Happy%20Happy%20Game%20Show.mp3?v=2');
     spinMusic.loop = true; spinMusic.volume = 0.3; 
     let players = []; let winningPlayer = null; const ROW_HEIGHT = 90; const COLORS = ['card-blue', 'card-green', 'card-red', 'card-gold']; 
-    let audioCtx = null; let tickerInterval = null; let isSpinning = false; let particles = []; let confettiLoop = null; 
-    let knownFirebaseKeys = new Set(); let idleSpinFrame = null; let idleTop = -65; let lastWinningScroll = 0; 
-
+    let audioCtx = null; let tickerInterval = null; let isSpinning = false; let idleTop = -65; let lastWinningScroll = 0; 
+    
+    // DEFAULT BOX MAPPING (Can be overwritten by Firebase)
     let doorMap = { 1: { t: 53.5, l: 44.5, w: 11, h: 18 }, 2: { t: 43, l: 69, w: 11, h: 15 }, 3: { t: 43, l: 20, w: 11, h: 15 }, 4: { t: 26, l: 69, w: 11, h: 15 }, 5: { t: 77, l: 69, w: 11, h: 15 }, 6: { t: 41, l: 44.5, w: 11, h: 11 }, 7: { t: 41, l: 56, w: 11, h: 11 }, 8: { t: 26, l: 20, w: 11, h: 15 }, 9: { t: 73, l: 56, w: 11, h: 11 }, 10: { t: 73, l: 33, w: 11, h: 11 }, 11: { t: 60, l: 69, w: 11, h: 15 }, 12: { t: 60, l: 20, w: 11, h: 15 }, 13: { t: 73, l: 44.5, w: 11, h: 11 }, 14: { t: 41, l: 33, w: 11, h: 11 }, 15: { t: 77, l: 20, w: 11, h: 15 } };
     
-    // 🔥 3D Setup Variables
+    // 3D Variables
     let openedBoxes = {}; let prefilledBoxes = {};
     let boxScene, boxCamera, boxRenderer, boxModel;
-    const BOX_URL = "https://raw.githubusercontent.com/CornerstoneCoOpApps/FridayClub/refs/heads/main/OpenTheBox.glb";
-    
+    const BOX_URL = "https://raw.githubusercontent.com/CornerstoneCoOpApps/FridayClub/refs/heads/main/Open%20The%20Box.glb";
     let editMode = false; let draggedBox = null; let offsetX = 0; let offsetY = 0;
 
     function saveToCloud(path, dataObj) { proxyFirebaseWrite("boxes/" + path + ".json", 'PUT', dataObj); }
@@ -407,24 +363,17 @@
     function verifyGatePin() {
         let pin = document.getElementById('gate-pin-input').value;
         if (!pin) return;
-        let btn = document.getElementById('gate-btn');
-        btn.innerText = "VERIFYING...";
-        
+        let btn = document.getElementById('gate-btn'); btn.innerText = "VERIFYING...";
         fetch(API_URL + "?action=verifyPin&pin=" + pin).then(r => r.json()).then(res => {
             if (res.success) {
-                sessionStorage.setItem('hostPin', pin);
-                sessionStorage.setItem('hostName', res.name);
-                sessionStorage.setItem('sessionToken', res.token); 
+                sessionStorage.setItem('hostPin', pin); sessionStorage.setItem('sessionToken', res.token); 
                 unlockProjectorGate(pin, res.name);
             } else {
-                btn.innerText = "ACCESS DENIED";
-                btn.classList.add('denied');
+                btn.innerText = "ACCESS DENIED"; btn.classList.add('denied');
                 setTimeout(() => { btn.innerText = "UNLOCK STAGE"; btn.classList.remove('denied'); }, 2000);
-                document.getElementById('gate-pin-input').value = "";
             }
         }).catch(err => { btn.innerText = "START SHOW"; });
     }
-
     function unlockProjectorGate(pin, name) {
         projectorSessionPin = pin; sessionToken = sessionStorage.getItem('sessionToken'); 
         let gate = document.getElementById('tv-intro-gate');
@@ -432,51 +381,50 @@
         showToast("WELCOME, " + (name || "HOST").toUpperCase(), true); playSoundFX('celebrate');
     }
 
-    let remoteListenerActive = true; let remoteTimer = null; let lastCommandTime = Date.now();
+    let lastCommandTime = Date.now();
     function startRemoteListener() {
-        if (remoteTimer) clearInterval(remoteTimer);
-        remoteTimer = setInterval(() => {
+        setInterval(() => {
             fetch(FB_BASE_URL + "remoteCommand.json").then(res => res.json()).then(cmd => {
-                if (!cmd) return;
-                if (cmd.timestamp > lastCommandTime) {
-                    lastCommandTime = cmd.timestamp;
-                    if (cmd.token && sessionToken !== cmd.token) { sessionToken = cmd.token; sessionStorage.setItem('sessionToken', sessionToken); }
-                    let gate = document.getElementById('tv-intro-gate');
-                    if (gate && gate.style.display !== 'none' && !gate.classList.contains('unlocked')) { sessionStorage.setItem('hostPin', cmd.pin); unlockProjectorGate(cmd.pin, "HOST"); }
-                    
-                    if (cmd.type === 'sound') playSoundFX(cmd.action);
-                    else if (cmd.type === 'stage') {
-                        if (cmd.action === 'navMembers') window.top.location.href = "MembersDraw.html";
-                        if (cmd.action === 'navFriday') window.top.location.href = "https://cornerstonecoopapps.github.io/FridayClub/";
-                        if (cmd.action === 'spinWheel') triggerSpinAction();
-                        if (cmd.action === 'triggerVAR') triggerVAR();
-                        if (cmd.action === 'toggleBox') toggleBoxStage();
-                        if (cmd.action === 'generateReport') showReport();
-                        if (cmd.action === 'hydration') document.getElementById('hydration-break-overlay').classList.toggle('active');
-                        if (cmd.action === 'resetWheel') closeGameReset();
-                        if (cmd.action === 'refreshAudio') syncCustomAudio(); 
-                    }
-                    else if (cmd.type === 'box') {
-                        if (cmd.action.startsWith('select|')) openPrizeBox(parseInt(cmd.action.split('|')[1]));
-                        else if (cmd.action === 'autoReveal') attemptReveal();
-                        else if (cmd.action === 'clearBoard') { openedBoxes = {}; proxyFirebaseWrite("boxes/opened.json", 'DELETE'); renderBoxGrid(); }
-                        else if (cmd.action === 'manualAward') executeReveal(cmd.desc, cmd.isCash, cmd.isPint, cmd.pin, null);
-                    }
-                    else if (cmd.type === 'wheel') {
-                        if (cmd.action === 'award') {
-                             document.getElementById('cashInput').value = cmd.cash || ""; 
-                             document.getElementById('pintInput').value = cmd.pint || "1"; 
-                             document.getElementById('customInput').value = cmd.custom || "";
-                             sendPrize(cmd.prizeType, cmd.pin); 
-                        }
-                    }
-                    else if (cmd.type === 'admin') {
-                        if (cmd.action === 'requestWinners') {
-                            google.script.run.withSuccessHandler(data => { proxyFirebaseWrite("admin/winners.json", 'PUT', data); }).getTodayWinnersForRemote();
-                        }
-                    }
+                if (!cmd || cmd.timestamp <= lastCommandTime) return;
+                lastCommandTime = cmd.timestamp;
+                if (cmd.token && sessionToken !== cmd.token) { sessionToken = cmd.token; sessionStorage.setItem('sessionToken', sessionToken); }
+                let gate = document.getElementById('tv-intro-gate');
+                if (gate && gate.style.display !== 'none' && !gate.classList.contains('unlocked')) unlockProjectorGate(cmd.pin, "HOST");
+                
+                if (cmd.type === 'sound') playSoundFX(cmd.action);
+                else if (cmd.type === 'stage') {
+                    if (cmd.action === 'spinWheel') triggerSpinAction();
+                    if (cmd.action === 'triggerVAR') triggerVAR();
+                    if (cmd.action === 'toggleBox') toggleBoxStage();
+                    if (cmd.action === 'generateReport') showReport();
+                    if (cmd.action === 'resetWheel') closeGameReset();
                 }
-            }).catch(e => console.log("Remote Link Active"));
+                else if (cmd.type === 'box') {
+                    if (cmd.action.startsWith('select|')) openPrizeBox(parseInt(cmd.action.split('|')[1]));
+                    
+                    // 🔥 HEARTBEAT OFFER TRIGGER
+                    else if (cmd.action.startsWith('offer|')) {
+                        document.getElementById('offer-amount').innerText = '£' + cmd.action.split('|')[1];
+                        document.getElementById('offer-overlay').style.display = 'flex';
+                        if(audioMap['heartbeat']) { audioMap['heartbeat'].loop = true; audioMap['heartbeat'].play(); }
+                    }
+                    else if (cmd.action === 'clearOffer') {
+                        document.getElementById('offer-overlay').style.display = 'none';
+                        if(audioMap['heartbeat']) { audioMap['heartbeat'].pause(); audioMap['heartbeat'].currentTime = 0; }
+                    }
+                    
+                    else if (cmd.action === 'autoReveal') attemptReveal();
+                    else if (cmd.action === 'clearBoard') { openedBoxes = {}; proxyFirebaseWrite("boxes/opened.json", 'DELETE'); renderBoxGrid(); }
+                    else if (cmd.action === 'manualAward') executeReveal(cmd.desc, cmd.isCash, cmd.isPint, cmd.pin, null);
+                }
+                else if (cmd.type === 'wheel' && cmd.action === 'award') {
+                    document.getElementById('cashInput').value = cmd.cash || ""; 
+                    sendPrize(cmd.prizeType, cmd.pin); 
+                }
+                else if (cmd.type === 'admin' && cmd.action === 'requestWinners') {
+                    google.script.run.withSuccessHandler(data => proxyFirebaseWrite("admin/winners.json", 'PUT', data)).getTodayWinnersForRemote();
+                }
+            }).catch(e => {});
         }, 500);
     }
 
@@ -484,9 +432,7 @@
         var target = event.target || event.srcElement; if (target.tagName.toUpperCase() === 'INPUT') return;
         if (event.key === 'E' || event.key === 'e') { toggleEditMode(); return; }
         if (event.key === 'S' || event.key === 's') { saveBoxPositions(); return; }
-        if (event.key === 'H' || event.key === 'h') { document.getElementById('hydration-break-overlay').classList.toggle('active'); return; }
         if (event.key === 'B' || event.key === 'b') { toggleBoxStage(); return; }
-        if (event.key === 'V' || event.key === 'v') { triggerVAR(); return; }
         if (event.code === 'Space' || event.code === 'Enter') { 
             let gate = document.getElementById('tv-intro-gate');
             if(!gate || gate.style.display === 'none') { event.preventDefault(); triggerSpinAction(); }
@@ -499,14 +445,8 @@
         const isShowing = boxOverlay.classList.toggle('active');
         const container = document.getElementById('gate-wheel-container');
         if (isShowing) {
-            playSoundFX('boxIntro'); currentOpenBox = null;
-            container.querySelectorAll('.mapped-door, .edit-mode-indicator, h2').forEach(el => el.remove());
-            
-            let h2 = document.createElement('h2');
-            h2.style = "color:#fff; text-align:center; margin-top:20%; position:relative; z-index:10;";
-            h2.innerText = "Syncing with Cloud...";
-            container.appendChild(h2);
-            
+            currentOpenBox = null;
+            container.querySelectorAll('.mapped-door, .edit-mode-indicator').forEach(el => el.remove());
             fetch(FB_BASE_URL + "boxes.json").then(res => res.json()).then(cloudData => {
                 if (cloudData) { 
                     if (cloudData.opened) openedBoxes = cloudData.opened; 
@@ -514,27 +454,21 @@
                     if (cloudData.doorMap) doorMap = cloudData.doorMap; 
                 }
                 renderBoxGrid();
-                
-                // 🔥 SHOW THE LIVE CALIBRATION PANEL ONLY WHEN BOX STAGE OPENS
-                if(document.getElementById('live-3d-controls')) document.getElementById('live-3d-controls').style.display = 'block';
+                buildLiveCalibrationPanel();
             }).catch(e => renderBoxGrid()); 
         } else { 
-            container.querySelectorAll('.mapped-door, .edit-mode-indicator, h2').forEach(el => el.remove());
+            container.querySelectorAll('.mapped-door, .edit-mode-indicator').forEach(el => el.remove());
             container.classList.remove('zoomed');
             if(editMode) toggleEditMode(); 
-            
-            // 🔥 HIDE CALIBRATION PANEL
             if(document.getElementById('live-3d-controls')) document.getElementById('live-3d-controls').style.display = 'none';
         }
     }
 
     function renderBoxGrid() {
         const container = document.getElementById('gate-wheel-container');
-        container.querySelectorAll('.mapped-door, .edit-mode-indicator, h2').forEach(el => el.remove());
-        
-        let ind = document.createElement('div'); ind.className = 'edit-mode-indicator'; ind.innerText = "EDIT MODE ACTIVE (Press 'S' to Save)";
+        container.querySelectorAll('.mapped-door, .edit-mode-indicator').forEach(el => el.remove());
+        let ind = document.createElement('div'); ind.className = 'edit-mode-indicator'; ind.innerText = "EDIT MODE ACTIVE (Drag edges to resize, press 'S' to Save)";
         container.appendChild(ind);
-
         for (let i = 1; i <= 15; i++) {
             let box = document.createElement('div'); box.className = 'mapped-door'; box.id = 'pbox-' + i;
             box.style.top = doorMap[i].t + '%'; box.style.left = doorMap[i].l + '%'; box.style.width = doorMap[i].w + '%'; box.style.height = doorMap[i].h + '%';
@@ -549,60 +483,26 @@
         }
     }
 
-    function openPrizeBox(i) {
-        if(editMode) return;
-        const box = document.getElementById('pbox-' + i);
-        if (box.classList.contains('opened')) return; 
-        if (!box.classList.contains('selected')) {
-            document.querySelectorAll('.mapped-door').forEach(d => d.classList.remove('selected'));
-            box.classList.add('selected'); currentOpenBox = i; playSoundFX('drumroll');
-            document.getElementById('gate-wheel-container').classList.add('zoomed'); 
-        }
+    // 🔥 MATHEMATICALLY CONVERTS RESIZED PIXELS TO RESPONSIVE PERCENTAGES!
+    function saveBoxPositions() {
+        if (!editMode) return;
+        let newDoorMap = {};
+        const container = document.getElementById('gate-wheel-container');
+        const rect = container.getBoundingClientRect();
+
+        document.querySelectorAll('.mapped-door').forEach(box => {
+            let id = parseInt(box.id.replace('pbox-', ''));
+            let wPct = (box.offsetWidth / rect.width) * 100;
+            let hPct = (box.offsetHeight / rect.height) * 100;
+            newDoorMap[id] = { t: parseFloat(box.style.top), l: parseFloat(box.style.left), w: wPct, h: hPct };
+        });
+        doorMap = newDoorMap; proxyFirebaseWrite("boxes/doorMap.json", 'PUT', doorMap);
+        container.classList.remove('editing'); editMode = false;
+        document.querySelectorAll('.mapped-door').forEach(box => { box.style.cursor = "pointer"; box.onmousedown = null; });
     }
 
-    function attemptReveal() {
-        if (!currentOpenBox) return;
-        let vaultData = prefilledBoxes[currentOpenBox];
-        if (vaultData) {
-            let desc = typeof vaultData === 'object' ? vaultData.text : vaultData;
-            let snd = typeof vaultData === 'object' ? vaultData.sound : "DEFAULT";
-            executeReveal(desc, desc.toLowerCase().includes('cash') || desc.includes('£'), desc.toLowerCase().includes('pint'), null, snd);
-        }
-    }
-
-    function executeReveal(desc, isCash, isPint, pinOverride, customSound) {
-        let activePin = pinOverride;
-        if ((isCash || isPint) && !activePin) {
-            if (!projectorSessionPin) {
-                projectorSessionPin = prompt("🔒 SECURE SESSION: Enter Staff PIN once to unlock the till for this game:");
-                if (!projectorSessionPin) return;
-            }
-            activePin = projectorSessionPin;
-        }
-
-        if (audioMap['drumroll'] && !audioMap['drumroll'].paused) { audioMap['drumroll'].pause(); audioMap['drumroll'].currentTime = 0; }
-        const box = document.getElementById('pbox-' + currentOpenBox); box.classList.remove('selected'); box.classList.add('opened');
-        box.innerHTML = `<div class="door-prize-text ${(isCash || isPint) ? 'door-prize-cash' : ''}">${desc.toUpperCase()}</div>`;
-        
-        openedBoxes[currentOpenBox] = desc; saveToCloud("opened", openedBoxes);
-        
-        if(customSound && customSound !== "DEFAULT") { playSoundFX(customSound); } 
-        else { if (isCash || isPint) playSoundFX('celebrate'); else playSoundFX('sad'); }
-
-        document.getElementById('gate-wheel-container').classList.remove('zoomed'); 
-        if (typeof winningPlayer !== 'undefined' && winningPlayer && winningPlayer.id) {
-            let pType = 'CUSTOM'; let pAmt = desc;
-            if (isCash) { pType = 'PHYSICAL_CASH'; pAmt = desc.replace(/[^\d.-]/g, ''); } else if (isPint) { pType = 'PINT'; pAmt = desc.replace(/[^\d.-]/g, '') || "1"; }
-            
-            google.script.run.withSuccessHandler(res => {
-                if (res.includes("UNAUTHORIZED")) { showToast(res, false); projectorSessionPin = null; }
-            }).processFridayPrize(winningPlayer.name, winningPlayer.id, pType, pAmt, activePin); 
-        }
-        currentOpenBox = null;
-    }
-    
     function toggleEditMode() {
-        if(document.getElementById('open-box-overlay').style.opacity === '0' || !document.getElementById('open-box-overlay').classList.contains('active')) return;
+        if(document.getElementById('open-box-overlay').style.opacity === '0') return;
         editMode = !editMode;
         const container = document.getElementById('gate-wheel-container');
         if (editMode) {
@@ -614,20 +514,47 @@
             renderBoxGrid(); 
         }
     }
+    
     function startDrag(e) { if (!editMode) return; draggedBox = this; const rect = draggedBox.getBoundingClientRect(); offsetX = e.clientX - rect.left; offsetY = e.clientY - rect.top; document.onmousemove = dragBox; document.onmouseup = stopDrag; }
-    function dragBox(e) { if (!draggedBox) return; const container = document.getElementById('gate-wheel-container'); const rect = container.getBoundingClientRect(); let newLeft = e.clientX - rect.left - offsetX; let newTop = e.clientY - rect.top - offsetY; let leftPct = (newLeft / rect.width) * 100; let topPct = (newTop / rect.height) * 100; draggedBox.style.left = leftPct + "%"; draggedBox.style.top = topPct + "%"; }
+    function dragBox(e) { if (!draggedBox) return; const container = document.getElementById('gate-wheel-container'); const rect = container.getBoundingClientRect(); draggedBox.style.left = ((e.clientX - rect.left - offsetX) / rect.width * 100) + "%"; draggedBox.style.top = ((e.clientY - rect.top - offsetY) / rect.height * 100) + "%"; }
     function stopDrag() { draggedBox = null; document.onmousemove = null; document.onmouseup = null; }
-    function saveBoxPositions() {
-        if (!editMode) return;
-        let newDoorMap = {};
-        document.querySelectorAll('.mapped-door').forEach(box => { let id = parseInt(box.id.replace('pbox-', '')); newDoorMap[id] = { t: parseFloat(box.style.top), l: parseFloat(box.style.left), w: doorMap[id].w, h: doorMap[id].h }; });
-        doorMap = newDoorMap; proxyFirebaseWrite("boxes/doorMap.json", 'PUT', doorMap);
-        const container = document.getElementById('gate-wheel-container'); container.classList.remove('editing'); editMode = false;
-        document.querySelectorAll('.mapped-door').forEach(box => { box.style.cursor = "pointer"; box.onmousedown = null; });
+
+    function openPrizeBox(i) {
+        if(editMode) return;
+        const box = document.getElementById('pbox-' + i);
+        if (box.classList.contains('opened')) return; 
+        if (!box.classList.contains('selected')) {
+            document.querySelectorAll('.mapped-door').forEach(d => d.classList.remove('selected'));
+            box.classList.add('selected'); currentOpenBox = i; playSoundFX('drumroll');
+            document.getElementById('gate-wheel-container').classList.add('zoomed'); 
+            
+            // 🔥 Snap to perfectly flat when revealing
+            if (boxModel) { boxModel.rotation.set(0.05, -3.11, 0); boxModel.position.set(-0.5, -0.6, 0); }
+        }
+    }
+
+    function executeReveal(desc, isCash, isPint, pinOverride, customSound) {
+        let activePin = pinOverride || projectorSessionPin;
+        if ((isCash || isPint) && !activePin) return;
+
+        if (audioMap['drumroll'] && !audioMap['drumroll'].paused) { audioMap['drumroll'].pause(); audioMap['drumroll'].currentTime = 0; }
+        const box = document.getElementById('pbox-' + currentOpenBox); box.classList.remove('selected'); box.classList.add('opened');
+        box.innerHTML = `<div class="door-prize-text ${(isCash || isPint) ? 'door-prize-cash' : ''}">${desc.toUpperCase()}</div>`;
+        
+        openedBoxes[currentOpenBox] = desc; saveToCloud("opened", openedBoxes);
+        if(customSound && customSound !== "DEFAULT") { playSoundFX(customSound); } else { if (isCash || isPint) playSoundFX('celebrate'); else playSoundFX('sad'); }
+        document.getElementById('gate-wheel-container').classList.remove('zoomed'); 
+        
+        if (typeof winningPlayer !== 'undefined' && winningPlayer && winningPlayer.id) {
+            let pType = isCash ? 'PHYSICAL_CASH' : (isPint ? 'PINT' : 'CUSTOM');
+            let pAmt = (isCash || isPint) ? desc.replace(/[^\d.-]/g, '') : desc;
+            google.script.run.processFridayPrize(winningPlayer.name, winningPlayer.id, pType, pAmt, activePin); 
+        }
+        currentOpenBox = null;
     }
 
     // ==========================================
-    // ⚙️ LIVE 3D CALIBRATION ENGINE
+    // ⚙️ THE GAMESHOW 3D LIGHTING RIG
     // ==========================================
     function init3DBox() {
         const container = document.getElementById('gate-wheel-container');
@@ -636,41 +563,33 @@
         boxScene = new THREE.Scene();
         boxCamera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
         boxCamera.position.set(0, 0, 15); 
-
         boxRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
         boxRenderer.setSize(container.clientWidth, container.clientHeight);
-        
-        boxRenderer.domElement.style.position = 'absolute';
-        boxRenderer.domElement.style.zIndex = '-1'; 
-        boxRenderer.domElement.style.top = '0';
-        boxRenderer.domElement.style.left = '0';
+        boxRenderer.domElement.style.cssText = 'position:absolute; z-index:-1; top:0; left:0;';
         container.appendChild(boxRenderer.domElement);
 
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.4); // Dropped to 0.4
-        boxScene.add(ambientLight);
-        const mainLight = new THREE.DirectionalLight(0xffffff, 0.6); // Dropped from 1.2 to 0.6
-        mainLight.position.set(5, 10, 7);
-        boxScene.add(mainLight);
-        const fillLight = new THREE.DirectionalLight(0xffaa55, 0.3); // Dropped from 0.6 to 0.3
-        fillLight.position.set(-5, 0, 5);
+        // 🔥 THE MILLION-POUND LIGHTING UPGRADE
+        boxScene.add(new THREE.AmbientLight(0xffffff, 0.1)); // Very dark base
+        
+        const mainSpot = new THREE.SpotLight(0xffdf80, 2.5); // Piercing Golden Spotlight
+        mainSpot.position.set(5, 10, 10); mainSpot.angle = Math.PI/4; mainSpot.penumbra = 0.5;
+        boxScene.add(mainSpot);
+
+        const rimLight = new THREE.DirectionalLight(0x0055ff, 1.5); // Deep Blue Rim Light
+        rimLight.position.set(-10, 5, -5);
+        boxScene.add(rimLight);
+        
+        const fillLight = new THREE.DirectionalLight(0xff00ff, 0.8); // Magenta Under-Glow
+        fillLight.position.set(10, -5, 5);
         boxScene.add(fillLight);
 
-const loader = new THREE.GLTFLoader();
+        const loader = new THREE.GLTFLoader();
         loader.load(BOX_URL, function(gltf) {
             boxModel = gltf.scene;
-            
-            // Center the model's pivot
             const box3 = new THREE.Box3().setFromObject(boxModel);
             const center = box3.getCenter(new THREE.Vector3());
-            boxModel.position.x -= center.x;
-            boxModel.position.y -= center.y;
-            boxModel.position.z -= center.z;
-            
-            // 🔥 YOUR EXACT CALIBRATION NUMBERS LOCKED IN
-            boxModel.scale.set(4, 4, 4); 
-            boxModel.position.set(-0.5, -0.6, 0);
-            boxModel.rotation.set(0.05, -3.11, 0); 
-            
+            boxModel.position.x -= center.x; boxModel.position.y -= center.y; boxModel.position.z -= center.z;
+            boxModel.scale.set(4, 4, 4); boxModel.position.set(-0.5, -0.6, 0); boxModel.rotation.set(0.05, -3.11, 0); 
             boxScene.add(boxModel);
             animate3DBox();
         });
@@ -678,262 +597,101 @@ const loader = new THREE.GLTFLoader();
 
     function animate3DBox() {
         requestAnimationFrame(animate3DBox);
-        
-        // A very subtle breathing effect so it feels alive
         if (boxModel) {
-             boxModel.position.y = -0.6 + (Math.sin(Date.now() * 0.0015) * 0.03); 
+            const sScale = document.getElementById('scale-slider');
+            const scale = sScale ? parseFloat(sScale.value) : 4;
+            const posX = sScale ? parseFloat(document.getElementById('posx-slider').value) : -0.5;
+            const posY = sScale ? parseFloat(document.getElementById('posy-slider').value) : -0.6;
+            const rotX = sScale ? parseFloat(document.getElementById('rotx-slider').value) : 0.05;
+            const rotY = sScale ? parseFloat(document.getElementById('roty-slider').value) : -3.11;
+
+            boxModel.scale.set(scale, scale, scale);
+            
+            // 🔥 IDLE ANIMATION: Gently sweeps left and right to catch the studio spotlights
+            if(!document.getElementById('gate-wheel-container').classList.contains('zoomed')) {
+                boxModel.position.set(posX, posY + (Math.sin(Date.now() * 0.0015) * 0.03), 0);
+                boxModel.rotation.set(rotX, rotY + (Math.sin(Date.now() * 0.0008) * 0.15), 0);
+            }
         }
         boxRenderer.render(boxScene, boxCamera);
     }
     
-    // 🔥 INJECT THE CALIBRATION UI
     function buildLiveCalibrationPanel() {
-        const panel = document.createElement('div');
-        panel.id = 'live-3d-controls';
-        panel.style.cssText = "position:fixed; top:20px; left:20px; background:rgba(0,0,0,0.8); padding:15px; border-radius:10px; border:2px solid #ffd700; color:#fff; font-family:sans-serif; font-size:14px; z-index:999999; display:none; width:200px;";
-        
+        if(document.getElementById('live-3d-controls')) { document.getElementById('live-3d-controls').style.display = 'block'; return; }
+        const panel = document.createElement('div'); panel.id = 'live-3d-controls';
+        panel.style.cssText = "position:fixed; top:20px; left:20px; background:rgba(0,0,0,0.9); padding:15px; border-radius:10px; border:2px solid #ffd700; color:#fff; font-family:sans-serif; font-size:14px; z-index:999999; width:220px;";
         panel.innerHTML = `
-            <div style="color:#ffd700; font-weight:bold; margin-bottom:10px; text-align:center;">3D CALIBRATION</div>
-            <label>Scale: <span id="scale-val">50</span></label><br>
-            <input type="range" id="scale-slider" min="1" max="500" value="50" style="width:100%"><br><br>
-            
-            <label>Pos X (Left/Right): <span id="posx-val">0</span></label><br>
-            <input type="range" id="posx-slider" min="-10" max="10" step="0.1" value="0" style="width:100%"><br><br>
-            
-            <label>Pos Y (Up/Down): <span id="posy-val">0</span></label><br>
-            <input type="range" id="posy-slider" min="-10" max="10" step="0.1" value="0" style="width:100%"><br><br>
-            
-            <label>Rotate X (Tilt): <span id="rotx-val">0</span></label><br>
-            <input type="range" id="rotx-slider" min="-3.14" max="3.14" step="0.01" value="0" style="width:100%"><br><br>
-            
-            <label>Rotate Y (Spin): <span id="roty-val">0</span></label><br>
-            <input type="range" id="roty-slider" min="-3.14" max="3.14" step="0.01" value="0" style="width:100%"><br>
-            
-            <div style="font-size:10px; color:#aaa; margin-top:10px; text-align:center;">Dial it in, take a screenshot of the numbers, and hide this panel!</div>
+            <div style="color:#ffd700; font-weight:bold; margin-bottom:10px; text-align:center;">PRECISION 3D CALIBRATION</div>
+            <label>Scale: <span id="scale-val">4</span></label><input type="range" id="scale-slider" min="0.1" max="20" step="0.1" value="4"><br>
+            <label>Pos X (L/R): <span id="posx-val">-0.5</span></label><input type="range" id="posx-slider" min="-10" max="10" step="0.05" value="-0.5"><br>
+            <label>Pos Y (U/D): <span id="posy-val">-0.6</span></label><input type="range" id="posy-slider" min="-10" max="10" step="0.05" value="-0.6"><br>
+            <label>Rot X (Tilt): <span id="rotx-val">0.05</span></label><input type="range" id="rotx-slider" min="-6.28" max="6.28" step="0.01" value="0.05"><br>
+            <label>Rot Y (Spin): <span id="roty-val">-3.11</span></label><input type="range" id="roty-slider" min="-6.28" max="6.28" step="0.01" value="-3.11"><br>
         `;
         document.body.appendChild(panel);
-
-        // Update labels live
-        ['scale', 'posx', 'posy', 'rotx', 'roty'].forEach(id => {
-            document.getElementById(id+'-slider').addEventListener('input', function(e) {
-                document.getElementById(id+'-val').innerText = e.target.value;
-            });
-        });
+        ['scale', 'posx', 'posy', 'rotx', 'roty'].forEach(id => document.getElementById(id+'-slider').addEventListener('input', e => document.getElementById(id+'-val').innerText = e.target.value));
     }
-
     setTimeout(init3DBox, 2000); 
 
     // ==========================================
-    // ⚙️ CORE WHEEL LOGIC
+    // ⚙️ BASE WHEEL LOGIC
     // ==========================================
-    function startConfetti() { const canvas = document.getElementById('confetti-canvas'); const ctx = canvas.getContext('2d'); canvas.width = window.innerWidth; canvas.height = window.innerHeight; particles = []; const colors = ['#ffd700', '#ff5252', '#ffffff', '#00f2fe']; for(let i=0; i<100; i++) { particles.push({ x: window.innerWidth / 2, y: window.innerHeight / 2, vx: (Math.random() - 0.5) * 20, vy: (Math.random() - 0.5) * 20 - 5, color: colors.at(Math.floor(Math.random() * colors.length)), size: Math.random() * 25 + 15, drag: 0.95, gravity: 0.5 }); } if(confettiLoop) cancelAnimationFrame(confettiLoop); function render() { ctx.clearRect(0, 0, canvas.width, canvas.height); let active = false; particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.vx *= p.drag; p.vy *= p.drag; if(p.y < canvas.height + p.size) active = true; ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.size, p.size); }); if(active) confettiLoop = requestAnimationFrame(render); else ctx.clearRect(0,0, canvas.width, canvas.height); } render(); }
-    
     window.onload = function() { 
-        document.getElementById('spin-btn').disabled = true; setTimeout(() => { document.body.classList.remove('intro-mode'); }, 1500); 
-        initMarqueeLights(); 
-        
+        document.getElementById('spin-btn').disabled = true; setTimeout(() => document.body.classList.remove('intro-mode'), 1500); 
         startRemoteListener();
-        
-        let savedPin = sessionStorage.getItem('hostPin');
-        let savedName = sessionStorage.getItem('hostName');
-        let savedToken = sessionStorage.getItem('sessionToken'); 
-        
-        if (savedPin) {
-            projectorSessionPin = savedPin;
-            sessionToken = savedToken;
-            let gate = document.getElementById('tv-intro-gate');
-            if (gate) gate.style.display = 'none'; 
-        }
-        
-        setTimeout(syncCustomAudio, 2500);
-
+        let savedPin = sessionStorage.getItem('hostPin'); if (savedPin) { projectorSessionPin = savedPin; sessionToken = sessionStorage.getItem('sessionToken'); let gate = document.getElementById('tv-intro-gate'); if (gate) gate.style.display = 'none'; }
         fetch(FB_BASE_URL + "players.json").then(res => res.json()).then(data => {
-            if (data) {
-                Object.values(data).forEach(p => { if (p.name) players.push({ id: p.id || Date.now(), name: p.name }); });
-                renderStaticList(players);
-            }
+            if (data) { Object.values(data).forEach(p => { if (p.name) players.push({ id: p.id || Date.now(), name: p.name }); }); renderStaticList(players); }
             document.getElementById('spin-btn').disabled = false;
-        }).catch(err => console.log("Init fetch error"));
-        
-        startFirebaseSyncLoop(); 
+        }).catch(err => {});
     };
 
-    function advanceTracker(el) { if (el.classList.contains('active-round')) { el.classList.remove('active-round'); el.classList.add('completed'); } else if (el.classList.contains('completed')) { el.classList.remove('completed'); } else { document.querySelectorAll('.tracker-item').forEach(item => item.classList.remove('active-round')); el.classList.add('active-round'); } }
-    function autoStepTrackerAfterWin() { const items = Array.from(document.querySelectorAll('.tracker-item')); const currentIdx = items.findIndex(item => item.classList.contains('active-round')); if (currentIdx !== -1) { const currentItem = items.at(currentIdx); currentItem.classList.remove('active-round'); currentItem.classList.add('completed'); const nextItem = items.at(currentIdx + 1); if (nextItem) nextItem.classList.add('active-round'); } }
-    
-    function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
-    function playTick() { if (!audioCtx) return; const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain(); osc.type = 'triangle'; osc.frequency.setValueAtTime(800, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.05); gain.gain.setValueAtTime(0.15, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.06); }
-    function playWinSound() { if (!audioCtx) return; const notes = [523.25, 659.25, 783.99, 1046.50]; notes.forEach((freq, i) => { const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain(); osc.type = 'square'; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + (i*0.1)); gain.gain.setValueAtTime(0.1, audioCtx.currentTime + (i*0.1)); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (i*0.1) + 0.5); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(audioCtx.currentTime + (i*0.1)); osc.stop(audioCtx.currentTime + (i*0.1) + 0.5); }); }
-
-    let isInitialLoad = true;
-    function startFirebaseSyncLoop() {
-      setInterval(function() {
-        if (isSpinning) return; 
-        fetch(FB_BASE_URL + "players.json").then(res => res.json()).then(data => {
-          if (!data) { isInitialLoad = false; return; }
-          let feedUpdated = false;
-          Object.keys(data).forEach(key => {
-            if (!knownFirebaseKeys.has(key)) {
-              knownFirebaseKeys.add(key);
-              let newPlayer = null; Object.entries(data).forEach(entry => { if(entry.at(0) === key) newPlayer = entry.at(1); });
-              if(newPlayer && newPlayer.name) {
-                if (!isInitialLoad) {
-                   const notif = document.getElementById('live-notification'); notif.innerHTML = `🎟️ TICKET SECURED: ${newPlayer.name.toUpperCase()} 🎟️`; notif.classList.add('show');
-                   if (audioCtx) { const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain(); osc.type = 'sine'; osc.frequency.setValueAtTime(987.77, audioCtx.currentTime); osc.frequency.setValueAtTime(1318.51, audioCtx.currentTime + 0.1); gain.gain.setValueAtTime(0.2, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.5); }
-                   setTimeout(() => { notif.classList.remove('show'); }, 4000); 
-                }
-                let matchesExisting = players.some(p => p.name === newPlayer.name);
-                if (!matchesExisting) { players.push({ id: newPlayer.id || Date.now(), name: newPlayer.name }); feedUpdated = true; }
-              }
-            }
-          });
-          isInitialLoad = false; if (feedUpdated) renderStaticList(players);
-        }).catch(err => console.log("Firebase loop active."));
-      }, 4000);
-    }
-
-    function triggerSpinAction() { if(isSpinning) return; if(players.length === 0) return alert("No players entered!"); const btn = document.getElementById('spin-btn'); if(btn && !btn.disabled) { btn.classList.add('simulated-active'); setTimeout(() => btn.classList.remove('simulated-active'), 150); spinWheel(); } }
-    function initMarqueeLights() { const frame = document.getElementById('marquee-frame'); const w = 780; const h = 600; const pad = 25; const tl = {x: pad, y: pad}; const tr = {x: w - pad, y: pad}; const br = {x: w - pad, y: h - pad}; const bl = {x: pad, y: h - pad}; const trackW = tr.x - tl.x; const trackH = bl.y - tl.y; const countX = 16; const countY = 12; function createBulb(x, y, i) { let b = document.createElement('div'); b.className = 'bulb ' + (i % 2 === 0 ? 'even' : 'odd'); b.style.left = x + 'px'; b.style.top = y + 'px'; frame.appendChild(b); } let idx = 0; for(let i=1; i < countX - 1; i++) { createBulb(tl.x + (i * (trackW / (countX - 1))), tl.y, idx++); } for(let i=1; i < countY - 1; i++) { createBulb(tr.x, tr.y + (i * (trackH / (countY - 1))), idx++); } for(let i=1; i < countX - 1; i++) { createBulb(br.x - (i * (trackW / (countX - 1))), br.y, idx++); } for(let i=1; i < countY - 1; i++) { createBulb(bl.x, bl.y - (i * (trackH / (countY - 1))), idx++); } }
-    
+    function triggerSpinAction() { if(isSpinning) return; if(players.length === 0) return alert("No players entered!"); spinWheel(); }
     function renderStaticList(data) { 
-        cancelAnimationFrame(idleSpinFrame); const strip = document.getElementById('spinner-strip'); strip.style.transition = "none"; strip.innerHTML = ""; 
-        const badge = document.getElementById('ticket-counter-badge'); if (badge) badge.innerText = `🎟️ ${data.length} TICKETS IN PLAY`;
+        const strip = document.getElementById('spinner-strip'); strip.style.transition = "none"; strip.innerHTML = ""; 
         if(data.length === 0) { strip.innerHTML = "<div class='name-card card-red' style='height:500px'>WAITING FOR ENTRIES...</div>"; strip.style.top = "0px"; return; } 
         let baseList = data.slice().sort(() => 0.5 - Math.random()); let fullPool = []; for(let i = 0; i < 30; i++) fullPool = fullPool.concat(baseList);
         let blankTop = document.createElement('div'); blankTop.className = 'blank-card'; strip.appendChild(blankTop); 
         fullPool.forEach((p, i) => { let div = document.createElement('div'); div.className = `name-card ${COLORS.at(i % COLORS.length)}`; div.innerText = p.name; strip.appendChild(div); }); 
-        let blankBottom = document.createElement('div'); blankBottom.className = 'blank-card'; strip.appendChild(blankBottom); 
-        idleTop = -65; let singleCycleHeight = baseList.length * ROW_HEIGHT; let lastTime = performance.now();
-        function scrollLoop(time) { if(isSpinning) return; let dt = time - lastTime; lastTime = time; if (dt > 100) dt = 16; idleTop -= (45 * (dt / 1000)); if (Math.abs(idleTop + 65) >= singleCycleHeight) idleTop += singleCycleHeight; strip.style.top = idleTop + "px"; idleSpinFrame = requestAnimationFrame(scrollLoop); }
-        idleSpinFrame = requestAnimationFrame(scrollLoop);
     }
-    
     function spinWheel() { 
-        cancelAnimationFrame(idleSpinFrame); if(isSpinning) return; if (players.length === 0) return alert("No players entered yet!"); 
-        isSpinning = true; document.body.classList.add('is-spinning'); initAudio(); spinMusic.currentTime = 0; spinMusic.play(); document.body.classList.remove('winner-mode'); 
-        document.getElementById('spin-btn').disabled = true; 
-        
+        isSpinning = true; document.body.classList.add('is-spinning'); document.getElementById('spin-btn').disabled = true; spinMusic.currentTime = 0; spinMusic.play(); 
         let spinList = []; players.forEach(p => spinList.push(p));
         for (let i = spinList.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); let temp = spinList.at(i); spinList.splice(i, 1, spinList.at(j)); spinList.splice(j, 1, temp); } 
         const winnerIndex = Math.floor(Math.random() * spinList.length); winningPlayer = spinList.at(winnerIndex); 
         const strip = document.getElementById('spinner-strip'); strip.innerHTML = ""; let buildList = []; 
         for(let i=0; i<2; i++) buildList.push({type: 'blank'}); for(let i=0; i<40; i++) buildList = buildList.concat(spinList.map(p => ({type: 'name', name: p.name}))); for(let i=0; i<2; i++) buildList.push({type: 'blank'}); 
         const initialBlanks = 2; buildList.forEach((p, index) => { let div = document.createElement('div'); if(p.type === 'blank') { div.className = 'blank-card'; } else { div.className = `name-card ${COLORS.at((index - initialBlanks) % COLORS.length)}`; div.innerText = p.name; } strip.appendChild(div); }); 
-        
-        const centerOffset = 250; const halfRow = ROW_HEIGHT / 2; const startRound = 35; const startIndex = initialBlanks + (spinList.length * startRound); const startScroll = (startIndex * ROW_HEIGHT) - centerOffset + halfRow; const targetRound = 4; const targetIndex = initialBlanks + (spinList.length * targetRound) + winnerIndex; 
-        const targetScroll = (targetIndex * ROW_HEIGHT) - centerOffset + halfRow; lastWinningScroll = targetScroll; 
-        
-        strip.style.transition = "none"; strip.style.top = `-${startScroll}px`; strip.offsetHeight; 
-        setTimeout(() => { strip.style.transition = "top 15s cubic-bezier(0.1, 0, 0.05, 1)"; strip.style.top = `-${targetScroll}px`; if(tickerInterval) clearInterval(tickerInterval); let lastRowIndex = -1; tickerInterval = setInterval(() => { const currentTop = parseFloat(window.getComputedStyle(strip).top); const absTop = Math.abs(currentTop); const currentRow = Math.floor( (absTop + 250) / ROW_HEIGHT ); if (currentRow !== lastRowIndex && lastRowIndex !== -1) { playTick(); } lastRowIndex = currentRow; }, 20); }, 50); 
-        setTimeout(() => { clearInterval(tickerInterval); showWinner(winningPlayer); isSpinning = false; }, 15500); 
+        const centerOffset = 250; const targetIndex = initialBlanks + (spinList.length * 4) + winnerIndex; 
+        const targetScroll = (targetIndex * 90) - centerOffset + 45; lastWinningScroll = targetScroll; 
+        strip.style.transition = "none"; strip.style.top = `-${(initialBlanks + (spinList.length * 35)) * 90 - centerOffset + 45}px`; strip.offsetHeight; 
+        setTimeout(() => { strip.style.transition = "top 15s cubic-bezier(0.1, 0, 0.05, 1)"; strip.style.top = `-${targetScroll}px`; }, 50); 
+        setTimeout(() => { showWinner(winningPlayer); isSpinning = false; }, 15500); 
     }
 
-    function triggerVAR() {
-        const winnerOverlay = document.getElementById('winner-overlay'); const globalDimmer = document.getElementById('global-dimmer');
-        if (winnerOverlay.style.display !== 'flex') return;
-        isSpinning = true; winnerOverlay.style.display = 'none'; globalDimmer.style.display = 'none'; 
-        playSoundFX('whistle'); playSoundFX('rewind');
-        
-        const varGraphic = document.createElement("div"); varGraphic.id = "var-overlay"; varGraphic.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; z-index:9000; pointer-events:none; display:flex; flex-direction:column; justify-content:center; align-items:center;";
-        varGraphic.innerHTML = `<div style="position:absolute; width:100%; height:100%; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.8), rgba(0,0,0,0.8) 2px, rgba(255,255,255,0.05) 2px, rgba(255,255,255,0.05) 4px); z-index:1;"></div><div style="position:absolute; top: 10%; width:100%; text-align:center; z-index: 2;"><h1 style="font-family: 'Oswald', sans-serif; font-size: 8vw; color: #fff; text-shadow: 4px 4px 0 #000; margin:0; letter-spacing: 5px; font-style: italic;">⏪ REPLAY</h1></div>`;
-        document.body.appendChild(varGraphic);
-
-        const strip = document.getElementById('spinner-strip'); strip.style.transition = 'none'; strip.style.top = `-${lastWinningScroll - (ROW_HEIGHT * 8)}px`; 
-        
-        setTimeout(() => {
-            varGraphic.innerHTML = `<div style="background: #000; border-bottom: 8px solid #00ff00; padding: 20px; text-align: center; width:100%; position:absolute; top:0; z-index:10; box-shadow: 0 10px 30px rgba(0,0,0,0.9);"><h1 style="font-size: 4vw; color: #fff; margin:0; font-family: 'Oswald', sans-serif; letter-spacing: 4px; text-transform: uppercase;">VAR <span style="color:#00ff00;">REVIEW</span> IN PROGRESS</h1></div><div id="var-decision" style="position:absolute; bottom:15%; font-family: 'Oswald', sans-serif; font-size: 3.5vw; color: #000; background: #ffeb3b; padding:15px 40px; border-radius: 8px; border: 4px solid #000; font-weight: bold; z-index:10; text-transform: uppercase; box-shadow: 10px 10px 0px rgba(0,0,0,0.8); transition: background 0.3s, color 0.3s;">CHECKING FINAL TOUCH...</div>`;
-            strip.style.transition = 'top 5s cubic-bezier(0.1, 0, 0.2, 1)'; strip.style.top = `-${lastWinningScroll}px`;
-            setTimeout(() => {
-                const decisionBox = document.getElementById("var-decision"); decisionBox.innerHTML = "DECISION: WINNER STANDS"; decisionBox.style.background = "#00ff00"; decisionBox.style.color = "#000000"; 
-                playSoundFX('celebrate');
-                setTimeout(() => { if(document.getElementById('var-overlay')) document.body.removeChild(document.getElementById('var-overlay')); winnerOverlay.style.display = 'flex'; globalDimmer.style.display = 'block'; isSpinning = false; }, 3000);
-            }, 5200); 
-        }, 1200); 
-    }
-    
     function showWinner(player) { 
         spinMusic.pause(); document.body.classList.remove('is-spinning'); document.body.classList.add('winner-mode'); 
-        playWinSound(); document.getElementById('global-dimmer').style.display = 'block'; startConfetti(); 
+        document.getElementById('global-dimmer').style.display = 'block'; 
         document.getElementById('winner-overlay').style.display = 'flex'; document.getElementById('winner-name').innerText = player.name; 
-        document.getElementById('cashInput').value = ""; document.getElementById('pintInput').value = "1"; document.getElementById('customInput').value = ""; 
-        saveToCloud("activeWinner", player.name);
     }
     
     function showToast(msg, isSuccess) {
-        var x = document.getElementById("toast-container"); x.innerHTML = `<span class="toast-icon">${isSuccess ? "✅" : "⚠️"}</span> <span>${msg}</span>`; x.className = "show"; x.style.borderColor = isSuccess ? "#00e676" : "#ff1744";
-        if(audioCtx && audioCtx.state !== 'suspended') { const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain(); osc.type = 'triangle'; osc.frequency.setValueAtTime(isSuccess ? 880 : 220, audioCtx.currentTime); if(isSuccess) { osc.frequency.setValueAtTime(880, audioCtx.currentTime); osc.frequency.setValueAtTime(1108, audioCtx.currentTime + 0.1); osc.frequency.setValueAtTime(1318, audioCtx.currentTime + 0.2); } gain.gain.setValueAtTime(0.1, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.6); }
+        var x = document.getElementById("toast-container"); x.innerHTML = `<span>${msg}</span>`; x.className = "show"; x.style.borderColor = isSuccess ? "#00e676" : "#ff1744";
         setTimeout(function(){ x.className = x.className.replace("show", ""); }, 4000);
     }
-
     function sendPrize(type, pinOverride) { 
-      let activePin = pinOverride;
-      
-      if (!activePin) {
-          if (!projectorSessionPin) {
-              projectorSessionPin = prompt("🔒 SECURE SESSION: Enter Staff PIN once to unlock the till for this game:");
-              if (!projectorSessionPin) return; 
-          }
-          activePin = projectorSessionPin;
-      }
-      
+      let activePin = pinOverride || projectorSessionPin;
       var winnerName = document.getElementById("winner-name").innerText; 
-      var amount = 0; 
-      var activeBtn = document.getElementById((type === 'CASH' || type === 'MEMBERS_CASH' || type === 'PHYSICAL_CASH') ? 'btnCash' : (type === 'PINT' ? 'btnPint' : 'btnCustom'));
-      
-      if (type === 'CASH' || type === 'MEMBERS_CASH' || type === 'PHYSICAL_CASH') { 
-          amount = document.getElementById("cashInput").value; 
-          if(amount === "" || amount <= 0) { alert("Enter Cash Amount!"); return; } 
-      } 
-      else if (type === 'PINT') { 
-          amount = document.getElementById("pintInput").value; 
-          if(amount === "" || amount <= 0) { alert("Enter Number of Pints!"); return; } 
-      } 
-      else if (type === 'CUSTOM') { 
-          amount = document.getElementById("customInput").value; 
-          if(amount === "") { alert("Enter Prize Name!"); return; } 
-      } 
-      
-      document.querySelectorAll('.control-btn, .action-btn').forEach(b => { b.setAttribute('data-txt', b.innerText); b.disabled = true; b.innerText = "..."; });
-      var playerId = winningPlayer ? winningPlayer.id : 0; 
-      let displayPrizeText = (type === 'CASH' || type === 'MEMBERS_CASH' || type === 'PHYSICAL_CASH') ? `£${amount} Cash` : (type === 'PINT' ? `${amount} Pint(s)` : amount);
-      
-      google.script.run.withSuccessHandler(function(res) { 
-        if (res.includes("UNAUTHORIZED")) {
-            showToast(res, false);
-            projectorSessionPin = null; 
-            document.querySelectorAll('.control-btn, .action-btn').forEach(b => { b.disabled = false; b.innerText = b.getAttribute('data-txt'); }); 
-            return;
-        }
-
-        showToast(res, true); 
-        if(res.includes("SUCCESS") || res.includes("Logged")) { 
-            let winBox = document.getElementById('session-winners-feed'); if (winBox && winBox.firstElementChild && winBox.firstElementChild.style.color) winBox.innerHTML = '';
-            if (winBox) {
-                let winRow = document.createElement('div'); winRow.className = 'activity-row'; winRow.innerHTML = `🏆 <b>${winnerName}</b><br><span style="color:var(--accent-primary); font-size:0.9em;">${displayPrizeText}</span>`; winBox.insertBefore(winRow, winBox.firstChild);
-            }
-            autoStepTrackerAfterWin(); setTimeout(() => { closeGameReset(); }, 2000); 
-        } else { document.querySelectorAll('.control-btn, .action-btn').forEach(b => { b.disabled = false; b.innerText = b.getAttribute('data-txt'); }); }
-      }).withFailureHandler(function(err) { showToast("Error: " + err, false); document.querySelectorAll('.control-btn, .action-btn').forEach(b => { b.disabled = false; b.innerText = b.getAttribute('data-txt'); }); })
-      .processFridayPrize(winnerName, playerId, type, amount, activePin); 
+      var amount = document.getElementById(type === 'CASH' ? 'cashInput' : 'pintInput').value; 
+      google.script.run.processFridayPrize(winnerName, winningPlayer ? winningPlayer.id : 0, type, amount, activePin); 
     }
-    
     function closeGameReset() { 
         spinMusic.pause(); document.body.classList.remove('winner-mode'); 
         document.getElementById('global-dimmer').style.display = 'none'; document.getElementById('winner-overlay').style.display = 'none'; 
-        document.getElementById('gate-wheel-container').classList.remove('zoomed'); // Unzoom
-        const btn = document.getElementById('spin-btn'); btn.disabled = true; const strip = document.getElementById('spinner-strip'); strip.style.transition = "none"; 
-        
+        document.getElementById('gate-wheel-container').classList.remove('zoomed'); 
         proxyFirebaseWrite("boxes/activeWinner.json", 'DELETE');
-        
-        google.script.run.withSuccessHandler(function(data) { players = data; renderStaticList(players); btn.disabled = false; }).getFridayNames(); 
-        document.querySelectorAll('.control-btn, .action-btn').forEach(b => { b.disabled = false; b.innerText = b.getAttribute('data-txt') || b.innerText; }); 
+        google.script.run.withSuccessHandler(function(data) { players = data; renderStaticList(players); document.getElementById('spin-btn').disabled = false; }).getFridayNames(); 
     }
-    
-    function showReport() { document.getElementById('global-dimmer').style.display = 'block'; document.getElementById('report-overlay').style.display = 'flex'; const btn = document.getElementById('btn-archive'); btn.innerText = "ARCHIVE TO SHEET"; btn.disabled = false; btn.style.background = "#4caf50"; google.script.run.withSuccessHandler(function(rep) { document.getElementById('rep-entries').innerText = rep.entries || 0; document.getElementById('rep-pot').innerText = "£" + (rep.revenueTonight || 0).toFixed(2); document.getElementById('rep-late').innerText = "£" + (rep.revenueLate || 0).toFixed(2); document.getElementById('rep-payouts').innerText = "£" + (rep.cashWon || 0).toFixed(2); document.getElementById('rep-carry').innerText = "£" + (rep.carryOver || 0).toFixed(2); var listHTML = ""; if(rep.winners && rep.winners.length > 0) rep.winners.forEach(function(w) { listHTML += `<div class='winner-row'><span>${w.name}</span><span>${w.prize}</span></div>`; }); document.getElementById('rep-list').innerHTML = listHTML || "NO WINNERS YET."; }).getReportData(); }
-    function archiveReport() { const btn = document.getElementById('btn-archive'); btn.innerText = "SAVED (Check Sheet)"; btn.disabled = true; }
-    function closeReport() { document.getElementById('report-overlay').style.display='none'; document.getElementById('global-dimmer').style.display='none'; }
   </script>
-</body>
-</html>
 </body>
 </html>
