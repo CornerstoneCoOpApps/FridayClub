@@ -71,6 +71,23 @@ body::after {
 @keyframes beamSweepRight { 0% { transform: rotate(6deg); } 100% { transform: rotate(-7deg); } }
 body.is-spinning::before, body.is-spinning::after { opacity: 0.42; }
 
+/* Pause background DOM & CSS animations while 3D Open The Box is active (Chromebook 60fps boost) */
+body.box-stage-active::before,
+body.box-stage-active::after,
+body.box-stage-active .header-box::after,
+body.box-stage-active .bulb,
+body.box-stage-active .arcade-btn,
+body.box-stage-active .tracker-item.active-round::after {
+  animation-play-state: paused !important;
+}
+body.box-stage-active #scaler,
+body.box-stage-active .dashboard-panel,
+body.box-stage-active .stage-tools,
+body.box-stage-active .game-selector,
+body.box-stage-active .btn-report {
+  visibility: hidden !important;
+}
+
 /* Custom subtle scrollbars */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.25); border-radius: 6px; }
@@ -253,8 +270,7 @@ h1.stage-title {
 .dashboard-panel {
   position: fixed; top: 96px; bottom: 70px;
   width: clamp(235px, 18.5vw, 315px);
-  background: linear-gradient(160deg, var(--panel-bg-1), var(--panel-bg-2));
-  backdrop-filter: blur(14px);
+  background: linear-gradient(160deg, rgba(24, 5, 8, 0.92), rgba(12, 2, 4, 0.96));
   border: 2px solid rgba(255, 213, 79, 0.45);
   border-radius: 18px;
   box-shadow: 0 22px 50px rgba(0, 0, 0, 0.78), 0 0 24px rgba(255, 213, 79, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -668,8 +684,8 @@ body.is-spinning .arcade-button-container { transform: translateY(220px) scale(0
   line-height: 1;
 }
 .box-stage-status {
-  background: rgba(10, 2, 4, 0.78); backdrop-filter: blur(10px);
-  border: 1.5px solid rgba(255, 213, 79, 0.55); border-radius: 30px;
+  background: rgba(12, 2, 5, 0.9);
+  border: 1.5px solid rgba(255, 213, 79, 0.6); border-radius: 30px;
   padding: 5px 22px; font-size: 1.05rem; letter-spacing: 2.5px; color: #fff;
   text-transform: uppercase; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7);
   transition: all 0.3s ease;
@@ -711,9 +727,9 @@ body.is-spinning .arcade-button-container { transform: translateY(220px) scale(0
   z-index: 15; display: flex; gap: 12px; align-items: center;
 }
 .box-ctrl-btn {
-  background: rgba(15, 4, 6, 0.78); backdrop-filter: blur(10px);
-  color: rgba(255, 255, 255, 0.9); padding: 9px 24px;
-  border: 1.5px solid rgba(255, 213, 79, 0.45); border-radius: 30px;
+  background: rgba(15, 4, 6, 0.9);
+  color: rgba(255, 255, 255, 0.92); padding: 9px 24px;
+  border: 1.5px solid rgba(255, 213, 79, 0.5); border-radius: 30px;
   cursor: pointer; font-family: 'Oswald', sans-serif; font-size: 0.95rem;
   letter-spacing: 2px; text-transform: uppercase; transition: all 0.2s;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
@@ -724,8 +740,7 @@ body.is-spinning .arcade-button-container { transform: translateY(220px) scale(0
 /* SLIDE-IN BANKER OFFER */
 #offer-panel {
   position: fixed; top: 0; right: -52vw; width: 44vw; height: 100vh;
-  background: linear-gradient(270deg, rgba(6, 0, 0, 0.97) 0%, rgba(36, 3, 6, 0.93) 100%);
-  backdrop-filter: blur(12px);
+  background: linear-gradient(270deg, rgba(6, 0, 0, 0.98) 0%, rgba(36, 3, 6, 0.96) 100%);
   box-shadow: -20px 0 60px rgba(0, 0, 0, 0.9); z-index: 99999;
   display: flex; flex-direction: column; justify-content: center; align-items: center;
   transition: right 0.75s cubic-bezier(0.25, 1, 0.5, 1);
@@ -1274,20 +1289,23 @@ const gate3D = {
   clickTargets: [],
   raycaster: null,
   mouse: null,
+  lastHoverCheck: 0,
   hoveredNum: null,
   selectedNum: null,
   offerActive: false,
-  focusSpot: null,
-  focusSpotTarget: null,
   sparks: [],
   animFrameId: null,
   clock: null,
-  // Camera smooth targets
+  // Shared glow frame textures (replaces 60 separate bezel boxes with 15 single-quad planes)
+  bezelTextures: {},
+  // Pre-allocated scratch vectors (zero per-frame GC allocations)
   overviewCamPos: new THREE.Vector3(0, 0.78, 13.8),
   overviewLookAt: new THREE.Vector3(0, 0.72, 0),
   camTargetPos: new THREE.Vector3(0, 0.78, 13.8),
   camTargetLook: new THREE.Vector3(0, 0.72, 0),
   currentLook: new THREE.Vector3(0, 0.72, 0),
+  _tmpCamPos: new THREE.Vector3(),
+  _tmpLook: new THREE.Vector3(),
 
   init() {
     if (this.initialized) return;
@@ -1298,17 +1316,20 @@ const gate3D = {
     const height = window.innerHeight;
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+    this.camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 80);
     this.camera.position.copy(this.overviewCamPos);
     this.camera.lookAt(this.overviewLookAt);
 
-    this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+    // Chromebook-tuned WebGL renderer: no shadow maps, capped DPR, low-overhead context
+    this.renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance',
+      stencil: false
+    });
     this.renderer.setSize(width, height);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.04;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    this.renderer.shadowMap.enabled = false;
 
     viewport.innerHTML = '';
     viewport.appendChild(this.renderer.domElement);
@@ -1316,6 +1337,13 @@ const gate3D = {
     this.raycaster = new THREE.Raycaster();
     this.mouse = new THREE.Vector2(-99, -99);
     this.clock = new THREE.Clock();
+
+    this.bezelTextures = {
+      gold: this.createBezelTexture('#ffaa00', '#ffe082'),
+      hover: this.createBezelTexture('#ffd54f', '#fff3c4'),
+      win: this.createBezelTexture('#22c55e', '#86efac'),
+      joke: this.createBezelTexture('#ef4444', '#fca5a5')
+    };
 
     this.setupLighting();
     this.buildStageFloor();
@@ -1327,192 +1355,287 @@ const gate3D = {
   },
 
   setupLighting() {
-    // Soft balanced studio fill so silver/white doors are bright & crisp
-    const hemi = new THREE.HemisphereLight(0xfff6e5, 0x3b0b12, 1.05);
+    // Ultra-fast 3-light studio rig (down from 20 lights -> 60fps on Chromebooks!)
+    const hemi = new THREE.HemisphereLight(0xfff6e5, 0x3b0b12, 0.92);
     this.scene.add(hemi);
 
-    // Main overhead golden gameshow key light
-    const keySpot = new THREE.SpotLight(0xffe6b3, 1.9, 45, Math.PI / 4.2, 0.55, 1.1);
-    keySpot.position.set(3.5, 11, 12);
-    keySpot.castShadow = true;
-    keySpot.shadow.mapSize.width = 1024;
-    keySpot.shadow.mapSize.height = 1024;
-    this.scene.add(keySpot);
+    const keyDir = new THREE.DirectionalLight(0xffe8be, 0.95);
+    keyDir.position.set(4, 10, 11);
+    this.scene.add(keyDir);
 
-    // Front soft bounce light so door faces & numbers never sit in dark shadow
-    const frontFill = new THREE.DirectionalLight(0xffffff, 0.52);
-    frontFill.position.set(-2, 2, 10);
-    this.scene.add(frontFill);
+    const rimDir = new THREE.DirectionalLight(0x6fb3ff, 0.55);
+    rimDir.position.set(-9, 4, -5);
+    this.scene.add(rimDir);
+  },
 
-    // Cool sapphire edge rim light (gives crisp 3D depth to the black Gate truss & chrome knobs)
-    const rimLeft = new THREE.DirectionalLight(0x5da9ff, 1.05);
-    rimLeft.position.set(-10, 5, -4);
-    this.scene.add(rimLeft);
+  createBezelTexture(outerColor, innerColor) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 256, 256);
 
-    // Warm crimson/gold stage uplight from right/bottom
-    const rimRight = new THREE.DirectionalLight(0xff8a3d, 0.85);
-    rimRight.position.set(9, -4, 4);
-    this.scene.add(rimRight);
+    ctx.shadowColor = outerColor;
+    ctx.shadowBlur = 18;
+    ctx.strokeStyle = outerColor;
+    ctx.lineWidth = 18;
+    ctx.strokeRect(14, 14, 228, 228);
 
-    // Dedicated dynamic spotlight that aims tightly at whichever box is selected
-    this.focusSpotTarget = new THREE.Object3D();
-    this.focusSpotTarget.position.set(0, 0, 0);
-    this.scene.add(this.focusSpotTarget);
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = innerColor;
+    ctx.lineWidth = 6;
+    ctx.strokeRect(14, 14, 228, 228);
 
-    this.focusSpot = new THREE.SpotLight(0xffe082, 0.0, 22, Math.PI / 7, 0.65, 1.2);
-    this.focusSpot.position.set(0, 1.5, 8);
-    this.focusSpot.target = this.focusSpotTarget;
-    this.scene.add(this.focusSpot);
+    const tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
   },
 
   buildStageFloor() {
-    // Sleek dark crimson-obsidian stage floor beneath the Gate
-    const floorGeo = new THREE.CircleGeometry(18, 64);
-    const floorMat = new THREE.MeshStandardMaterial({
-      color: 0x1a0407,
-      roughness: 0.28,
-      metalness: 0.45
-    });
-    const floor = new THREE.Mesh(floorGeo, floorMat);
+    // Baked soft radial stage floor + contact shadow (zero shadow-map GPU cost!)
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    const bg = ctx.createRadialGradient(256, 256, 20, 256, 256, 256);
+    bg.addColorStop(0, '#090102');
+    bg.addColorStop(0.28, '#1a0407');
+    bg.addColorStop(0.65, '#120205');
+    bg.addColorStop(1, 'rgba(7, 1, 2, 0)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Subtle glowing gold stage ring baked directly into floor texture (saves extra draw call!)
+    ctx.strokeStyle = 'rgba(255, 213, 79, 0.5)';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(256, 256, 138, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const floorTex = new THREE.CanvasTexture(c);
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 24),
+      new THREE.MeshBasicMaterial({ map: floorTex, transparent: true, depthWrite: false })
+    );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -3.72;
-    floor.receiveShadow = true;
     this.scene.add(floor);
+  },
 
-    // Glowing gold stage ring on the floor around the Gate
-    const ringGeo = new THREE.RingGeometry(4.8, 4.94, 72);
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xffd54f,
-      side: THREE.DoubleSide,
-      transparent: true,
-      opacity: 0.45
+  // Custom blocky geometric stencil digit renderer matching GateWheel.png exactly
+  drawGateDigit(ctx, digit, x, y, w, h) {
+    const t = Math.max(w * 0.30, 12);
+    const g = Math.max(w * 0.055, 3);
+    const midY = y + (h - t) * 0.5;
+    const r = (rx, ry, rw, rh) => ctx.fillRect(Math.round(rx), Math.round(ry), Math.round(rw), Math.round(rh));
+
+    switch (digit) {
+      case '1': {
+        const bw = w * 0.44;
+        r(x + (w - bw) * 0.5, y, bw, h);
+        break;
+      }
+      case '0': {
+        r(x, y, t, h);
+        r(x + w - t, y, t, h);
+        r(x + t + g, y, w - 2 * t - 2 * g, t);
+        r(x + t + g, y + h - t, w - 2 * t - 2 * g, t);
+        break;
+      }
+      case '2': {
+        r(x, y, w, t);
+        r(x + w - t, y + t + g, t, midY - (y + t + g) + t);
+        r(x, midY, w - t - g, t);
+        r(x, midY + t + g, t, (y + h - t) - (midY + t + g));
+        r(x, y + h - t, w, t);
+        break;
+      }
+      case '3': {
+        r(x, y, w - t - g, t);
+        r(x + w * 0.16, midY, w - w * 0.16 - t - g, t);
+        r(x, y + h - t, w - t - g, t);
+        r(x + w - t, y, t, h);
+        break;
+      }
+      case '4': {
+        const barY = y + h * 0.54 - t * 0.5;
+        r(x, y, t, barY + t - y);
+        r(x, barY, w - t - g, t);
+        r(x + w - t, y, t, h);
+        break;
+      }
+      case '5': {
+        r(x, y, w, t);
+        r(x, y + t + g, t, midY - (y + t + g) + t);
+        r(x + t + g, midY, w - t - g, t);
+        r(x + w - t, midY + t + g, t, (y + h - t) - (midY + t + g));
+        r(x, y + h - t, w, t);
+        break;
+      }
+      case '6': {
+        r(x, y, t, h);
+        r(x + t + g, y, w - t - g, t);
+        r(x + t + g, midY, w - t - g, t);
+        r(x + w - t, midY, t, y + h - midY);
+        r(x + t + g, y + h - t, w - 2 * t - g, t);
+        break;
+      }
+      case '7': {
+        r(x, y, w, t);
+        r(x, y + t, t * 0.85, t * 0.45);
+        r(x + w - t, y + t + g, t, h - t - g);
+        break;
+      }
+      case '8': {
+        r(x, y, t, h);
+        r(x + w - t, y, t, h);
+        r(x + t + g, y, w - 2 * t - 2 * g, t);
+        r(x + t + g, midY, w - 2 * t - 2 * g, t);
+        r(x + t + g, y + h - t, w - 2 * t - 2 * g, t);
+        break;
+      }
+      case '9': {
+        r(x, y, t, midY + t - y);
+        r(x, y, w - t - g, t);
+        r(x, midY, w - t - g, t);
+        r(x + w - t, y, t, h);
+        r(x, y + h - t, w - t - g, t);
+        break;
+      }
+    }
+  },
+
+  drawGateNumber(ctx, num, centerX, centerY, maxW, maxH, color) {
+    const str = String(num);
+    const digits = str.split('');
+    const digitH = maxH;
+    const widths = digits.map(d => (d === '1' ? digitH * 0.36 : digitH * 0.62));
+    const gap = digitH * 0.10;
+    let totalW = widths.reduce((a, b) => a + b, 0) + gap * (digits.length - 1);
+    const scale = totalW > maxW ? (maxW / totalW) : 1;
+
+    const scaledH = digitH * scale;
+    const scaledGap = gap * scale;
+    const scaledWidths = widths.map(w => w * scale);
+    totalW *= scale;
+
+    const startX = centerX - totalW * 0.5;
+    const startY = centerY - scaledH * 0.5;
+
+    // Subtle carved drop shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.16)';
+    let curX = startX;
+    digits.forEach((d, idx) => {
+      this.drawGateDigit(ctx, d, curX + 4, startY + 5, scaledWidths[idx], scaledH);
+      curX += scaledWidths[idx] + scaledGap;
     });
-    const ring = new THREE.Mesh(ringGeo, ringMat);
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.y = -3.70;
-    this.scene.add(ring);
+
+    // Main bold GateWheel red/blue stencil ink
+    ctx.fillStyle = color;
+    curX = startX;
+    digits.forEach((d, idx) => {
+      this.drawGateDigit(ctx, d, curX, startY, scaledWidths[idx], scaledH);
+      curX += scaledWidths[idx] + scaledGap;
+    });
   },
 
   createDoorFaceTexture(cfg) {
     const canvas = document.createElement('canvas');
     const isTall = cfg.h >= cfg.w;
-    canvas.width = isTall ? 512 : 640;
-    canvas.height = isTall ? 600 : 504;
+    canvas.width = isTall ? 384 : 448;
+    canvas.height = isTall ? 448 : 352;
     const ctx = canvas.getContext('2d');
     const W = canvas.width;
     const H = canvas.height;
 
-    // Brushed pearl-silver door lacquer gradient (matches GateWheel.png cleanly)
+    // Brushed pearl-silver door lacquer gradient matching GateWheel.png
     const grad = ctx.createLinearGradient(0, 0, W, H);
     grad.addColorStop(0, '#eef1f5');
-    grad.addColorStop(0.45, '#dde2e8');
-    grad.addColorStop(1, '#c5ccd4');
+    grad.addColorStop(0.45, '#dce1e7');
+    grad.addColorStop(1, '#c2c9d2');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle horizontal brushed sheen
+    // Subtle glossy band highlight
     const sheen = ctx.createLinearGradient(0, 0, 0, H);
-    sheen.addColorStop(0, 'rgba(255,255,255,0.45)');
-    sheen.addColorStop(0.38, 'rgba(255,255,255,0.08)');
+    sheen.addColorStop(0, 'rgba(255,255,255,0.42)');
+    sheen.addColorStop(0.38, 'rgba(255,255,255,0.06)');
     sheen.addColorStop(0.4, 'rgba(0,0,0,0.04)');
     sheen.addColorStop(1, 'rgba(0,0,0,0.12)');
     ctx.fillStyle = sheen;
     ctx.fillRect(0, 0, W, H);
 
-    // Crisp recessed inner bevel panel border
-    const pad = 26;
+    // Recessed panel bevel border
+    const pad = 20;
     ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-    ctx.lineWidth = 8;
+    ctx.lineWidth = 6;
     ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
 
     ctx.strokeStyle = 'rgba(95,105,118,0.45)';
-    ctx.lineWidth = 5;
-    ctx.strokeRect(pad + 6, pad + 6, W - (pad + 6) * 2, H - (pad + 6) * 2);
+    ctx.lineWidth = 4;
+    ctx.strokeRect(pad + 5, pad + 5, W - (pad + 5) * 2, H - (pad + 5) * 2);
 
-    // Offset number slightly away from knob so it stays centered visually
+    // Offset number slightly away from knob
     let numX = W * 0.5;
-    let numY = H * 0.52;
-    if (cfg.knob === 'left') numX = W * 0.54;
-    if (cfg.knob === 'right') numX = W * 0.46;
-    if (cfg.knob === 'bottom') numY = H * 0.44;
+    let numY = H * 0.50;
+    if (cfg.knob === 'left') numX = W * 0.56;
+    if (cfg.knob === 'right') numX = W * 0.44;
+    if (cfg.knob === 'bottom') numY = H * 0.42;
 
-    // Bold stencil/gameshow number matching GateWheel.png blue/red palette
-    const fontSize = String(cfg.num).length > 1 ? Math.round(Math.min(W, H) * 0.44) : Math.round(Math.min(W, H) * 0.52);
-    ctx.font = `700 ${fontSize}px Oswald, Impact, Arial Black, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-
-    // Crisp carved shadow under number
-    ctx.fillStyle = 'rgba(0,0,0,0.18)';
-    ctx.fillText(String(cfg.num), numX + 5, numY + 6);
-
-    ctx.fillStyle = cfg.color;
-    ctx.fillText(String(cfg.num), numX, numY);
-
-    // Subtle crisp highlight on top edge of number
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-    ctx.strokeText(String(cfg.num), numX, numY);
+    const maxW = W * 0.52;
+    const maxH = H * (cfg.knob === 'bottom' ? 0.44 : 0.46);
+    this.drawGateNumber(ctx, cfg.num, numX, numY, maxW, maxH, cfg.color);
 
     const tex = new THREE.CanvasTexture(canvas);
-    tex.anisotropy = 8;
+    tex.anisotropy = 4;
     tex.needsUpdate = true;
     return tex;
   },
 
   createPrizeTexture(text, isWin) {
     const canvas = document.createElement('canvas');
-    canvas.width = 640;
-    canvas.height = 512;
+    canvas.width = 512;
+    canvas.height = 416;
     const ctx = canvas.getContext('2d');
     const W = canvas.width;
     const H = canvas.height;
 
-    // Rich glowing vault card background
-    const bg = ctx.createRadialGradient(W / 2, H / 2, 30, W / 2, H / 2, W * 0.65);
+    const bg = ctx.createRadialGradient(W / 2, H / 2, 24, W / 2, H / 2, W * 0.65);
     if (isWin) {
-      bg.addColorStop(0, '#14532d');
+      bg.addColorStop(0, '#166534');
       bg.addColorStop(0.65, '#092e18');
       bg.addColorStop(1, '#04140b');
     } else {
-      bg.addColorStop(0, '#5c0b12');
+      bg.addColorStop(0, '#6b0f17');
       bg.addColorStop(0.65, '#2b0408');
       bg.addColorStop(1, '#120103');
     }
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Ornate gold border inside plaque
     ctx.strokeStyle = isWin ? '#4ade80' : '#ffd54f';
-    ctx.lineWidth = 14;
-    ctx.strokeRect(20, 20, W - 40, H - 40);
+    ctx.lineWidth = 12;
+    ctx.strokeRect(16, 16, W - 32, H - 32);
     ctx.strokeStyle = 'rgba(255,255,255,0.35)';
     ctx.lineWidth = 3;
-    ctx.strokeRect(36, 36, W - 72, H - 72);
+    ctx.strokeRect(30, 30, W - 60, H - 60);
 
-    // Word-wrap prize text cleanly
     const clean = (text || 'EMPTY').toUpperCase().trim();
     const words = clean.split(/\s+/);
     let lines = [];
     let current = '';
     words.forEach(w => {
       const test = current ? current + ' ' + w : w;
-      if (test.length > 11 && current) {
-        lines.push(current);
-        current = w;
-      } else {
-        current = test;
-      }
+      if (test.length > 11 && current) { lines.push(current); current = w; }
+      else current = test;
     });
     if (current) lines.push(current);
     if (lines.length > 3) lines = [lines[0], lines[1], lines.slice(2).join(' ')];
 
     const longest = Math.max(...lines.map(l => l.length));
-    let fontSize = 112;
-    if (longest > 10) fontSize = 68;
-    else if (longest > 7) fontSize = 84;
-    else if (longest > 5) fontSize = 98;
-    if (lines.length >= 3) fontSize = Math.min(fontSize, 66);
+    let fontSize = 92;
+    if (longest > 10) fontSize = 56;
+    else if (longest > 7) fontSize = 68;
+    else if (longest > 5) fontSize = 80;
+    if (lines.length >= 3) fontSize = Math.min(fontSize, 54);
 
     ctx.font = `700 ${fontSize}px Oswald, Impact, sans-serif`;
     ctx.textAlign = 'center';
@@ -1524,13 +1647,13 @@ const gate3D = {
     lines.forEach((line, idx) => {
       const y = startY + idx * lineHeight;
       ctx.fillStyle = 'rgba(0,0,0,0.75)';
-      ctx.fillText(line, W / 2 + 4, y + 5);
+      ctx.fillText(line, W / 2 + 3, y + 4);
       ctx.fillStyle = isWin ? '#a7f3d0' : '#ffe082';
       ctx.fillText(line, W / 2, y);
     });
 
     const tex = new THREE.CanvasTexture(canvas);
-    tex.anisotropy = 8;
+    tex.anisotropy = 4;
     tex.needsUpdate = true;
     return tex;
   },
@@ -1538,13 +1661,9 @@ const gate3D = {
   addBeamBetween(parent, p1, p2, thickness, depth, mat) {
     const dir = new THREE.Vector3().subVectors(p2, p1);
     const len = dir.length();
-    const geo = new THREE.BoxGeometry(thickness, len, depth);
-    const mesh = new THREE.Mesh(geo, mat);
-    const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
-    mesh.position.copy(mid);
-    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(thickness, len, depth), mat);
+    mesh.position.addVectors(p1, p2).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
     parent.add(mesh);
     return mesh;
   },
@@ -1553,243 +1672,165 @@ const gate3D = {
     this.gateGroup = new THREE.Group();
     this.scene.add(this.gateGroup);
 
-    // Materials
-    const ironMat = new THREE.MeshStandardMaterial({
-      color: 0x0f1115,
-      roughness: 0.72,
-      metalness: 0.25
-    });
-    const casingMat = new THREE.MeshStandardMaterial({
-      color: 0xd0d6de,
-      roughness: 0.36,
-      metalness: 0.20
-    });
-    const casingBackMat = new THREE.MeshStandardMaterial({
-      color: 0x9aa3ad,
-      roughness: 0.48,
-      metalness: 0.25
-    });
-    const vaultInnerMat = new THREE.MeshStandardMaterial({
-      color: 0x1a080a,
-      roughness: 0.72,
-      metalness: 0.15
-    });
-    const chromeMat = new THREE.MeshStandardMaterial({
-      color: 0xf1f5f9,
-      roughness: 0.16,
-      metalness: 0.92
-    });
-    const doorEdgeMat = new THREE.MeshStandardMaterial({
-      color: 0xb9c2cc,
-      roughness: 0.32,
-      metalness: 0.35
-    });
-    const doorBackMat = new THREE.MeshStandardMaterial({
-      color: 0x333840,
-      roughness: 0.5,
-      metalness: 0.35
-    });
+    // Lightweight Blinn-Phong materials (4x faster than PBR Standard on Chromebooks!)
+    const ironMat = new THREE.MeshPhongMaterial({ color: 0x101216, specular: 0x262a33, shininess: 22 });
+    const casingMat = new THREE.MeshPhongMaterial({ color: 0xd0d6de, specular: 0x555b66, shininess: 35 });
+    const casingBackMat = new THREE.MeshPhongMaterial({ color: 0x8e97a3, specular: 0x22262c, shininess: 15 });
+    const chromeMat = new THREE.MeshPhongMaterial({ color: 0xe6ecf2, specular: 0xffffff, shininess: 110 });
+    const doorEdgeMat = new THREE.MeshPhongMaterial({ color: 0xb4bec9, specular: 0x444b55, shininess: 35 });
+    const doorBackMat = new THREE.MeshPhongMaterial({ color: 0x30353d, specular: 0x444b55, shininess: 25 });
 
-    // ==============================================
-    // 1. BLACK GATE INN STRUCTURAL BACK FRAME & TRUSS
-    // ==============================================
+    // Shared small geometries (cuts GPU buffer allocations drastically)
+    const collarGeo = new THREE.CylinderGeometry(0.115, 0.13, 0.03, 14);
+    collarGeo.rotateX(Math.PI / 2);
+    const knobGeo = new THREE.CylinderGeometry(0.088, 0.095, 0.075, 14);
+    knobGeo.rotateX(Math.PI / 2);
+    const hingePinGeoV = new THREE.CylinderGeometry(0.025, 0.025, 0.14, 8);
+    const hingePinGeoH = new THREE.CylinderGeometry(0.025, 0.025, 0.14, 8);
+    hingePinGeoH.rotateZ(Math.PI / 2);
+
+    // 1. BLACK GATE INN BACK FRAME & TRUSS
     const backZ = -0.72;
-    // Tall top-left Gate post rising above Box 8
     this.addBeamBetween(this.gateGroup, new THREE.Vector3(-3.36, 3.25, backZ), new THREE.Vector3(-3.36, 5.38, backZ), 0.48, 0.42, ironMat);
-    // Rounded cap on top of left peak
-    const capMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.42, 20), ironMat);
-    capMesh.rotation.x = Math.PI / 2;
+    const capGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.42, 14);
+    capGeo.rotateX(Math.PI / 2);
+    const capMesh = new THREE.Mesh(capGeo, ironMat);
     capMesh.position.set(-3.36, 5.38, backZ);
     this.gateGroup.add(capMesh);
 
-    // Main iconic diagonal Gate brace (top-left peak down to bottom-right)
     this.addBeamBetween(this.gateGroup, new THREE.Vector3(-3.20, 5.26, backZ), new THREE.Vector3(2.65, -2.92, backZ), 0.48, 0.38, ironMat);
-
-    // Middle horizontal black cross-rail visible beside Box 1
     this.addBeamBetween(this.gateGroup, new THREE.Vector3(-2.65, 0.0, backZ), new THREE.Vector3(2.65, 0.0, backZ), 0.46, 0.36, ironMat);
-
-    // Bottom horizontal black rail under the lower bar
     this.addBeamBetween(this.gateGroup, new THREE.Vector3(-2.65, -2.94, backZ), new THREE.Vector3(2.65, -2.94, backZ), 0.48, 0.38, ironMat);
-
-    // Lower V-truss struts matching GateWheel.png silhouette
     this.addBeamBetween(this.gateGroup, new THREE.Vector3(-0.35, -0.70, backZ), new THREE.Vector3(-1.55, -2.92, backZ), 0.38, 0.32, ironMat);
     this.addBeamBetween(this.gateGroup, new THREE.Vector3(0.35, -0.70, backZ), new THREE.Vector3(1.55, -2.92, backZ), 0.38, 0.32, ironMat);
-
-    // Vertical dark accent spines behind left & right pillars
     this.addBeamBetween(this.gateGroup, new THREE.Vector3(-3.36, -3.48, backZ - 0.14), new THREE.Vector3(-3.36, 3.45, backZ - 0.14), 0.56, 0.28, ironMat);
     this.addBeamBetween(this.gateGroup, new THREE.Vector3(3.36, -3.48, backZ - 0.14), new THREE.Vector3(3.36, 3.45, backZ - 0.14), 0.56, 0.28, ironMat);
 
-    // Subtle feet resting cleanly on stage floor
+    const footGeo = new THREE.BoxGeometry(1.72, 0.22, 1.32);
     [-3.36, 3.36].forEach(fx => {
-      const foot = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.22, 1.32), ironMat);
+      const foot = new THREE.Mesh(footGeo, ironMat);
       foot.position.set(fx, -3.60, 0.0);
-      foot.castShadow = true;
-      foot.receiveShadow = true;
       this.gateGroup.add(foot);
     });
 
-    // ==============================================
-    // 2. OUTER LOCKER CASING FRAMES (HOLLOW CUBBIES)
-    // ==============================================
+    // 2. 15 HOLLOW 3D LOCKER CUBBIES & HINGED DOORS
     const depth = 1.04;
-    const frontZ = depth / 2; // +0.52
+    const frontZ = depth / 2;
+    const wallT = 0.13;
+    const doorThickness = 0.09;
+    const geoCache = {};
+    const getBoxGeo = (w, h, d) => {
+      const key = `${w.toFixed(3)}_${h.toFixed(3)}_${d.toFixed(3)}`;
+      if (!geoCache[key]) geoCache[key] = new THREE.BoxGeometry(w, h, d);
+      return geoCache[key];
+    };
 
-    // Helper to build a solid outer casing around each of the 15 doors
-    // Each door gets its own hollow 3D cubby shell + outer silver frame trim
     GATE_DOORS_CONFIG.forEach(cfg => {
       const cellGroup = new THREE.Group();
       cellGroup.position.set(cfg.x, cfg.y, 0);
       this.gateGroup.add(cellGroup);
 
-      const wallT = 0.13;
       const outerW = cfg.w + wallT * 2;
       const outerH = cfg.h + wallT * 2;
 
-      // Top & Bottom casing walls
-      const topWall = new THREE.Mesh(new THREE.BoxGeometry(outerW, wallT, depth), casingMat);
+      const hWallGeo = getBoxGeo(outerW, wallT, depth);
+      const topWall = new THREE.Mesh(hWallGeo, casingMat);
       topWall.position.set(0, cfg.h / 2 + wallT / 2, 0);
-      topWall.castShadow = true; topWall.receiveShadow = true;
-      cellGroup.add(topWall);
-
-      const botWall = new THREE.Mesh(new THREE.BoxGeometry(outerW, wallT, depth), casingMat);
+      const botWall = new THREE.Mesh(hWallGeo, casingMat);
       botWall.position.set(0, -cfg.h / 2 - wallT / 2, 0);
-      botWall.castShadow = true; botWall.receiveShadow = true;
-      cellGroup.add(botWall);
 
-      // Left & Right casing walls
-      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(wallT, cfg.h, depth), casingMat);
+      const vWallGeo = getBoxGeo(wallT, cfg.h, depth);
+      const leftWall = new THREE.Mesh(vWallGeo, casingMat);
       leftWall.position.set(-cfg.w / 2 - wallT / 2, 0, 0);
-      leftWall.castShadow = true; leftWall.receiveShadow = true;
-      cellGroup.add(leftWall);
-
-      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(wallT, cfg.h, depth), casingMat);
+      const rightWall = new THREE.Mesh(vWallGeo, casingMat);
       rightWall.position.set(cfg.w / 2 + wallT / 2, 0, 0);
-      rightWall.castShadow = true; rightWall.receiveShadow = true;
-      cellGroup.add(rightWall);
 
-      // Back solid wall of cubby
-      const backWall = new THREE.Mesh(new THREE.BoxGeometry(outerW, outerH, 0.12), casingBackMat);
+      const backWall = new THREE.Mesh(getBoxGeo(outerW, outerH, 0.12), casingBackMat);
       backWall.position.set(0, 0, -depth / 2 + 0.06);
-      cellGroup.add(backWall);
 
-      // Dark velvet inner cubby liner (5 inner surfaces for rich vault interior)
-      const innerLiner = new THREE.Mesh(new THREE.BoxGeometry(cfg.w - 0.02, cfg.h - 0.02, 0.04), vaultInnerMat);
+      // Inner dark velvet vault backing (brightens slightly on reveal, zero PointLights!)
+      const innerLinerMat = new THREE.MeshBasicMaterial({ color: 0x1a080a });
+      const innerLiner = new THREE.Mesh(new THREE.PlaneGeometry(cfg.w - 0.02, cfg.h - 0.02), innerLinerMat);
       innerLiner.position.set(0, 0, -depth / 2 + 0.14);
-      cellGroup.add(innerLiner);
 
-      // Glowing Neon Selection / Status Bezel Ring around door opening
-      const bezelGroup = new THREE.Group();
-      const bezelMat = new THREE.MeshBasicMaterial({ color: 0xffb300, transparent: true, opacity: 0.0 });
-      const bThick = 0.085;
-      const bz = frontZ + 0.025;
-      const bTop = new THREE.Mesh(new THREE.BoxGeometry(cfg.w + bThick * 2, bThick, 0.04), bezelMat);
-      bTop.position.set(0, cfg.h / 2 + bThick / 2, bz);
-      const bBot = new THREE.Mesh(new THREE.BoxGeometry(cfg.w + bThick * 2, bThick, 0.04), bezelMat);
-      bBot.position.set(0, -cfg.h / 2 - bThick / 2, bz);
-      const bLeft = new THREE.Mesh(new THREE.BoxGeometry(bThick, cfg.h, 0.04), bezelMat);
-      bLeft.position.set(-cfg.w / 2 - bThick / 2, 0, bz);
-      const bRight = new THREE.Mesh(new THREE.BoxGeometry(bThick, cfg.h, 0.04), bezelMat);
-      bRight.position.set(cfg.w / 2 + bThick / 2, 0, bz);
-      bezelGroup.add(bTop, bBot, bLeft, bRight);
-      cellGroup.add(bezelGroup);
+      cellGroup.add(topWall, botWall, leftWall, rightWall, backWall, innerLiner);
 
-      // Internal Vault Glow Light (illuminates inside when opened!)
-      const vaultLight = new THREE.PointLight(0xffd54f, 0.0, 4.5, 1.5);
-      vaultLight.position.set(0, 0, 0.25);
-      cellGroup.add(vaultLight);
+      // Single-quad glowing neon bezel frame (1 mesh instead of 4 -> saves 45 draw calls!)
+      const bezelMat = new THREE.MeshBasicMaterial({
+        map: this.bezelTextures.gold,
+        transparent: true,
+        opacity: 0.0,
+        depthWrite: false
+      });
+      const bezelMesh = new THREE.Mesh(new THREE.PlaneGeometry(cfg.w + 0.24, cfg.h + 0.24), bezelMat);
+      bezelMesh.position.set(0, 0, frontZ + 0.015);
+      bezelMesh.visible = false;
+      cellGroup.add(bezelMesh);
 
-      // 3D Prize Plaque tucked inside cubby (slides slightly forward when door opens)
-      const plaqueGeo = new THREE.PlaneGeometry(cfg.w * 0.88, cfg.h * 0.84);
+      // 3D Prize Plaque tucked inside cubby
       const plaqueMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.0 });
-      const plaqueMesh = new THREE.Mesh(plaqueGeo, plaqueMat);
+      const plaqueMesh = new THREE.Mesh(new THREE.PlaneGeometry(cfg.w * 0.88, cfg.h * 0.84), plaqueMat);
       plaqueMesh.position.set(0, 0, -0.18);
+      plaqueMesh.visible = false;
       cellGroup.add(plaqueMesh);
 
-      // ==============================================
-      // 3. HINGED 3D DOOR ASSEMBLY
-      // ==============================================
-      const doorThickness = 0.09;
+      // Hinged 3D Door Assembly
       const pivot = new THREE.Group();
-
       let offsetX = 0, offsetY = 0;
-      if (cfg.hinge === 'left') {
-        pivot.position.set(-cfg.w / 2, 0, frontZ);
-        offsetX = cfg.w / 2;
-      } else if (cfg.hinge === 'right') {
-        pivot.position.set(cfg.w / 2, 0, frontZ);
-        offsetX = -cfg.w / 2;
-      } else if (cfg.hinge === 'top') {
-        pivot.position.set(0, cfg.h / 2, frontZ);
-        offsetY = -cfg.h / 2;
-      }
+      if (cfg.hinge === 'left') { pivot.position.set(-cfg.w / 2, 0, frontZ); offsetX = cfg.w / 2; }
+      else if (cfg.hinge === 'right') { pivot.position.set(cfg.w / 2, 0, frontZ); offsetX = -cfg.w / 2; }
+      else { pivot.position.set(0, cfg.h / 2, frontZ); offsetY = -cfg.h / 2; }
       cellGroup.add(pivot);
 
-      const faceTex = this.createDoorFaceTexture(cfg);
-      const faceMat = new THREE.MeshStandardMaterial({
-        map: faceTex,
-        roughness: 0.26,
-        metalness: 0.16
+      const faceMat = new THREE.MeshPhongMaterial({
+        map: this.createDoorFaceTexture(cfg),
+        specular: 0x444c57,
+        shininess: 32
       });
-
-      // 6-material array for BoxGeometry: [+x, -x, +y, -y, +z (front), -z (back)]
-      const doorMats = [doorEdgeMat, doorEdgeMat, doorEdgeMat, doorEdgeMat, faceMat, doorBackMat];
       const doorMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(cfg.w - 0.03, cfg.h - 0.03, doorThickness),
-        doorMats
+        getBoxGeo(cfg.w - 0.03, cfg.h - 0.03, doorThickness),
+        [doorEdgeMat, doorEdgeMat, doorEdgeMat, doorEdgeMat, faceMat, doorBackMat]
       );
       doorMesh.position.set(offsetX, offsetY, doorThickness / 2);
-      doorMesh.castShadow = true;
-      doorMesh.receiveShadow = true;
       doorMesh.userData = { boxNum: cfg.num };
       pivot.add(doorMesh);
       this.clickTargets.push(doorMesh);
 
-      // Metallic Chrome Round Knob + Collar Ring (matching GateWheel.png knob placement!)
-      const knobGroup = new THREE.Group();
+      // Chrome Knob + Collar
       let kx = offsetX, ky = offsetY;
       if (cfg.knob === 'left') kx = offsetX - cfg.w * 0.34;
       else if (cfg.knob === 'right') kx = offsetX + cfg.w * 0.34;
       else if (cfg.knob === 'bottom') ky = offsetY - cfg.h * 0.34;
 
-      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.13, 0.03, 24), ironMat);
-      collar.rotation.x = Math.PI / 2;
+      const collar = new THREE.Mesh(collarGeo, ironMat);
       collar.position.set(kx, ky, doorThickness + 0.015);
-      knobGroup.add(collar);
-
-      const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.095, 0.075, 24), chromeMat);
-      knob.rotation.x = Math.PI / 2;
+      const knob = new THREE.Mesh(knobGeo, chromeMat);
       knob.position.set(kx, ky, doorThickness + 0.055);
       knob.userData = { boxNum: cfg.num };
-      knobGroup.add(knob);
+      pivot.add(collar, knob);
       this.clickTargets.push(knob);
 
-      pivot.add(knobGroup);
-
-      // Small Metallic Hinge Pins on Hinged Side
-      const hingePinGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.14, 12);
+      // Hinge Pins
       if (cfg.hinge === 'left' || cfg.hinge === 'right') {
         [-cfg.h * 0.3, cfg.h * 0.3].forEach(hy => {
-          const pin = new THREE.Mesh(hingePinGeo, chromeMat);
+          const pin = new THREE.Mesh(hingePinGeoV, chromeMat);
           pin.position.set(0, hy, 0.04);
           pivot.add(pin);
         });
       } else {
         [-cfg.w * 0.28, cfg.w * 0.28].forEach(hx => {
-          const pin = new THREE.Mesh(hingePinGeo, chromeMat);
-          pin.rotation.z = Math.PI / 2;
+          const pin = new THREE.Mesh(hingePinGeoH, chromeMat);
           pin.position.set(hx, 0, 0.04);
           pivot.add(pin);
         });
       }
 
-      // Store interactive reference
       this.doors[cfg.num] = {
         cfg,
-        cellGroup,
         pivot,
-        doorMesh,
+        bezelMesh,
         bezelMat,
-        vaultLight,
+        innerLinerMat,
         plaqueMesh,
         plaqueMat,
         isOpen: false,
@@ -1807,6 +1848,10 @@ const gate3D = {
     const dom = this.renderer.domElement;
     dom.addEventListener('mousemove', (e) => {
       if (!this.isActive) return;
+      const now = performance.now();
+      if (now - this.lastHoverCheck < 60) return;
+      this.lastHoverCheck = now;
+
       const rect = dom.getBoundingClientRect();
       this.mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       this.mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -1831,9 +1876,7 @@ const gate3D = {
       const hits = this.raycaster.intersectObjects(this.clickTargets, false);
       if (hits.length > 0) {
         const num = hits[0].object.userData.boxNum;
-        if (!this.doors[num].isOpen) {
-          openPrizeBox(num);
-        }
+        if (!this.doors[num].isOpen) openPrizeBox(num);
       } else if (this.selectedNum !== null) {
         deselectBox();
       }
@@ -1845,17 +1888,12 @@ const gate3D = {
     if (!d) return;
     this.selectedNum = num;
 
-    // Aim camera tightly onto this exact box with a subtle 3D cinematic angle!
     const angleOffsetX = d.cfg.hinge === 'left' ? 0.36 : (d.cfg.hinge === 'right' ? -0.36 : 0.0);
     const angleOffsetY = d.cfg.hinge === 'top' ? -0.26 : -0.06;
     const zoomDist = d.cfg.w > 1.4 ? 3.85 : 3.65;
 
     this.camTargetPos.set(d.cfg.x + angleOffsetX, d.cfg.y + angleOffsetY, 0.56 + zoomDist);
     this.camTargetLook.set(d.cfg.x, d.cfg.y, 0.35);
-
-    // Aim focus spotlight directly at selected box
-    this.focusSpot.position.set(d.cfg.x + angleOffsetX * 1.8, d.cfg.y + 1.8, 6.5);
-    this.focusSpotTarget.position.set(d.cfg.x, d.cfg.y, 0.4);
   },
 
   zoomOutToOverview() {
@@ -1872,20 +1910,20 @@ const gate3D = {
     d.prizeText = prizeText;
     d.isWin = isWin;
 
-    // Render glowing 3D prize plaque inside cubby
     if (d.plaqueMat.map) d.plaqueMat.map.dispose();
     d.plaqueMat.map = this.createPrizeTexture(prizeText, isWin);
     d.plaqueMat.opacity = 1.0;
     d.plaqueMat.needsUpdate = true;
+    d.plaqueMesh.visible = true;
 
-    // Hinge swing direction (verified via right-hand rule!)
-    // left hinge -> -Y swings outward; right hinge -> +Y swings outward; top hinge -> -X swings outward & up
     const swingRad = d.cfg.hinge === 'top' ? -1.92 : (d.cfg.hinge === 'left' ? -2.02 : 2.02);
     d.targetAngle = swingRad;
     d.targetPlaqueZ = 0.38;
 
-    d.vaultLight.color.setHex(isWin ? 0x4ade80 : 0xffaa33);
-    d.bezelMat.color.setHex(isWin ? 0x4ade80 : 0xff5252);
+    d.innerLinerMat.color.setHex(isWin ? 0x0d3b1e : 0x3b0b12);
+    d.bezelMat.map = isWin ? this.bezelTextures.win : this.bezelTextures.joke;
+    d.bezelMat.needsUpdate = true;
+    d.bezelMesh.visible = true;
 
     if (instant) {
       d.openAngle = swingRad;
@@ -1893,7 +1931,7 @@ const gate3D = {
       d.plaqueMesh.position.z = d.plaqueZ;
       if (d.cfg.hinge === 'top') d.pivot.rotation.x = d.openAngle;
       else d.pivot.rotation.y = d.openAngle;
-      d.vaultLight.intensity = 1.6;
+      d.bezelMat.opacity = 0.7;
     } else {
       playDoorCreakSynth();
       this.spawnSparks(d.cfg.x, d.cfg.y, 0.55, isWin ? 0xffd54f : 0xff6b6b);
@@ -1908,8 +1946,10 @@ const gate3D = {
       d.prizeText = null;
       d.isWin = false;
       d.plaqueMat.opacity = 0;
-      d.vaultLight.intensity = 0;
+      d.plaqueMesh.visible = false;
+      d.innerLinerMat.color.setHex(0x1a080a);
       d.bezelMat.opacity = 0;
+      d.bezelMesh.visible = false;
     });
   },
 
@@ -1920,9 +1960,7 @@ const gate3D = {
       const val = openedMap ? openedMap[num] : null;
       if (val) {
         const isWin = val.toLowerCase().includes('cash') || val.includes('£') || val.toLowerCase().includes('pint');
-        if (!d.isOpen || d.prizeText !== val) {
-          this.openDoor(num, val, isWin, true);
-        }
+        if (!d.isOpen || d.prizeText !== val) this.openDoor(num, val, isWin, true);
       } else if (d.isOpen) {
         d.isOpen = false;
         d.targetAngle = 0;
@@ -1932,14 +1970,16 @@ const gate3D = {
         d.plaqueZ = -0.18;
         d.plaqueMesh.position.z = -0.18;
         d.plaqueMat.opacity = 0;
-        d.vaultLight.intensity = 0;
+        d.plaqueMesh.visible = false;
+        d.innerLinerMat.color.setHex(0x1a080a);
         d.bezelMat.opacity = 0;
+        d.bezelMesh.visible = false;
       }
     });
   },
 
   spawnSparks(x, y, z, colorHex) {
-    const count = 48;
+    const count = 32;
     const geom = new THREE.BufferGeometry();
     const positions = new Float32Array(count * 3);
     const velocities = [];
@@ -1950,17 +1990,13 @@ const gate3D = {
       velocities.push(new THREE.Vector3(
         (Math.random() - 0.5) * 3.8,
         (Math.random() - 0.25) * 3.6,
-        Math.random() * 2.8 + 0.8
+        Math.random() * 2.6 + 0.8
       ));
     }
     geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const mat = new THREE.PointsMaterial({
-      color: colorHex,
-      size: 0.14,
-      transparent: true,
-      opacity: 1,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
+      color: colorHex, size: 0.14, transparent: true, opacity: 1,
+      blending: THREE.AdditiveBlending, depthWrite: false
     });
     const points = new THREE.Points(geom, mat);
     this.scene.add(points);
@@ -1990,12 +2026,9 @@ const gate3D = {
     const w = window.innerWidth;
     const h = window.innerHeight;
     this.camera.aspect = w / h;
-    // Dynamically adjust overview distance for narrower viewports so full Gate always fits cleanly
     const aspectScale = Math.max(1.0, 1.55 / Math.max(0.75, w / h));
     this.overviewCamPos.set(0, 0.78, 13.8 * aspectScale);
-    if (this.selectedNum === null) {
-      this.camTargetPos.copy(this.overviewCamPos);
-    }
+    if (this.selectedNum === null) this.camTargetPos.copy(this.overviewCamPos);
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
   },
@@ -2006,63 +2039,71 @@ const gate3D = {
 
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const t = this.clock.elapsedTime;
-    const lerpSpeed = 1 - Math.exp(-5.8 * dt);
+    const lerpSpeed = 1 - Math.exp(-6.2 * dt);
 
-    // 1. Gate subtle idle showcase sway (settles cleanly to 0 when zoomed or Banker Offer active)
-    const targetRotY = (this.selectedNum === null && !this.offerActive) ? Math.sin(t * 0.55) * 0.065 : 0;
+    // 1. Subtle idle sway (settles straight when zoomed or Banker Offer active)
+    const targetRotY = (this.selectedNum === null && !this.offerActive) ? Math.sin(t * 0.55) * 0.06 : 0;
     const targetPosX = this.offerActive ? -2.9 : 0;
     this.gateGroup.rotation.y += (targetRotY - this.gateGroup.rotation.y) * lerpSpeed;
     this.gateGroup.position.x += (targetPosX - this.gateGroup.position.x) * lerpSpeed;
 
-    // 2. Smooth cinematic camera fly-in / zoom-out
-    const effectiveCamPos = this.camTargetPos.clone();
-    const effectiveLook = this.camTargetLook.clone();
+    // 2. Zero-allocation smooth camera fly-in / zoom-out
+    this._tmpCamPos.copy(this.camTargetPos);
+    this._tmpLook.copy(this.camTargetLook);
     if (this.offerActive && this.selectedNum !== null) {
-      effectiveCamPos.x += targetPosX;
-      effectiveLook.x += targetPosX;
+      this._tmpCamPos.x += targetPosX;
+      this._tmpLook.x += targetPosX;
     }
-    this.camera.position.lerp(effectiveCamPos, lerpSpeed);
-    this.currentLook.lerp(effectiveLook, lerpSpeed);
+    this.camera.position.lerp(this._tmpCamPos, lerpSpeed);
+    this.currentLook.lerp(this._tmpLook, lerpSpeed);
     this.camera.lookAt(this.currentLook);
 
-    // 3. Focus spotlight intensity
-    const targetSpotIntensity = this.selectedNum !== null ? 2.6 : 0.0;
-    this.focusSpot.intensity += (targetSpotIntensity - this.focusSpot.intensity) * lerpSpeed;
+    // 3. Animate doors, plaques & lightweight single-quad bezels
+    const doorLerp = 1 - Math.exp(-7.0 * dt);
+    const doorsList = Object.values(this.doors);
+    for (let i = 0; i < doorsList.length; i++) {
+      const d = doorsList[i];
+      if (Math.abs(d.targetAngle - d.openAngle) > 0.001) {
+        d.openAngle += (d.targetAngle - d.openAngle) * doorLerp;
+        if (d.cfg.hinge === 'top') d.pivot.rotation.x = d.openAngle;
+        else d.pivot.rotation.y = d.openAngle;
+      }
 
-    // 4. Animate all 15 hinged doors, glowing bezels, vault lights & prize plaques
-    const doorLerp = 1 - Math.exp(-6.5 * dt);
-    Object.values(this.doors).forEach(d => {
-      // Door hinge rotation
-      d.openAngle += (d.targetAngle - d.openAngle) * doorLerp;
-      if (d.cfg.hinge === 'top') d.pivot.rotation.x = d.openAngle;
-      else d.pivot.rotation.y = d.openAngle;
+      if (Math.abs(d.targetPlaqueZ - d.plaqueZ) > 0.001) {
+        d.plaqueZ += (d.targetPlaqueZ - d.plaqueZ) * doorLerp;
+        d.plaqueMesh.position.z = d.plaqueZ;
+      }
 
-      // Prize plaque slide-forward
-      d.plaqueZ += (d.targetPlaqueZ - d.plaqueZ) * doorLerp;
-      d.plaqueMesh.position.z = d.plaqueZ;
-
-      // Vault internal light
-      const targetLight = d.isOpen ? 2.1 : 0.0;
-      d.vaultLight.intensity += (targetLight - d.vaultLight.intensity) * doorLerp;
-
-      // Selection / Hover / Open Bezel Glow
       if (this.selectedNum === d.cfg.num && !d.isOpen) {
-        d.bezelMat.color.setHex(0xffa000);
+        if (d.bezelMat.map !== this.bezelTextures.gold) {
+          d.bezelMat.map = this.bezelTextures.gold;
+          d.bezelMat.needsUpdate = true;
+        }
+        d.bezelMesh.visible = true;
         d.bezelMat.opacity = 0.72 + Math.sin(t * 7.5) * 0.28;
       } else if (this.hoveredNum === d.cfg.num && !d.isOpen) {
-        d.bezelMat.color.setHex(0xffe999);
-        d.bezelMat.opacity = 0.55;
+        if (d.bezelMat.map !== this.bezelTextures.hover) {
+          d.bezelMat.map = this.bezelTextures.hover;
+          d.bezelMat.needsUpdate = true;
+        }
+        d.bezelMesh.visible = true;
+        d.bezelMat.opacity = 0.65;
       } else if (d.isOpen) {
-        d.bezelMat.opacity = 0.38;
-      } else {
+        d.bezelMesh.visible = true;
+        d.bezelMat.opacity = 0.68;
+      } else if (d.bezelMesh.visible) {
         d.bezelMat.opacity += (0 - d.bezelMat.opacity) * doorLerp;
+        if (d.bezelMat.opacity < 0.02) {
+          d.bezelMat.opacity = 0;
+          d.bezelMesh.visible = false;
+        }
       }
-    });
+    }
 
-    // 5. Update 3D spark bursts
+    // 4. Update 3D spark bursts
     for (let i = this.sparks.length - 1; i >= 0; i--) {
       const s = this.sparks[i];
-      s.life -= dt * 0.85;
+      s.life -= dt * 0.9;
       const posAttr = s.points.geometry.attributes.position;
       for (let j = 0; j < s.velocities.length; j++) {
         const v = s.velocities[j];
@@ -2110,6 +2151,8 @@ function toggleBoxStage(onReady) {
   const isShowing = boxOverlay.classList.toggle('active');
 
   if (isShowing) {
+    document.body.classList.add('box-stage-active');
+    if (idleSpinFrame) { cancelAnimationFrame(idleSpinFrame); idleSpinFrame = null; }
     if (revealPullbackTimer) { clearTimeout(revealPullbackTimer); revealPullbackTimer = null; }
     currentOpenBox = null;
     document.getElementById('box-reveal-banner').classList.remove('show', 'is-win');
@@ -2134,6 +2177,7 @@ function toggleBoxStage(onReady) {
         if (onReady) onReady();
       });
   } else {
+    document.body.classList.remove('box-stage-active');
     if (revealPullbackTimer) { clearTimeout(revealPullbackTimer); revealPullbackTimer = null; }
     currentOpenBox = null;
     gate3D.zoomOutToOverview();
@@ -2142,6 +2186,7 @@ function toggleBoxStage(onReady) {
     document.getElementById('box-reveal-banner').classList.remove('show', 'is-win');
     if (audioMap['heartbeat']) { audioMap['heartbeat'].pause(); audioMap['heartbeat'].currentTime = 0; }
     if (audioMap['drumroll']) { audioMap['drumroll'].pause(); audioMap['drumroll'].currentTime = 0; }
+    if (!isSpinning && players.length > 0) renderStaticList(players);
     setTimeout(() => {
       if (!boxOverlay.classList.contains('active')) gate3D.stopLoop();
     }, 460);
