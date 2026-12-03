@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Make Your Mark — Player Buzzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-top: #4a0408;
+  --bg-bot: #120204;
+  --gold: #ffd54f;
+  --gold-bright: #fff3b0;
+  --red: #ff3b4e;
+  --green: #2ecc71;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; padding: 0;
+  width: 100%; height: 100%; height: 100dvh;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 18%, rgba(190, 22, 34, 0.52) 0%, transparent 70%),
+    linear-gradient(170deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+  color: #fff;
+  font-family: 'Oswald', sans-serif;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  overflow: hidden;
+  user-select: none; -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.top-brand {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top, 14px));
+  left: 0; right: 0;
+  display: flex; flex-direction: column; align-items: center;
+  pointer-events: none; z-index: 20;
+}
+.brand-sub { font-size: 0.78rem; letter-spacing: 4px; color: var(--gold); opacity: 0.9; }
+.brand-title {
+  font-family: 'Luckiest Guy', cursive; font-size: 1.9rem; letter-spacing: 2px;
+  color: #fff; text-shadow: 0 3px 0 #7a5406, 0 6px 14px rgba(0,0,0,0.8);
+  line-height: 1.05;
+}
+
+/* --- PAIRING SCREEN --- */
+#pair-screen {
+  width: 90%; max-width: 390px;
+  background: linear-gradient(165deg, rgba(36, 6, 10, 0.95), rgba(14, 2, 4, 0.98));
+  border: 2.5px solid var(--gold);
+  border-radius: 24px;
+  padding: 28px 22px 24px 22px;
+  text-align: center;
+  box-shadow: 0 0 0 6px rgba(255, 213, 79, 0.12), 0 24px 60px rgba(0,0,0,0.88);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+#pair-screen.hidden { display: none; }
+
+.pair-kicker {
+  color: var(--gold); font-size: 0.95rem; letter-spacing: 3px; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.code-digits {
+  display: flex; justify-content: center; gap: 10px; margin: 14px 0 18px 0;
+}
+.digit-box {
+  width: 64px; height: 82px;
+  background: #090203;
+  border: 2.5px solid var(--gold);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3rem; font-weight: 700; color: var(--gold-bright);
+  text-shadow: 0 0 16px rgba(255, 213, 79, 0.55);
+  box-shadow: inset 0 4px 14px rgba(0,0,0,0.85), 0 6px 16px rgba(0,0,0,0.5);
+}
+
+.wait-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 18px; border-radius: 999px;
+  background: rgba(255, 213, 79, 0.12);
+  border: 1.5px solid rgba(255, 213, 79, 0.45);
+  color: var(--gold-bright); font-size: 0.92rem; letter-spacing: 1.8px;
+  text-transform: uppercase; margin-bottom: 14px;
+}
+.wait-dot {
+  width: 9px; height: 9px; border-radius: 50%; background: var(--gold);
+  animation: pulseDot 1s ease-in-out infinite alternate;
+}
+@keyframes pulseDot { from { opacity: 0.3; transform: scale(0.8); } to { opacity: 1; transform: scale(1.25); } }
+
+.pair-help {
+  color: rgba(255,255,255,0.72); font-size: 0.92rem; letter-spacing: 0.6px; line-height: 1.45;
+  margin: 0 0 16px 0;
+}
+.new-code-btn {
+  background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.78);
+  border: 1px solid rgba(255,213,79,0.32); border-radius: 999px;
+  padding: 7px 18px; font-family: 'Oswald', sans-serif; font-size: 0.86rem;
+  letter-spacing: 1.5px; cursor: pointer; text-transform: uppercase;
+}
+.new-code-btn:active { background: rgba(255,213,79,0.2); color: #fff; }
+
+/* --- ACTIVE BUZZER SCREEN --- */
+#buzzer-screen {
+  display: none;
+  flex-direction: column; align-items: center; justify-content: center;
+  width: 100%; height: 100%;
+  padding: 86px 20px 30px 20px;
+}
+#buzzer-screen.active { display: flex; }
+
+.live-hud {
+  background: rgba(12, 2, 4, 0.85);
+  border: 1.5px solid rgba(74, 222, 128, 0.65);
+  border-radius: 16px;
+  padding: 10px 20px;
+  text-align: center;
+  margin-bottom: 28px;
+  min-width: 260px; max-width: 350px;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.65), 0 0 22px rgba(46, 204, 113, 0.2);
+}
+.live-badge {
+  font-size: 0.82rem; letter-spacing: 2.2px; color: #86efac; text-transform: uppercase;
+}
+.live-player {
+  font-size: 1.55rem; font-weight: 700; color: #fff; letter-spacing: 1.5px; margin-top: 2px;
+  text-transform: uppercase;
+}
+.live-meta {
+  font-size: 0.95rem; color: var(--gold); letter-spacing: 2px; margin-top: 2px;
+}
+
+.buzzer-stage {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  width: 270px; height: 270px;
+}
+
+#pulse-ring {
+  position: absolute;
+  width: 256px; height: 256px; border-radius: 50%;
+  border: 5px solid var(--gold);
+  opacity: 0; pointer-events: none;
+}
+@keyframes firePulse {
+  0%   { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+.pulsing { animation: firePulse 0.35s ease-out; }
+
+#big-buzzer {
+  width: 256px; height: 256px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #ff6b78 0%, #e11d48 48%, #880e24 100%);
+  border: 10px solid var(--gold);
+  color: #fff;
+  font-family: 'Luckiest Guy', cursive;
+  font-size: 44px; letter-spacing: 2px; line-height: 1.05;
+  text-align: center; padding: 14px;
+  text-shadow: 0 4px 10px rgba(0,0,0,0.65);
+  box-shadow:
+    0 0 0 6px rgba(255, 213, 79, 0.25),
+    0 18px 42px rgba(0, 0, 0, 0.78),
+    0 0 45px rgba(255, 59, 78, 0.55),
+    inset 0 12px 22px rgba(255,255,255,0.32),
+    inset 0 -10px 22px rgba(0,0,0,0.45);
+  cursor: pointer; outline: none;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.06s ease, box-shadow 0.08s ease;
+}
+#big-buzzer:active:not(:disabled),
+#big-buzzer.pressed {
+  transform: scale(0.91) translateY(6px);
+  box-shadow:
+    0 0 0 6px rgba(255, 213, 79, 0.35),
+    0 6px 16px rgba(0, 0, 0, 0.8),
+    inset 0 6px 16px rgba(0,0,0,0.5);
+}
+#big-buzzer.ready-mode {
+  background: radial-gradient(circle at 35% 28%, #4ade80 0%, #16a34a 52%, #14532d 100%);
+  box-shadow:
+    0 0 0 6px rgba(74, 222, 128, 0.28),
+    0 18px 42px rgba(0, 0, 0, 0.78),
+    0 0 45px rgba(46, 204, 113, 0.55),
+    inset 0 12px 22px rgba(255,255,255,0.32);
+}
+#big-buzzer:disabled {
+  background: radial-gradient(circle at 35% 28%, #444 0%, #222 100%);
+  border-color: #555; color: #888; box-shadow: none; text-shadow: none;
+}
+
+.tap-hint {
+  margin-top: 26px; font-size: 0.92rem; letter-spacing: 2px;
+  color: rgba(255,255,255,0.68); text-transform: uppercase;
+}
+</style>
+</head>
+<body>
+
+<div class="top-brand">
+  <div class="brand-sub">THE GATE INN</div>
+  <div class="brand-title">MAKE YOUR MARK!</div>
+</div>
+
+<!-- SCREEN 1: PAIRING CODE -->
+<div id="pair-screen">
+  <div class="pair-kicker" id="pair-kicker">SHOW THIS CODE TO THE HOST</div>
+  <div class="code-digits" id="code-digits">
+    <div class="digit-box">-</div>
+    <div class="digit-box">-</div>
+    <div class="digit-box">-</div>
+    <div class="digit-box">-</div>
+  </div>
+  <div class="wait-pill" id="wait-pill">
+    <span class="wait-dot"></span>
+    <span id="wait-text">WAITING FOR HOST ACTIVATION</span>
+  </div>
+  <p class="pair-help" id="pair-help">
+    Hand this 4-digit code to the host.<br>
+    Your buzzer will unlock automatically when it's your turn!
+  </p>
+  <button class="new-code-btn" onclick="regenerateCode()">↻ NEW CODE</button>
+</div>
+
+<!-- SCREEN 2: ACTIVE CONTESTANT BUZZER -->
+<div id="buzzer-screen">
+  <div class="live-hud">
+    <div class="live-badge" id="live-badge">🟢 BUZZER ACTIVE</div>
+    <div class="live-player" id="live-player">READY TO PLAY</div>
+    <div class="live-meta" id="live-meta">ROUND 1 • 0 PINTS</div>
+  </div>
+
+  <div class="buzzer-stage">
+    <div id="pulse-ring"></div>
+    <button id="big-buzzer" disabled>GET READY</button>
+  </div>
+
+  <div class="tap-hint" id="tap-hint">TAP FAST TO STOP EACH ROW ON MARK!</div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getDatabase, ref, set, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+  const FRIDAY_CLUB_FB = "https://friday-club-ticker-default-rtdb.europe-west1.firebasedatabase.app/";
+
+  const buzzerFbConfig = {
+    databaseURL: "https://make-your-mark-remote-default-rtdb.europe-west1.firebasedatabase.app/"
+  };
+
+  const app = initializeApp(buzzerFbConfig);
+  const db = getDatabase(app);
+
+  let myCode = sessionStorage.getItem('mymGuestCode');
+  let wasAuthorized = false;
+  let isAuthorized = false;
+  let tapSeq = 0;
+
+  const pairScreen = document.getElementById('pair-screen');
+  const buzzerScreen = document.getElementById('buzzer-screen');
+  const bigBtn = document.getElementById('big-buzzer');
+  const pulseRing = document.getElementById('pulse-ring');
+
+  function makeRandomCode() {
+    return String(1000 + Math.floor(Math.random() * 9000));
+  }
+
+  function renderCode() {
+    const boxes = document.querySelectorAll('#code-digits .digit-box');
+    [...myCode].forEach((ch, idx) => { if (boxes[idx]) boxes[idx].innerText = ch; });
+  }
+
+  window.regenerateCode = function() {
+    myCode = makeRandomCode();
+    sessionStorage.setItem('mymGuestCode', myCode);
+    wasAuthorized = false;
+    document.getElementById('pair-kicker').innerText = 'SHOW THIS CODE TO THE HOST';
+    document.getElementById('wait-text').innerText = 'WAITING FOR HOST ACTIVATION';
+    document.getElementById('pair-help').innerHTML = 'Hand this 4-digit code to the host.<br>Your buzzer will unlock automatically when it\'s your turn!';
+    renderCode();
+  };
+
+  if (!myCode || !/^\d{4}$/.test(myCode)) {
+    myCode = makeRandomCode();
+    sessionStorage.setItem('mymGuestCode', myCode);
+  }
+  renderCode();
+
+  function setAuthorizedState(active, gameState) {
+    isAuthorized = active;
+
+    if (active) {
+      if (!wasAuthorized) {
+        wasAuthorized = true;
+        if (navigator.vibrate) navigator.vibrate([50, 40, 90]);
+      }
+      pairScreen.classList.add('hidden');
+      buzzerScreen.classList.add('active');
+      document.getElementById('live-badge').innerText = `🟢 BUZZER ACTIVE (#${myCode})`;
+
+      if (gameState) {
+        const pName = gameState.playerName ? gameState.playerName.toUpperCase() : 'GET READY';
+        document.getElementById('live-player').innerText = pName;
+        const rNum = gameState.round || 1;
+        const pts = gameState.pints || 0;
+        document.getElementById('live-meta').innerText = `ROUND ${rNum} / 3 • ${pts} ${pts === 1 ? 'PINT' : 'PINTS'} (£${pts * 5})`;
+
+        if (gameState.appState === 'GAME') {
+          bigBtn.disabled = false;
+          if (gameState.isRunning) {
+            bigBtn.classList.remove('ready-mode');
+            bigBtn.innerText = 'STOP!';
+            document.getElementById('tap-hint').innerText = 'TAP FAST TO STOP ON MARK!';
+          } else if (gameState.nextLabel && gameState.nextLabel.includes('ROUND')) {
+            bigBtn.classList.add('ready-mode');
+            bigBtn.innerText = 'START!';
+            document.getElementById('tap-hint').innerText = 'TAP TO START THE REELS!';
+          } else {
+            bigBtn.disabled = true;
+            bigBtn.classList.remove('ready-mode');
+            bigBtn.innerText = 'WAIT...';
+          }
+        } else if (gameState.appState === 'INTRO') {
+          bigBtn.disabled = true;
+          bigBtn.classList.remove('ready-mode');
+          bigBtn.innerText = 'GET\nREADY!';
+          document.getElementById('tap-hint').innerText = 'EYES ON THE BIG SCREEN!';
+        } else if (gameState.appState === 'VICTORY') {
+          bigBtn.disabled = true;
+          bigBtn.classList.remove('ready-mode');
+          bigBtn.innerText = 'FINISH!';
+          document.getElementById('tap-hint').innerText = 'CHECK THE BIG SCREEN FOR YOUR PRIZE!';
+        } else {
+          bigBtn.disabled = true;
+          bigBtn.classList.remove('ready-mode');
+          bigBtn.innerText = 'STANDBY';
+          document.getElementById('tap-hint').innerText = 'WAITING FOR THE HOST TO LAUNCH YOUR GAME...';
+        }
+      }
+    } else {
+      buzzerScreen.classList.remove('active');
+      pairScreen.classList.remove('hidden');
+      if (wasAuthorized) {
+        if (navigator.vibrate) navigator.vibrate(120);
+        document.getElementById('pair-kicker').innerText = '🔒 SESSION ENDED';
+        document.getElementById('wait-text').innerText = 'BUZZER LOCKED BY HOST';
+        document.getElementById('pair-help').innerHTML = 'Thanks for playing Make Your Mark!<br>Tap "New Code" if you play again later.';
+      }
+    }
+  }
+
+  function pollPairingStatus() {
+    fetch(FRIDAY_CLUB_FB + "mym.json")
+      .then(r => r.json())
+      .then(data => {
+        const activeCode = (data && data.buzzer && data.buzzer.activeCode) ? String(data.buzzer.activeCode) : null;
+        const gameState = (data && data.state) ? data.state : null;
+        setAuthorizedState(activeCode === myCode, gameState);
+      })
+      .catch(() => {});
+  }
+  pollPairingStatus();
+  setInterval(pollPairingStatus, 500);
+
+  function fireBuzzerTap() {
+    if (!isAuthorized || bigBtn.disabled) return;
+    if (navigator.vibrate) navigator.vibrate(45);
+
+    bigBtn.classList.add('pressed');
+    setTimeout(() => bigBtn.classList.remove('pressed'), 120);
+
+    pulseRing.classList.remove('pulsing');
+    void pulseRing.offsetWidth;
+    pulseRing.classList.add('pulsing');
+
+    tapSeq++;
+    set(ref(db, 'mymBuzzer/tap'), {
+      source: 'GUEST',
+      code: myCode,
+      seq: tapSeq,
+      ts: serverTimestamp()
+    }).catch(err => console.error(err));
+  }
+
+  bigBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    fireBuzzerTap();
+  });
+</script>
+</body>
+</html>

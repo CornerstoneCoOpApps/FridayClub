@@ -116,6 +116,35 @@ body, html { margin: 0; padding: 0; background: linear-gradient(155deg, var(--bg
 /* Mini Soundbar Scrollbar Hiding */
 #mini-sound-bar::-webkit-scrollbar { display: none; }
 #mini-sound-bar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Safe Fullscreen Hand-to-Player Buzzer Overlay inside Host Remote */
+#mym-player-handover {
+  display: none; position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh;
+  background: radial-gradient(ellipse 80% 55% at 50% 20%, rgba(168, 22, 34, 0.55), #120204 75%);
+  z-index: 15000; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: max(22px, env(safe-area-inset-top, 22px)) 20px max(24px, env(safe-area-inset-bottom, 24px)) 20px;
+  box-sizing: border-box;
+}
+#mym-player-handover.active { display: flex; }
+.handover-hud {
+  background: rgba(12, 2, 4, 0.86); border: 2px solid var(--accent-gold); border-radius: 16px;
+  padding: 10px 24px; text-align: center; width: 100%; max-width: 340px;
+}
+#handover-big-btn {
+  width: 256px; height: 256px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #ff6b78 0%, #e11d48 48%, #880e24 100%);
+  border: 10px solid var(--accent-gold); color: #fff;
+  font-family: 'Oswald', sans-serif; font-size: 2.5rem; font-weight: 700; letter-spacing: 2px; line-height: 1.08;
+  text-transform: uppercase; text-shadow: 0 4px 10px rgba(0,0,0,0.65);
+  box-shadow: 0 0 0 6px rgba(255,215,0,0.25), 0 18px 42px rgba(0,0,0,0.8), 0 0 45px rgba(255,59,78,0.5);
+  cursor: pointer; outline: none; transition: transform 0.06s;
+}
+#handover-big-btn:active { transform: scale(0.91) translateY(5px); }
+#handover-big-btn.ready-mode {
+  background: radial-gradient(circle at 35% 28%, #4ade80 0%, #16a34a 52%, #14532d 100%);
+  box-shadow: 0 0 0 6px rgba(74,222,128,0.28), 0 18px 42px rgba(0,0,0,0.8), 0 0 45px rgba(46,204,113,0.5);
+}
+#handover-big-btn:disabled { background: #2a2a2a; border-color: #555; color: #777; box-shadow: none; }
 </style>
 </head>
 <body>
@@ -291,11 +320,28 @@ body, html { margin: 0; padding: 0; background: linear-gradient(155deg, var(--bg
 </div>
 </div>
 
+<!-- SAFE FULLSCREEN HAND-TO-PLAYER BUZZER MODE (PLAY DIRECTLY ON HOST PHONE) -->
+<div id="mym-player-handover">
+  <div class="handover-hud">
+    <div style="font-size:0.78em; color:var(--accent-gold); letter-spacing:2.5px;">THE GATE INN • MAKE YOUR MARK</div>
+    <div id="handover-player" style="font-size:1.55em; font-weight:bold; color:#fff; letter-spacing:1.5px;">READY TO PLAY</div>
+    <div id="handover-meta" style="font-size:0.95em; color:#ffe082; letter-spacing:1.8px;">ROUND 1 / 3 • 0 PINTS</div>
+  </div>
+
+  <button id="handover-big-btn" onpointerdown="fireHostPlayBuzzer(event)">TAP TO START</button>
+
+  <button onclick="closeHostPlayMode()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,215,0,0.35); color:rgba(255,255,255,0.72); border-radius:999px; padding:9px 22px; font-family:'Oswald'; font-size:0.9em; letter-spacing:1.8px; cursor:pointer; text-transform:uppercase;">
+    🔒 EXIT TO HOST CONTROLS
+  </button>
+</div>
+
 <div id="toast">COMMAND SENT</div>
 
 <script>
 const FB_BASE_URL = "https://friday-club-ticker-default-rtdb.europe-west1.firebasedatabase.app/";
+const MYM_FAST_FB_URL = "https://make-your-mark-remote-default-rtdb.europe-west1.firebasedatabase.app/";
 const APP_SCRIPT_URL = "https://script.google.com/a/gateinnwinsford.com/macros/s/AKfycbwX84Y6p9mRo2SUeUOrBaiFjqaI_yQ26K2kE5wO0bofcEYUlOXEnZF7q_RZTYu0Yynb/exec";
+let mymLiveState = null;
 
 let currentPin = "";
 let validPin = ""; 
@@ -405,18 +451,151 @@ function setGameContext(game) {
 if(navigator.vibrate) navigator.vibrate(20);
 activeGameContext = game; // 🔥 Update the context tracker
 
+const tFc = document.getElementById('toggle-fc');
+const tMd = document.getElementById('toggle-md');
+const tMym = document.getElementById('toggle-mym');
+const cFc = document.getElementById('controls-fc');
+const cMd = document.getElementById('controls-md');
+const cMym = document.getElementById('controls-mym');
+
+[tFc, tMd, tMym].forEach(el => { if (el) { el.style.background = 'transparent'; el.style.color = '#888'; } });
+if (cFc) cFc.style.display = 'none';
+if (cMd) cMd.style.display = 'none';
+if (cMym) cMym.style.display = 'none';
+
 if (game === 'fc') {
-document.getElementById('toggle-fc').style.background = 'var(--accent-gold)'; document.getElementById('toggle-fc').style.color = '#000';
-document.getElementById('toggle-md').style.background = 'transparent'; document.getElementById('toggle-md').style.color = '#888';
-document.getElementById('controls-fc').style.display = 'block'; document.getElementById('controls-md').style.display = 'none';
+if (tFc) { tFc.style.background = 'var(--accent-gold)'; tFc.style.color = '#000'; }
+if (cFc) cFc.style.display = 'block';
 document.getElementById('fc-quick-actions').style.display = 'grid';
 fireCommand('stage', 'navFriday');
-} else {
-document.getElementById('toggle-md').style.background = '#00f2fe'; document.getElementById('toggle-md').style.color = '#000';
-document.getElementById('toggle-fc').style.background = 'transparent'; document.getElementById('toggle-fc').style.color = '#888';
-document.getElementById('controls-fc').style.display = 'none'; document.getElementById('controls-md').style.display = 'block';
+} else if (game === 'md') {
+if (tMd) { tMd.style.background = '#00f2fe'; tMd.style.color = '#000'; }
+if (cMd) cMd.style.display = 'block';
 document.getElementById('fc-quick-actions').style.display = 'none';
 fireCommand('stage', 'navMembers');
+} else if (game === 'mym') {
+if (tMym) { tMym.style.background = '#ff5252'; tMym.style.color = '#fff'; }
+if (cMym) cMym.style.display = 'block';
+document.getElementById('fc-quick-actions').style.display = 'none';
+fireCommand('stage', 'navMakeYourMark');
+}
+}
+
+let lastMymHostTapTs = 0;
+function handleMymHostActionTap(e) {
+if (e) e.preventDefault();
+const now = Date.now();
+if (now - lastMymHostTapTs < 140) return;
+lastMymHostTapTs = now;
+triggerMymAction();
+}
+
+function triggerMymAction() {
+if (navigator.vibrate) navigator.vibrate(45);
+// Ultra-low-latency path during active gameplay (~30ms)
+if (mymLiveState && mymLiveState.appState === 'GAME') {
+    fetch(MYM_FAST_FB_URL + "mymBuzzer/tap.json", {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source: 'HOST', pin: validPin, ts: Date.now() })
+    }).catch(() => fireCommand('mym', 'action'));
+} else {
+    fireCommand('mym', 'action');
+}
+}
+
+function openHostPlayMode() {
+if (navigator.vibrate) navigator.vibrate(30);
+document.getElementById('mym-player-handover').classList.add('active');
+syncHandoverUI();
+}
+
+function closeHostPlayMode() {
+if (navigator.vibrate) navigator.vibrate(25);
+document.getElementById('mym-player-handover').classList.remove('active');
+}
+
+function fireHostPlayBuzzer(e) {
+if (e) e.preventDefault();
+const now = Date.now();
+if (now - lastMymHostTapTs < 140) return;
+lastMymHostTapTs = now;
+if (!mymLiveState || mymLiveState.appState !== 'GAME') return;
+if (navigator.vibrate) navigator.vibrate(45);
+fetch(MYM_FAST_FB_URL + "mymBuzzer/tap.json", {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ source: 'HOST', pin: validPin, ts: Date.now() })
+}).catch(() => fireCommand('mym', 'action'));
+}
+
+function syncHandoverUI() {
+const el = document.getElementById('mym-player-handover');
+if (!el || !el.classList.contains('active') || !mymLiveState) return;
+const pEl = document.getElementById('handover-player');
+const mEl = document.getElementById('handover-meta');
+const btn = document.getElementById('handover-big-btn');
+const pts = mymLiveState.pints || 0;
+if (pEl) pEl.innerText = mymLiveState.playerName ? mymLiveState.playerName.toUpperCase() : 'GET READY';
+if (mEl) mEl.innerText = `ROUND ${mymLiveState.round || 1} / 3 • ${pts} ${pts === 1 ? 'PINT' : 'PINTS'} (£${pts * 5})`;
+if (!btn) return;
+if (mymLiveState.appState === 'GAME') {
+    btn.disabled = false;
+    if (mymLiveState.isRunning) {
+        btn.classList.remove('ready-mode');
+        btn.innerText = 'STOP!';
+    } else if (mymLiveState.nextLabel && mymLiveState.nextLabel.includes('ROUND')) {
+        btn.classList.add('ready-mode');
+        btn.innerText = 'START!';
+    } else {
+        btn.disabled = true;
+        btn.classList.remove('ready-mode');
+        btn.innerText = 'WAIT...';
+    }
+} else if (mymLiveState.appState === 'INTRO') {
+    btn.disabled = true; btn.classList.remove('ready-mode'); btn.innerText = 'GET\nREADY!';
+} else if (mymLiveState.appState === 'VICTORY') {
+    btn.disabled = true; btn.classList.remove('ready-mode'); btn.innerText = 'FINISH!';
+} else {
+    btn.disabled = true; btn.classList.remove('ready-mode'); btn.innerText = 'STANDBY';
+}
+}
+
+function pairMymBuzzer() {
+const inp = document.getElementById('mym-pair-input');
+const code = inp ? inp.value.replace(/\D/g, '').slice(0, 4) : '';
+if (code.length !== 4) { showToast("ENTER 4-DIGIT CODE"); return; }
+if (navigator.vibrate) navigator.vibrate([30, 30, 50]);
+instantFirebaseWrite("mym/buzzer", 'PUT', { activeCode: code, updatedAt: Date.now() })
+    .then(() => {
+        fireCommand('mym', 'pair|' + code);
+        showToast("📱 BUZZER #" + code + " ACTIVATED!");
+    }).catch(() => showToast("ERROR PAIRING BUZZER"));
+}
+
+function revokeMymBuzzer() {
+if (navigator.vibrate) navigator.vibrate(30);
+const inp = document.getElementById('mym-pair-input');
+if (inp) inp.value = '';
+instantFirebaseWrite("mym/buzzer", 'PUT', { activeCode: null, updatedAt: Date.now() })
+    .then(() => {
+        fireCommand('mym', 'revoke');
+        showToast("🔒 GUEST BUZZER LOCKED");
+    }).catch(() => showToast("ERROR LOCKING BUZZER"));
+}
+
+function setMymSpeed(level) {
+fireCommand('mym', 'speed|' + level);
+showToast("⚡ SPEED: " + level.toUpperCase());
+}
+
+function sendMymPintsRemote() {
+if (!mymLiveState || !mymLiveState.pints || mymLiveState.pints <= 0) return;
+const pName = mymLiveState.playerName || "Player";
+const pts = mymLiveState.pints;
+if (confirm(`Send ${pts} Pint(s) (£${pts * 5}) to ${pName} on Epos Now?`)) {
+    fireCommand('mym', 'sendPints');
+    showToast(`🍺 SENDING ${pts} PINT(S)...`);
 }
 }
 
@@ -667,9 +846,63 @@ function startRemoteSync() {
         Promise.all([
             fetch(FB_BASE_URL + "boxes.json").then(r => r.json()).catch(() => null),
             fetch(FB_BASE_URL + "admin.json").then(r => r.json()).catch(() => null),
-            fetch(FB_BASE_URL + "customAudioMeta.json").then(r => r.json()).catch(() => null)
-        ]).then(([boxesData, adminData, customAudioMeta]) => {
+            fetch(FB_BASE_URL + "customAudioMeta.json").then(r => r.json()).catch(() => null),
+            fetch(FB_BASE_URL + "mym.json").then(r => r.json()).catch(() => null)
+        ]).then(([boxesData, adminData, customAudioMeta, mymData]) => {
             let cloud = { boxes: boxesData || null, admin: adminData || null, customAudio: customAudioMeta || null };
+
+            if (mymData) {
+                mymLiveState = mymData.state || null;
+                const bCode = (mymData.buzzer && mymData.buzzer.activeCode) ? String(mymData.buzzer.activeCode) : null;
+                const bStatus = document.getElementById('mym-remote-buzzer-status');
+                if (bStatus) {
+                    if (bCode) {
+                        bStatus.innerText = '🟢 LIVE: #' + bCode;
+                        bStatus.style.background = '#15803d';
+                        bStatus.style.color = '#fff';
+                    } else {
+                        bStatus.innerText = 'LOCKED';
+                        bStatus.style.background = '#222';
+                        bStatus.style.color = '#aaa';
+                    }
+                }
+                if (mymLiveState) {
+                    const pEl = document.getElementById('mym-remote-player');
+                    const mEl = document.getElementById('mym-remote-meta');
+                    const aLbl = document.getElementById('mym-remote-action-label');
+                    const aBtn = document.getElementById('mym-remote-action-btn');
+                    const payBtn = document.getElementById('mym-remote-payout-btn');
+
+                    if (pEl) pEl.innerText = mymLiveState.playerName ? mymLiveState.playerName.toUpperCase() : 'NO PLAYER SELECTED';
+                    const pts = mymLiveState.pints || 0;
+                    if (mEl) mEl.innerText = `${mymLiveState.appState || 'DRAW'} • ROUND ${mymLiveState.round || 1}/3 • ${pts} PINTS (£${pts * 5})`;
+                    if (aLbl && mymLiveState.nextLabel) aLbl.innerText = mymLiveState.nextLabel;
+                    if (aBtn) {
+                        if (mymLiveState.isRunning) {
+                            aBtn.style.background = 'linear-gradient(180deg, #ef4444, #991b1b)';
+                            aBtn.style.borderColor = '#fecaca';
+                            if (aLbl) aLbl.style.color = '#fff';
+                        } else {
+                            aBtn.style.background = 'linear-gradient(180deg, rgba(255,215,0,0.22), rgba(180,120,0,0.12))';
+                            aBtn.style.borderColor = 'var(--accent-gold)';
+                            if (aLbl) aLbl.style.color = 'var(--accent-gold)';
+                        }
+                    }
+                    if (payBtn) {
+                        const showPay = (mymLiveState.appState === 'VICTORY' && pts > 0 && !mymLiveState.payoutSent);
+                        payBtn.style.display = showPay ? 'flex' : 'none';
+                        if (showPay) payBtn.innerText = `🍺 SEND ${pts} ${pts === 1 ? 'PINT' : 'PINTS'} TO EPOS (£${pts * 5})`;
+                    }
+                    ['easy', 'normal', 'spicy'].forEach(lvl => {
+                        const sBtn = document.getElementById('mym-spd-' + lvl);
+                        if (!sBtn) return;
+                        const active = (mymLiveState.speedPreset || 'normal') === lvl;
+                        sBtn.style.borderColor = active ? 'var(--accent-gold)' : 'rgba(255,215,0,0.22)';
+                        sBtn.style.color = active ? 'var(--accent-gold)' : 'var(--text-light)';
+                    });
+                    syncHandoverUI();
+                }
+            }
 
             if (cloud.boxes) {
                 openedCache = cloud.boxes.opened || {};

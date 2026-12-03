@@ -1,0 +1,3147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Make Your Mark — The Gate Inn</title>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-base: #1a0305;
+  --bg-mid: #42060b;
+  --bg-glow: #7a0c14;
+  --accent-primary: #ffd54f;
+  --accent-bright: #fff3b0;
+  --accent-secondary: #c58f17;
+  --accent-deep: #7a5406;
+  --c-red: #ff4757;
+  --c-blue: #3b82f6;
+  --c-green: #2ecc71;
+  --c-pink: #ff6b81;
+  --panel-bg-1: rgba(24, 5, 8, 0.90);
+  --panel-bg-2: rgba(12, 2, 4, 0.96);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background:
+    linear-gradient(90deg, rgba(16, 2, 4, 0.78) 0%, rgba(58, 6, 12, 0.28) 9%, transparent 20%, transparent 80%, rgba(58, 6, 12, 0.28) 91%, rgba(16, 2, 4, 0.78) 100%),
+    radial-gradient(ellipse 74% 52% at 50% 10%, rgba(255, 213, 79, 0.28) 0%, rgba(196, 28, 40, 0.52) 46%, transparent 76%),
+    radial-gradient(ellipse 64% 58% at 50% 52%, rgba(168, 22, 34, 0.68) 0%, rgba(54, 6, 12, 0.85) 64%, #140204 100%),
+    radial-gradient(ellipse 78% 28% at 50% 95%, rgba(235, 175, 52, 0.24) 0%, rgba(96, 12, 18, 0.26) 48%, transparent 78%),
+    repeating-conic-gradient(from -90deg at 50% 52%, rgba(255, 213, 79, 0.07) 0deg 5.5deg, transparent 5.5deg 15deg),
+    var(--bg-base);
+  color: #fff;
+  font-family: 'Oswald', sans-serif;
+  margin: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* Ambient Studio Spotlights */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  top: -15vh;
+  width: 48vw;
+  height: 120vh;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.22;
+  transition: opacity 0.5s ease;
+}
+body::before {
+  left: -8vw;
+  background: conic-gradient(from 152deg at 20% 0%, transparent 0deg, rgba(255, 213, 79, 0.42) 14deg, transparent 30deg);
+  animation: beamSweepLeft 14s ease-in-out infinite alternate;
+}
+body::after {
+  right: -8vw;
+  background: conic-gradient(from 178deg at 80% 0%, transparent 0deg, rgba(255, 213, 79, 0.42) 14deg, transparent 30deg);
+  animation: beamSweepRight 16s ease-in-out infinite alternate;
+}
+@keyframes beamSweepLeft { 0% { transform: rotate(-6deg); } 100% { transform: rotate(7deg); } }
+@keyframes beamSweepRight { 0% { transform: rotate(6deg); } 100% { transform: rotate(-7deg); } }
+
+/* Chromebook 60fps boost: freeze ALL background DOM/CSS animations & heavy paints while 3D reels spin */
+body.is-spinning::before,
+body.is-spinning::after,
+body.is-spinning .header-box::after,
+body.is-spinning .ticker-track,
+body.is-spinning #bg-pattern,
+body.is-spinning .status-dot {
+  animation-play-state: paused !important;
+}
+body.is-spinning #bg-pattern { opacity: 0.08 !important; }
+
+body.tension-2::before, body.tension-2::after { opacity: 0.55; }
+body.victory-jackpot {
+  background: radial-gradient(circle at 50% 45%, rgba(255, 213, 79, 0.45) 0%, rgba(180, 90, 8, 0.85) 55%, #2b0608 100%);
+}
+
+#bg-pattern {
+  position: fixed;
+  inset: -40%;
+  opacity: 0;
+  transform: rotate(-10deg);
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+@keyframes bgScroll { from { background-position: 0 0; } to { background-position: 0 1000px; } }
+
+#studio-tension-dimmer {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 26%, rgba(0, 0, 0, 0.84) 100%);
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+body.tension-2 #studio-tension-dimmer { opacity: 1; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.25); border-radius: 6px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 213, 79, 0.45); border-radius: 6px; }
+
+/* ==========================================
+   TV INTRO GATE (MATCHING FRIDAY CLUB)
+   ========================================== */
+#tv-intro-gate {
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 30%, rgba(165, 22, 30, 0.65) 0%, rgba(28, 3, 6, 0.96) 70%, #090102 100%),
+    var(--bg-base);
+  z-index: 100000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: opacity 0.85s cubic-bezier(0.25, 1, 0.5, 1), transform 0.85s cubic-bezier(0.25, 1, 0.5, 1);
+}
+#tv-intro-gate.unlocked { opacity: 0; transform: scale(1.1); pointer-events: none; }
+.gate-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
+.gate-logo-large {
+  width: 150px; height: 150px;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1088 816'%3E%3Cpath fill='%23ffd54f' d='M735 114c3-1 10-3 10 3l34 196v291h-84v17h87v96H243v-96h92v-17h-90V311h291q7-1 10-7 94-96 189-190m-1 21L564 311h199zM277 334v52h147v-52zm161 0 1 52 27-1q26-25 50-51zm104 1q-9 7-16 16l29 29c7 10 20 4 30 6v-52zm58-1v52h147v-52zm-88 33-18 19h38c-6-6-13-15-20-19m-235 31v55h120l26-26q2-14 1-29zm161 0v14l14-14zm43 0-41 42c-2 4-4 15 3 13h142c0-6 2-14-3-18l-38-36zm92 0 12 12q4-16-12-12m27 0c1 11-5 26 6 33 8 7 15 17 24 22h117v-53q-1-3-5-2zm-323 68v55q27 1 52-1 29-25 55-54zm136 0-55 55h66v-55zm25 0v53q1 3 5 2h142v-55zm162 0v55h67l-51-52q-7-6-16-3m42 0q26 28 54 54 25 2 51 1v-55zm-365 67v40l40-40zm69 1q-26 23-50 49h128v-50zm92-1v48q1 3 5 2h142v-50zm162 0v50h130l-46-47q-3-3-8-3zm109 0 38 38v-38zm-353 71 1 17h316c-1-6 4-19-6-17z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: center; background-size: contain;
+  filter: drop-shadow(0 0 28px rgba(255, 213, 79, 0.7));
+  margin-bottom: 14px;
+  animation: gateFloat 4s ease-in-out infinite;
+}
+@keyframes gateFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.gate-title {
+  font-family: 'Luckiest Guy', cursive;
+  font-size: clamp(3rem, 6vw, 5.8rem);
+  color: #fff; margin: 0 0 22px 0;
+  text-transform: uppercase; letter-spacing: 6px; line-height: 1;
+  text-shadow: 0 4px 0 #c58f17, 0 8px 22px rgba(0, 0, 0, 0.9), 0 0 45px rgba(255, 213, 79, 0.45);
+}
+.gate-input-box {
+  background: linear-gradient(180deg, rgba(30, 6, 10, 0.92), rgba(14, 2, 4, 0.96));
+  padding: 34px 52px; border-radius: 24px;
+  border: 2px solid var(--accent-primary);
+  box-shadow: 0 0 0 6px rgba(255, 213, 79, 0.12), 0 25px 60px rgba(0, 0, 0, 0.85);
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
+}
+.gate-input {
+  width: 260px; text-align: center; font-size: 3.4em; font-family: 'Oswald', sans-serif;
+  padding: 10px 14px; border-radius: 14px; border: 2px solid rgba(255, 213, 79, 0.45);
+  background: rgba(5, 2, 3, 0.9); color: var(--accent-primary); letter-spacing: 18px;
+  outline: none; font-weight: 700;
+}
+.gate-input:focus { border-color: var(--accent-primary); box-shadow: 0 0 24px rgba(255, 213, 79, 0.4); background: #000; }
+.gate-btn {
+  font-family: 'Oswald', sans-serif; font-size: 1.9em; padding: 13px 42px;
+  background: linear-gradient(180deg, #ffe57f 0%, #ffb300 100%);
+  color: #1c0c04; border: 2px solid #fff8dc; border-radius: 50px; cursor: pointer;
+  text-transform: uppercase; letter-spacing: 3px; width: 100%; font-weight: 700;
+  box-shadow: 0 6px 0 #8d6100, 0 14px 25px rgba(0, 0, 0, 0.65);
+}
+.gate-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #8d6100; }
+.gate-btn.denied { background: linear-gradient(180deg, #ef5350, #b71c1c); border-color: #ff8a80; box-shadow: 0 6px 0 #6b0000; color: #fff; }
+
+/* ==========================================
+   TOP & BOTTOM SHARED FRIDAY CLUB CHROME
+   ========================================== */
+.game-selector {
+  position: fixed; top: 14px; right: 20px;
+  background: rgba(12, 3, 5, 0.92);
+  border-radius: 40px; padding: 5px; display: flex; gap: 4px;
+  border: 1px solid rgba(255, 213, 79, 0.28); z-index: 30000;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+.game-link {
+  text-decoration: none; color: rgba(255, 255, 255, 0.68);
+  font-family: 'Oswald', sans-serif; font-size: 0.88em; letter-spacing: 1.5px;
+  padding: 7px 18px; border-radius: 30px; transition: all 0.2s; text-transform: uppercase; cursor: pointer;
+}
+.game-link:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+.game-link.active {
+  background: linear-gradient(180deg, #ffe082, #f5b301);
+  color: #1c0c02; font-weight: 700;
+  box-shadow: 0 2px 14px rgba(255, 213, 79, 0.45);
+}
+
+.stage-tools {
+  position: fixed; top: 14px; left: 20px;
+  display: flex; gap: 8px; z-index: 30000; align-items: center;
+}
+.tool-pill {
+  background: linear-gradient(180deg, rgba(40, 10, 14, 0.94), rgba(16, 4, 6, 0.97));
+  border: 1.5px solid rgba(255, 213, 79, 0.5);
+  color: var(--accent-primary);
+  font-family: 'Oswald', sans-serif; font-size: 0.86em; letter-spacing: 1.4px;
+  padding: 7px 16px; border-radius: 30px; cursor: pointer; text-transform: uppercase;
+  transition: all 0.2s; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.tool-pill:hover { background: linear-gradient(180deg, #ffe082, #f5b301); color: #1c0c02; border-color: #fff; }
+.tool-pill.is-live {
+  background: linear-gradient(180deg, #2ecc71, #15803d);
+  border-color: #bbf7d0; color: #fff;
+  box-shadow: 0 0 20px rgba(46, 204, 113, 0.5);
+}
+.tool-pill.buzz-pill { cursor: default; border-color: rgba(255,255,255,0.22); color: rgba(255,255,255,0.55); }
+.tool-pill.buzz-pill:hover { background: linear-gradient(180deg, rgba(40, 10, 14, 0.9), rgba(16, 4, 6, 0.95)); color: rgba(255,255,255,0.55); border-color: rgba(255,255,255,0.22); }
+.tool-pill.buzz-pill.connected {
+  border-color: #4ade80; color: #86efac; background: rgba(20, 83, 45, 0.72);
+  box-shadow: 0 0 18px rgba(74, 222, 128, 0.35);
+}
+.tool-pill.buzz-pill.flash { transform: scale(1.1); background: #22c55e; color: #fff; }
+
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: #888; display: inline-block; }
+.tool-pill.connected .status-dot, .tool-pill.is-live .status-dot {
+  background: #4ade80; box-shadow: 0 0 10px #4ade80;
+  animation: liveDot 1.1s ease-in-out infinite alternate;
+}
+@keyframes liveDot { from { opacity: 0.45; transform: scale(0.85); } to { opacity: 1; transform: scale(1.25); } }
+
+#live-notification {
+  position: fixed; top: -120px; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(135deg, #ffe57f 0%, #ffb300 50%, #ff8f00 100%);
+  border: 3px solid #fff8dc; border-radius: 50px; padding: 11px 32px;
+  color: #1c0c02; font-size: 1.55em; font-family: 'Oswald', sans-serif; letter-spacing: 2px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85), 0 0 35px rgba(255, 213, 79, 0.55);
+  z-index: 99999; transition: top 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  text-transform: uppercase; font-weight: 700; white-space: nowrap;
+}
+#live-notification.show { top: 20px; }
+
+#entrants-ticker-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; height: 32px; z-index: 45;
+  background: linear-gradient(90deg, #140204 0%, #240508 50%, #140204 100%);
+  border-top: 1.5px solid rgba(255, 213, 79, 0.45);
+  display: flex; align-items: center; overflow: hidden;
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.7);
+}
+.ticker-label {
+  background: linear-gradient(180deg, #ffe082, #d99700);
+  color: #160902; font-weight: 700; font-size: 0.82em; letter-spacing: 2px;
+  padding: 0 14px; height: 100%; display: flex; align-items: center;
+  flex-shrink: 0; z-index: 2; text-transform: uppercase;
+  box-shadow: 4px 0 14px rgba(0, 0, 0, 0.65);
+}
+.ticker-viewport { flex: 1; overflow: hidden; position: relative; height: 100%; display: flex; align-items: center; }
+.ticker-track {
+  display: inline-flex; align-items: center; white-space: nowrap;
+  font-size: 0.92em; letter-spacing: 1.5px; color: rgba(255, 255, 255, 0.9);
+  will-change: transform;
+  animation: entrantsScroll 40s linear infinite;
+}
+.ticker-item { margin-right: 26px; display: inline-flex; align-items: center; gap: 6px; }
+.ticker-dot { color: var(--accent-primary); }
+@keyframes entrantsScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+/* ==========================================
+   SCALED STAGE WRAPPERS
+   ========================================== */
+.layer-wrapper {
+  width: 1240px;
+  height: 800px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  transform-origin: center center;
+  z-index: 20;
+}
+
+.header-box {
+  position: relative;
+  background: linear-gradient(180deg, #c62828 0%, #8e0f15 52%, #63080d 100%);
+  border: 3px solid var(--accent-primary);
+  box-shadow:
+    0 0 0 6px rgba(197, 143, 23, 0.22),
+    0 16px 36px rgba(0, 0, 0, 0.78),
+    0 0 38px rgba(255, 213, 79, 0.25),
+    inset 0 2px 0 rgba(255, 255, 255, 0.32);
+  padding: 9px 40px;
+  border-radius: 16px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  overflow: hidden;
+}
+.header-box::after {
+  content: ""; position: absolute; top: 0; left: -120%; width: 70%; height: 100%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.2) 50%, transparent 80%);
+  animation: headerSheen 7s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes headerSheen { 0%, 60% { left: -120%; } 100% { left: 160%; } }
+.header-logo {
+  width: 56px; height: 56px;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1088 816'%3E%3Cpath fill='%23ffd54f' d='M735 114c3-1 10-3 10 3l34 196v291h-84v17h87v96H243v-96h92v-17h-90V311h291q7-1 10-7 94-96 189-190m-1 21L564 311h199zM277 334v52h147v-52zm161 0 1 52 27-1q26-25 50-51zm104 1q-9 7-16 16l29 29c7 10 20 4 30 6v-52zm58-1v52h147v-52zm-88 33-18 19h38c-6-6-13-15-20-19m-235 31v55h120l26-26q2-14 1-29zm161 0v14l14-14zm43 0-41 42c-2 4-4 15 3 13h142c0-6 2-14-3-18l-38-36zm92 0 12 12q4-16-12-12m27 0c1 11-5 26 6 33 8 7 15 17 24 22h117v-53q-1-3-5-2zm-323 68v55q27 1 52-1 29-25 55-54zm136 0-55 55h66v-55zm25 0v53q1 3 5 2h142v-55zm162 0v55h67l-51-52q-7-6-16-3m42 0q26 28 54 54 25 2 51 1v-55zm-365 67v40l40-40zm69 1q-26 23-50 49h128v-50zm92-1v48q1 3 5 2h142v-50zm162 0v50h130l-46-47q-3-3-8-3zm109 0 38 38v-38zm-353 71 1 17h316c-1-6 4-19-6-17z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: center; background-size: contain;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65));
+}
+.header-title-wrap { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; }
+.header-sub { font-size: 0.78em; letter-spacing: 5px; color: var(--accent-primary); text-transform: uppercase; opacity: 0.95; margin-bottom: 3px; }
+.stage-title {
+  font-family: 'Luckiest Guy', cursive;
+  margin: 0; font-size: 2.85em; letter-spacing: 3px; line-height: 0.96;
+  text-shadow: 0 3px 0 #7a5406, 0 7px 16px rgba(0, 0, 0, 0.85);
+}
+.char-red { color: #ff5252; } .char-gold { color: #ffd54f; } .char-green { color: #4ade80; } .char-blue { color: #60a5fa; }
+
+/* ==========================================
+   PHASE 1: DRAW STAGE
+   ========================================== */
+#draw-ui-layer { display: flex; }
+
+.draw-grid {
+  display: grid;
+  grid-template-columns: 265px 1fr 265px;
+  gap: 24px;
+  align-items: center;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.studio-card {
+  background: linear-gradient(160deg, var(--panel-bg-1), var(--panel-bg-2));
+  border: 2px solid rgba(255, 213, 79, 0.42);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  text-align: center;
+}
+.card-header {
+  font-size: 1.02em; color: var(--accent-primary);
+  border-bottom: 1.5px solid rgba(255, 213, 79, 0.3);
+  padding-bottom: 6px; margin-bottom: 11px;
+  letter-spacing: 2.2px; text-transform: uppercase; font-weight: 700;
+}
+
+.draw-center { display: flex; flex-direction: column; align-items: center; }
+
+.ticket-badge-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: linear-gradient(180deg, rgba(36, 12, 10, 0.94), rgba(14, 4, 5, 0.96));
+  border: 1.5px solid rgba(255, 213, 79, 0.72);
+  color: var(--accent-bright);
+  padding: 6px 22px; border-radius: 30px;
+  font-family: 'Oswald', sans-serif; font-size: 1.05em; letter-spacing: 2px;
+  margin-bottom: 18px; cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75);
+  transition: all 0.2s;
+}
+.ticket-badge-btn:hover { border-color: #fff; transform: translateY(-1px); }
+.ticket-badge-btn .badge-hint {
+  font-size: 0.78em; color: rgba(255, 213, 79, 0.8);
+  border-left: 1px solid rgba(255, 213, 79, 0.35); padding-left: 10px;
+}
+
+.marquee-cabinet {
+  width: 640px;
+  padding: 20px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #5c0a12 0%, #2a0407 100%);
+  border: 4px solid var(--accent-primary);
+  box-shadow:
+    0 0 0 7px rgba(197, 143, 23, 0.24),
+    0 26px 65px rgba(0, 0, 0, 0.9),
+    0 0 50px rgba(255, 213, 79, 0.22);
+  position: relative;
+}
+.marquee-bulbs {
+  position: absolute; inset: 7px; border-radius: 19px;
+  border: 5px dotted #ffe082;
+  pointer-events: none;
+  animation: bulbBlink 0.75s infinite alternate;
+}
+@keyframes bulbBlink { 0% { opacity: 1; filter: drop-shadow(0 0 6px #ffd54f); } 100% { opacity: 0.32; filter: none; } }
+
+.raffle-window {
+  height: 220px;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0.68) 0%, transparent 22%, transparent 78%, rgba(0,0,0,0.68) 100%),
+    radial-gradient(circle at 50% 48%, #fff3b0 0%, #ffd54f 45%, #d98200 100%);
+  border-radius: 14px;
+  border: 3px solid #fff8dc;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+  box-shadow: inset 0 18px 34px rgba(0,0,0,0.55), inset 0 -18px 34px rgba(0,0,0,0.55);
+}
+.raffle-window::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 4px;
+  background: rgba(0,0,0,0.12); transform: translateY(-50%); pointer-events: none;
+}
+.raffle-kicker {
+  font-size: 0.95em; letter-spacing: 4px; color: rgba(36, 10, 4, 0.72);
+  font-weight: 700; text-transform: uppercase; margin-bottom: 4px; z-index: 2;
+}
+.name-display {
+  font-family: 'Luckiest Guy', cursive;
+  font-size: 72px; color: #1c0805;
+  text-shadow: 2px 2px 0 rgba(255,255,255,0.45);
+  z-index: 2; text-align: center; width: 100%; padding: 0 22px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 2px;
+  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.name-display.winner-glow {
+  color: #fff;
+  text-shadow: 0 4px 0 #7a5406, 0 10px 26px rgba(0,0,0,0.85), 0 0 36px #ff4757;
+  transform: scale(1.08);
+}
+
+.draw-btn-row { display: flex; gap: 14px; margin-top: 24px; align-items: center; justify-content: center; }
+.studio-cta {
+  font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 1.48em; letter-spacing: 2.4px;
+  padding: 13px 40px; border-radius: 50px; border: 2px solid #fff8dc; cursor: pointer;
+  text-transform: uppercase; transition: all 0.16s;
+  background: linear-gradient(180deg, #ffe57f 0%, #f5b301 100%); color: #1c0c02;
+  box-shadow: 0 6px 0 #8d6100, 0 14px 26px rgba(0, 0, 0, 0.65);
+}
+.studio-cta:hover { filter: brightness(1.07); transform: translateY(-1px); }
+.studio-cta:active { transform: translateY(4px); box-shadow: 0 2px 0 #8d6100; }
+.studio-cta.btn-go {
+  background: linear-gradient(180deg, #2ecc71 0%, #15803d 100%);
+  color: #fff; border-color: #bbf7d0; box-shadow: 0 6px 0 #0c4a24, 0 14px 26px rgba(0, 0, 0, 0.65);
+}
+.studio-cta.btn-secondary {
+  background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.88);
+  border: 1.5px solid rgba(255,213,79,0.45); box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+  font-size: 1.08em; padding: 12px 22px;
+}
+.studio-cta.btn-secondary:hover { background: rgba(255,213,79,0.18); color: #fff; }
+
+.draw-hint {
+  margin-top: 14px; font-size: 0.92em; letter-spacing: 2px; color: rgba(255,255,255,0.68);
+  background: rgba(0,0,0,0.55); padding: 6px 18px; border-radius: 20px;
+  border: 1px solid rgba(255,213,79,0.2);
+}
+
+.target-face-frame {
+  width: 148px; height: 186px; margin: 0 auto 10px auto;
+  border-radius: 14px; overflow: hidden;
+  border: 3px solid var(--accent-primary);
+  box-shadow: 0 10px 26px rgba(0,0,0,0.7), 0 0 20px rgba(255, 213, 79, 0.3);
+  background: #140204;
+}
+.target-face-frame img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; display: block; }
+
+.qr-box-wrap {
+  background: #fff; border-radius: 12px; padding: 8px; width: 146px; height: 146px;
+  margin: 0 auto 10px auto; display: flex; align-items: center; justify-content: center;
+  border: 3px solid var(--accent-primary); box-shadow: 0 8px 22px rgba(0,0,0,0.65);
+}
+.qr-box-wrap img { width: 100%; height: 100%; display: block; }
+.qr-status-chip {
+  display: inline-block; font-size: 0.86em; letter-spacing: 1.5px;
+  padding: 4px 12px; border-radius: 999px;
+  background: rgba(255,213,79,0.12); border: 1px solid rgba(255,213,79,0.4);
+  color: var(--accent-bright); margin-top: 4px;
+}
+.qr-status-chip.paired { background: rgba(46,204,113,0.22); border-color: #4ade80; color: #86efac; }
+
+/* ==========================================
+   PHASE 2: INTRO SLAM OVERLAY
+   ========================================== */
+#intro-layer {
+  position: fixed; inset: 0;
+  background: radial-gradient(circle at 50% 48%, #5e0910 0%, #1a0305 62%, #070102 100%);
+  z-index: 40000; display: none; flex-direction: column;
+  align-items: center; justify-content: center; pointer-events: none;
+}
+.intro-player-tag {
+  position: absolute; top: 14%;
+  font-size: 1.7rem; letter-spacing: 5px; color: var(--accent-primary);
+  background: rgba(0,0,0,0.65); border: 2px solid rgba(255,213,79,0.55);
+  padding: 8px 30px; border-radius: 50px; text-transform: uppercase;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+}
+.intro-text {
+  font-family: 'Luckiest Guy', cursive; font-size: 115px; opacity: 0;
+  transform: scale(0.5); transition: all 0.08s ease-out;
+  text-shadow: 0 8px 0 rgba(0,0,0,0.7), 0 0 50px rgba(255,213,79,0.45);
+}
+.intro-visible { opacity: 1 !important; transform: scale(1) !important; }
+.intro-slam { animation: slamWord 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards !important; }
+@keyframes slamWord {
+  0% { transform: scale(3.2); opacity: 0; }
+  70% { transform: scale(0.92); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* ==========================================
+   PHASE 3: 3D SLOT MACHINE GAME STAGE
+   ========================================== */
+#game-ui-layer { display: none; }
+
+.game-layout {
+  display: flex; gap: 22px; align-items: stretch; justify-content: center;
+  width: 100%;
+}
+.side-panel { display: flex; flex-direction: column; gap: 12px; width: 270px; }
+
+.player-plate {
+  background: linear-gradient(180deg, rgba(198, 40, 40, 0.45), rgba(20, 4, 6, 0.94));
+  border: 2px solid var(--accent-primary);
+  border-radius: 16px; padding: 11px 14px; text-align: center;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.65), 0 0 22px rgba(255,213,79,0.18);
+}
+.plate-label { font-size: 0.78em; letter-spacing: 3px; color: var(--accent-primary); text-transform: uppercase; }
+.plate-name {
+  font-size: 1.8em; font-weight: 700; color: #fff; line-height: 1.1; margin-top: 2px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* Animated 3-Pint Glass Meter */
+.pints-card {
+  background: linear-gradient(160deg, var(--panel-bg-1), var(--panel-bg-2));
+  border: 2px solid rgba(255,213,79,0.42); border-radius: 16px; padding: 13px;
+  text-align: center; box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+}
+.pint-glasses-row { display: flex; justify-content: center; gap: 14px; margin: 9px 0 8px 0; }
+.pint-glass {
+  width: 56px; height: 82px; position: relative;
+  border: 3px solid rgba(255, 255, 255, 0.32);
+  border-top: none; border-radius: 4px 4px 10px 10px;
+  background: rgba(255, 255, 255, 0.05); overflow: hidden;
+  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.3s, box-shadow 0.3s;
+}
+.pint-liquid {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 0%;
+  background: linear-gradient(180deg, #ffca28 0%, #f59e0b 45%, #b45309 100%);
+  transition: height 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pint-foam {
+  position: absolute; top: 0; left: 0; right: 0; height: 15px;
+  background: linear-gradient(180deg, #ffffff 0%, #fef3c7 100%);
+  border-bottom: 2px solid rgba(255,255,255,0.65);
+  opacity: 0; transition: opacity 0.3s ease 0.25s;
+}
+.pint-glass.filled {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 22px rgba(255, 213, 79, 0.55);
+  transform: scale(1.06);
+}
+.pint-glass.filled .pint-liquid { height: 92%; }
+.pint-glass.filled .pint-foam { opacity: 1; }
+.pint-credit-tag {
+  font-size: 1.5em; font-weight: 700; color: var(--accent-primary); letter-spacing: 1.5px;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+}
+
+/* Round Pills */
+.rounds-card {
+  background: linear-gradient(160deg, var(--panel-bg-1), var(--panel-bg-2));
+  border: 2px solid rgba(255,213,79,0.35); border-radius: 16px; padding: 12px 14px;
+}
+.round-pills { display: flex; flex-direction: column; gap: 7px; }
+.round-pill {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 7px 11px; border-radius: 9px;
+  background: rgba(255,255,255,0.04); border-left: 4px solid rgba(255,255,255,0.2);
+  font-size: 0.94em; letter-spacing: 1px; color: rgba(255,255,255,0.58);
+  transition: all 0.25s;
+}
+.round-pill.active {
+  background: linear-gradient(90deg, rgba(255,213,79,0.28), rgba(255,179,0,0.06));
+  border-left-color: var(--accent-primary); color: #fff; font-weight: 700;
+  box-shadow: 0 0 14px rgba(255,213,79,0.25);
+}
+.round-pill.won { background: rgba(46,204,113,0.16); border-left-color: #2ecc71; color: #86efac; }
+.round-pill.missed { background: rgba(239,68,68,0.14); border-left-color: #f59e0b; color: #fde68a; }
+.round-speed-tag { font-size: 0.82em; opacity: 0.9; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
+
+/* CENTER 3D THREE.JS SLOT VIEWPORT */
+.game-center {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: relative; width: 575px;
+}
+
+#slot-3d-stage {
+  width: 575px; height: 626px;
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 26px;
+  contain: strict;
+}
+#slot-3d-stage canvas {
+  display: block; width: 100% !important; height: 100% !important;
+  border-radius: 24px;
+}
+
+/* Floating Mashup / Creation Nameplate right below the 3D cabinet */
+#status-wrap {
+  margin-top: 6px; min-height: 58px; width: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+#status-message {
+  padding: 5px 26px; border-radius: 999px;
+  font-family: 'Luckiest Guy', cursive; font-size: 27px; letter-spacing: 2px;
+  text-align: center; text-shadow: 0 3px 10px rgba(0,0,0,0.85);
+  transition: all 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  white-space: nowrap;
+}
+#status-sub {
+  font-size: 0.86em; letter-spacing: 2.5px; color: rgba(255, 243, 176, 0.85);
+  text-transform: uppercase; min-height: 18px; margin-top: 3px;
+}
+#status-message.status-win {
+  background: linear-gradient(90deg, rgba(46,204,113,0.32), rgba(21,128,61,0.55), rgba(46,204,113,0.32));
+  border: 2px solid #4ade80; color: #86efac;
+  box-shadow: 0 0 28px rgba(46,204,113,0.55);
+  transform: scale(1.06);
+}
+#status-message.status-tension {
+  background: linear-gradient(90deg, rgba(255,179,0,0.28), rgba(255,111,0,0.52), rgba(255,179,0,0.28));
+  border: 2px solid var(--accent-primary); color: #fff3b0;
+  box-shadow: 0 0 28px rgba(255,213,79,0.6);
+  transform: scale(1.04);
+}
+#status-message.status-mashup {
+  background: linear-gradient(90deg, rgba(168,85,247,0.35), rgba(190,24,93,0.48), rgba(245,158,11,0.35));
+  border: 2px solid #ffd54f; color: #fff3b0;
+  box-shadow: 0 0 28px rgba(245, 158, 11, 0.48);
+  animation: mashupPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes mashupPop { from { transform: scale(0.75); } to { transform: scale(1.03); } }
+
+/* Right Side Panel */
+.mini-target-card {
+  display: flex; align-items: center; gap: 12px;
+  background: linear-gradient(160deg, var(--panel-bg-1), var(--panel-bg-2));
+  border: 2px solid rgba(255,213,79,0.42); border-radius: 16px; padding: 10px 12px;
+}
+.mini-target-thumb {
+  width: 64px; height: 82px; border-radius: 10px; overflow: hidden; flex-shrink: 0;
+  border: 2px solid var(--accent-primary);
+}
+.mini-target-thumb img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.mini-rules { text-align: left; font-size: 0.92em; line-height: 1.35; letter-spacing: 0.6px; }
+.mini-rules b { color: var(--accent-primary); }
+
+button.game-action-btn {
+  width: 100%; padding: 20px 10px;
+  font-family: 'Luckiest Guy', cursive; font-size: 28px; letter-spacing: 2px;
+  border-radius: 18px; border: 3px solid #fff8dc; cursor: pointer;
+  color: #1c0c02;
+  background: linear-gradient(180deg, #ffe57f 0%, #f5b301 100%);
+  box-shadow: 0 7px 0 #8d6100, 0 14px 28px rgba(0, 0, 0, 0.7);
+  transition: transform 0.08s, filter 0.15s;
+}
+button.game-action-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 3px 0 #8d6100; }
+button.game-action-btn.stop-mode {
+  background: linear-gradient(180deg, #ff5252 0%, #b71c1c 100%);
+  color: #fff; border-color: #ffcdd2;
+  box-shadow: 0 7px 0 #6b0000, 0 16px 32px rgba(255, 71, 87, 0.45);
+}
+button.game-action-btn.stop-mode:active:not(:disabled) { box-shadow: 0 3px 0 #6b0000; }
+button.game-action-btn:disabled { filter: grayscale(0.8); opacity: 0.55; cursor: not-allowed; }
+
+.ticket-promo-banner {
+  background: linear-gradient(90deg, rgba(198, 40, 40, 0.35), rgba(255, 213, 79, 0.22), rgba(198, 40, 40, 0.35));
+  border: 1.5px solid rgba(255, 213, 79, 0.65);
+  border-radius: 14px;
+  padding: 9px 14px;
+  text-align: center;
+  font-size: 0.92em;
+  letter-spacing: 1.4px;
+  color: var(--accent-bright);
+  text-transform: uppercase;
+  line-height: 1.3;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.ticket-promo-banner b { color: #fff; }
+
+.winners-feed-card { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-height: 155px; }
+.winners-list { flex: 1; overflow-y: auto; text-align: left; font-size: 0.95em; }
+.winner-feed-row {
+  padding: 8px 10px; margin-bottom: 6px; border-radius: 8px;
+  border-left: 3.5px solid var(--accent-primary);
+  background: rgba(255,213,79,0.1);
+}
+
+/* ==========================================
+   PHASE 4: VICTORY / PAYOUT OVERLAY
+   ========================================== */
+#confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 35000; }
+
+#victory-layer {
+  position: fixed; inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(46, 5, 10, 0.90), rgba(6, 1, 2, 0.96));
+  z-index: 32000; display: none; align-items: center; justify-content: center;
+}
+.victory-card {
+  width: 600px; max-width: 92vw;
+  background: linear-gradient(165deg, #2b060b 0%, #130205 65%, #090102 100%);
+  border: 3.5px solid var(--accent-primary);
+  border-radius: 26px; padding: 30px 38px; text-align: center;
+  box-shadow: 0 0 0 8px rgba(255,213,79,0.15), 0 0 85px rgba(255,213,79,0.35), 0 30px 75px rgba(0,0,0,0.92);
+  animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.victory-title {
+  font-family: 'Luckiest Guy', cursive; font-size: 62px; margin: 0; line-height: 1;
+  text-shadow: 0 4px 0 #000, 0 0 30px rgba(255,213,79,0.45);
+}
+.victory-player { font-size: 1.45em; letter-spacing: 3px; color: var(--accent-primary); margin: 6px 0 18px 0; text-transform: uppercase; }
+.prize-banner {
+  background: linear-gradient(135deg, #c62828 0%, #7f0000 100%);
+  border: 3px solid var(--accent-primary); border-radius: 18px;
+  padding: 16px 26px; margin-bottom: 18px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 12px 30px rgba(0,0,0,0.65);
+}
+.prize-big { font-family: 'Luckiest Guy', cursive; font-size: 48px; color: #fff; line-height: 1.05; }
+.prize-sub { font-size: 1.15em; letter-spacing: 3px; color: var(--accent-bright); margin-top: 2px; }
+#payout-status { min-height: 26px; font-size: 1.05em; letter-spacing: 1.5px; margin-top: 8px; }
+
+/* ==========================================
+   MODALS: QR PAIR, ROSTER, REPORT, HYDRATION, TOAST
+   ========================================== */
+.overlay-modal {
+  display: none; position: fixed; inset: 0; z-index: 45000;
+  background: rgba(6, 1, 2, 0.88); backdrop-filter: blur(8px);
+  align-items: center; justify-content: center; padding: 20px;
+}
+.modal-box {
+  background: linear-gradient(165deg, #260509 0%, #100204 100%);
+  border: 3px solid var(--accent-primary); border-radius: 22px;
+  padding: 26px 32px; color: #fff; text-align: center;
+  box-shadow: 0 28px 80px rgba(0,0,0,0.95), 0 0 45px rgba(255,213,79,0.25);
+  max-width: 92vw;
+}
+.pair-code-input {
+  width: 210px; font-family: 'Oswald', sans-serif; font-size: 2.6em; font-weight: 700;
+  text-align: center; letter-spacing: 10px; padding: 8px 14px;
+  background: #070203; color: var(--accent-primary);
+  border: 2px solid var(--accent-primary); border-radius: 12px; outline: none;
+}
+.roster-box { width: 720px; max-height: 82vh; display: flex; flex-direction: column; text-align: left; }
+.roster-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid rgba(255,213,79,0.35); padding-bottom: 12px; margin-bottom: 14px; }
+.roster-search {
+  width: 100%; background: #090203; border: 2px solid rgba(255,213,79,0.45);
+  border-radius: 12px; padding: 10px 16px; color: #fff; font-family: 'Oswald', sans-serif;
+  font-size: 1.15em; outline: none; margin-bottom: 12px;
+}
+.roster-grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px; }
+.roster-card {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,213,79,0.22);
+  border-radius: 10px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;
+}
+.report-box { width: 640px; text-align: left; }
+.stat-row { display: flex; justify-content: space-between; font-size: 1.3em; border-bottom: 1px solid rgba(255,255,255,0.12); padding: 9px 0; }
+.winner-list-box { max-height: 155px; overflow-y: auto; background: rgba(0,0,0,0.35); padding: 10px 14px; border-radius: 10px; margin-top: 8px; border: 1px solid rgba(255,213,79,0.3); }
+
+#hydration-break-overlay {
+  position: fixed; inset: 0;
+  background: radial-gradient(circle at 20% 25%, rgba(255,255,255,0.22) 0%, transparent 25%),
+              radial-gradient(circle at 75% 65%, rgba(255,255,255,0.18) 0%, transparent 25%),
+              linear-gradient(135deg, #00d2ff, #0369a1);
+  z-index: 99998; display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+}
+#hydration-break-overlay.active { opacity: 1; pointer-events: auto; }
+.hydration-text { font-size: 7.5vw; font-weight: 700; font-style: italic; color: #fff; text-shadow: 6px 6px 20px rgba(0,0,0,0.45); transform: skewX(-6deg); }
+
+#toast-container {
+  visibility: hidden; min-width: 280px; transform: translateX(-50%);
+  background: rgba(18, 6, 8, 0.94); color: #fff;
+  text-align: center; border-radius: 50px; padding: 12px 24px;
+  position: fixed; z-index: 100001; left: 50%; bottom: 26px; font-size: 1.2rem;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.75); border: 2px solid var(--accent-primary);
+  opacity: 0; transition: opacity 0.3s, bottom 0.3s;
+  display: flex; align-items: center; justify-content: center; gap: 10px; letter-spacing: 1px;
+}
+#toast-container.show { visibility: visible; opacity: 1; bottom: 44px; }
+</style>
+</head>
+<body>
+
+<!-- TV INTRO PIN GATE (Auto-skipped when arriving from Friday Club / Members Draw!) -->
+<div id="tv-intro-gate">
+  <div class="gate-content">
+    <div class="gate-logo-large"></div>
+    <h1 class="gate-title">MAKE YOUR MARK!</h1>
+    <div class="gate-input-box">
+      <input type="password" id="gate-pin-input" class="gate-input" placeholder="****" maxlength="4" autocomplete="off" onkeypress="if(event.key==='Enter') verifyGatePin()">
+      <button id="gate-btn" class="gate-btn" onclick="verifyGatePin()">UNLOCK STAGE</button>
+    </div>
+  </div>
+</div>
+
+<div id="bg-pattern"></div>
+<div id="studio-tension-dimmer"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- TOP-LEFT TOOLS: BUZZER & PHONE PAIRING -->
+<div class="stage-tools">
+  <button class="tool-pill" id="phone-buzzer-pill" onclick="openPairModal()" title="Pair a contestant's phone buzzer">
+    <span class="status-dot"></span>
+    <span id="phone-buzzer-pill-text">📱 GUEST BUZZER: OFF</span>
+  </button>
+  <div class="tool-pill buzz-pill" id="usb-buzz-pill" title="Plug in PlayStation Buzz! USB Controllers">
+    <span class="status-dot"></span>
+    <span id="usb-buzz-text">🎮 USB BUZZER: IDLE</span>
+  </div>
+</div>
+
+<!-- TOP-RIGHT SHARED GAME SELECTOR -->
+<div class="game-selector">
+  <a href="MembersDraw.html" class="game-link">MEMBERS DRAW</a>
+  <a href="index.html" class="game-link">FRIDAY CLUB</a>
+  <a href="MakeYourMark.html" class="game-link active">MAKE YOUR MARK!</a>
+</div>
+
+<div id="live-notification">🎟️ TICKET SECURED 🎟️</div>
+
+<!-- AUDIO ELEMENTS -->
+<audio id="intro-music" preload="none" src="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Loping%20Sting.mp3"></audio>
+<audio id="bg-music" loop preload="none" src="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Bit%20Quest.mp3"></audio>
+<audio id="music-jackpot" loop preload="none" src="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Nano%20Hoedown.mp3"></audio>
+
+<!-- ==========================================
+     PHASE 1: TICKET DRAW STAGE
+     ========================================== -->
+<div id="draw-ui-layer" class="layer-wrapper">
+  <div class="header-box">
+    <div class="header-logo"></div>
+    <div class="header-title-wrap">
+      <span class="header-sub">THE GATE INN PRE-SHOW</span>
+      <h1 class="stage-title" id="draw-title">MAKE YOUR MARK!</h1>
+    </div>
+  </div>
+
+  <div class="draw-grid">
+    <!-- Left Card: Match This Face -->
+    <div class="studio-card">
+      <div class="card-header">🎯 MATCH MARK</div>
+      <div class="target-face-frame">
+        <img src="assets/faces/mark.png" alt="Pixel Mark">
+      </div>
+      <div style="font-size:1.05em; letter-spacing:1px; line-height:1.45;">
+        <b style="color:var(--accent-primary);">3 ROUNDS</b> PER PLAYER<br>
+        MATCH ALL 3 ROWS = <b style="color:#4ade80;">1 PINT (£5)</b><br>
+        UP TO <b style="color:var(--accent-primary);">3 PINTS (£15)</b> MAX!
+      </div>
+    </div>
+
+    <!-- Center: Fair 1-Per-Person Ticket Draw Tumbler -->
+    <div class="draw-center">
+      <button type="button" class="ticket-badge-btn" onclick="openTicketRoster()">
+        <span id="entrant-count">🎟️ LOADING PLAYERS...</span>
+        <span class="badge-hint">1 PER PERSON • VIEW</span>
+      </button>
+
+      <div class="marquee-cabinet">
+        <div class="marquee-bulbs"></div>
+        <div class="raffle-window">
+          <div class="raffle-kicker" id="raffle-kicker">FAIR PRE-SHOW DRAW</div>
+          <div class="name-display" id="name-display">READY TO DRAW</div>
+        </div>
+      </div>
+
+      <div class="draw-btn-row">
+        <button id="draw-action-btn" class="studio-cta" onclick="handleHostInput()">🎰 DRAW PLAYER</button>
+        <button id="draw-redraw-btn" class="studio-cta btn-secondary" style="display:none;" onclick="startDraw()">🔄 RE-DRAW</button>
+        <button class="studio-cta btn-secondary" onclick="startPracticeGame()" title="Play a fun round without Epos payout">🕹️ GUEST / FUN</button>
+      </div>
+      <div class="ticket-promo-banner" style="margin-top:16px; padding:9px 26px; font-size:1.02em;">
+        🎟️ <b>BUY A FRIDAY CLUB TICKET AT THE BAR</b> FOR YOUR CHANCE TO PLAY!
+      </div>
+      <div class="draw-hint">PRESS SPACEBAR • USB BUZZ! CONTROLLER • HOST REMOTE</div>
+    </div>
+
+    <!-- Right Card: Scan to Get Buzzer Code -->
+    <div class="studio-card">
+      <div class="card-header">📱 PHONE BUZZER</div>
+      <div class="qr-box-wrap">
+        <img id="draw-qr-img" alt="Scan for Buzzer">
+      </div>
+      <div style="font-size:0.9em; color:rgba(255,255,255,0.82); letter-spacing:0.8px; line-height:1.35;">
+        SCAN TO GET YOUR<br><b style="color:var(--accent-primary);">4-DIGIT BUZZER CODE</b>
+      </div>
+      <div class="qr-status-chip" id="draw-buzzer-chip">NO CODE ACTIVE</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================
+     PHASE 2: INTRO SLAM OVERLAY
+     ========================================== -->
+<div id="intro-layer">
+  <div class="intro-player-tag" id="intro-player-tag">UP NEXT: CONTESTANT</div>
+  <div id="intro-content" class="intro-text"></div>
+</div>
+
+<!-- ==========================================
+     PHASE 3: 3D ARCADE FACE-MATCHING GAME STAGE
+     ========================================== -->
+<div id="game-ui-layer" class="layer-wrapper">
+  <div class="header-box" style="padding: 9px 36px; margin-bottom: 8px;">
+    <div class="header-logo" style="width:46px; height:46px;"></div>
+    <div class="header-title-wrap">
+      <span class="header-sub">MATCH MARK • WIN PINTS</span>
+      <h1 class="stage-title" id="game-title" style="font-size:2.35em;">MAKE YOUR MARK!</h1>
+    </div>
+  </div>
+
+  <div class="game-layout">
+    <!-- Left Stats & Pint Meter -->
+    <div class="side-panel">
+      <div class="player-plate">
+        <div class="plate-label">CONTESTANT</div>
+        <div class="plate-name" id="player-name-val">PLAYER</div>
+      </div>
+
+      <div class="pints-card">
+        <div class="card-header" style="margin-bottom:6px;">🍺 PINT METER</div>
+        <div class="pint-glasses-row">
+          <div class="pint-glass" id="pint-glass-1"><div class="pint-liquid"><div class="pint-foam"></div></div></div>
+          <div class="pint-glass" id="pint-glass-2"><div class="pint-liquid"><div class="pint-foam"></div></div></div>
+          <div class="pint-glass" id="pint-glass-3"><div class="pint-liquid"><div class="pint-foam"></div></div></div>
+        </div>
+        <div class="pint-credit-tag" id="score-credit-val">0 PINTS • £0</div>
+      </div>
+
+      <div class="rounds-card">
+        <div class="card-header" style="margin-bottom:8px;">⚡ DIFFICULTY LADDER</div>
+        <div class="round-pills">
+          <div class="round-pill active" id="round-pill-1"><span>ROUND 1</span><span class="round-speed-tag" id="round-res-1">GIMME</span></div>
+          <div class="round-pill" id="round-pill-2"><span>ROUND 2</span><span class="round-speed-tag" id="round-res-2">TOUGH</span></div>
+          <div class="round-pill" id="round-pill-3"><span>ROUND 3</span><span class="round-speed-tag" id="round-res-3">VERY TOUGH</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center 3D Cylindrical Slot Machine -->
+    <div class="game-center">
+      <div id="slot-3d-stage"></div>
+      <div id="status-wrap">
+        <div id="status-message">PRESS START TO PLAY!</div>
+        <div id="status-sub"></div>
+      </div>
+    </div>
+
+    <!-- Right Target, Action Button, Fun Mashup Mixer & Winners -->
+    <div class="side-panel">
+      <div class="mini-target-card">
+        <div class="mini-target-thumb"><img src="assets/faces/mark.png" alt="Target Mark"></div>
+        <div class="mini-rules">
+          <b>MATCH ALL 3 ROWS</b><br>
+          LINE UP MARK TO WIN!<br>
+          <span style="color:#4ade80; font-weight:700;">£5 CREDIT / PINT</span>
+        </div>
+      </div>
+
+      <button id="action-btn" class="game-action-btn" onpointerdown="handleActionBtnPointer(event)">START ROUND 1</button>
+      <div class="ticket-promo-banner">
+        🎟️ <b>WANT A GO?</b><br>BUY A FRIDAY CLUB TICKET AT THE BAR!
+      </div>
+
+      <div class="studio-card winners-feed-card">
+        <div class="card-header" style="margin-bottom:8px;">🏆 TONIGHT'S WINNERS</div>
+        <div class="winners-list" id="mym-winners-feed">
+          <div style="color:rgba(255,255,255,0.45); text-align:center; padding-top:22px; letter-spacing:1.2px;">NO WINNERS YET</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================
+     PHASE 4: VICTORY / PAYOUT OVERLAY
+     ========================================== -->
+<div id="victory-layer">
+  <div class="victory-card">
+    <div class="victory-title" id="vic-title">WELL PLAYED!</div>
+    <div class="victory-player" id="vic-player">CONTESTANT</div>
+    <div class="prize-banner">
+      <div class="prize-big" id="vic-prize">0 PINTS</div>
+      <div class="prize-sub" id="vic-credit">£0.00 BAR CREDIT</div>
+    </div>
+
+    <div id="payout-section" style="display:none; flex-direction:column; align-items:center; margin-bottom:14px;">
+      <button id="btn-send-pints" class="studio-cta btn-go" style="width:100%;" onclick="sendPintsToEpos()">🍺 SEND PINTS TO EPOS</button>
+      <div id="payout-status"></div>
+    </div>
+
+    <button class="studio-cta btn-secondary" style="width:100%;" onclick="resetToDraw()">🔙 BACK TO DRAW</button>
+  </div>
+</div>
+
+<!-- ==========================================
+     MODALS: GUEST BUZZER PAIR, TICKET ROSTER, REPORT
+     ========================================== -->
+<div id="pair-modal" class="overlay-modal" onclick="if(event.target===this) closePairModal()">
+  <div class="modal-box" style="width:460px;">
+    <h2 style="margin:0 0 6px 0; color:var(--accent-primary); letter-spacing:3px; font-size:1.7em;">📱 GUEST PHONE BUZZER</h2>
+    <p style="margin:0 0 14px 0; color:rgba(255,255,255,0.75); letter-spacing:1px;">Scan the QR code on a phone to get a 4-digit code, then enter it below (or on your Host Remote) to activate that phone exclusively.</p>
+    <div class="qr-box-wrap" style="width:180px; height:180px;">
+      <img id="modal-qr-img" alt="Buzzer QR Code">
+    </div>
+    <div id="buzzer-url-display" style="font-size:0.85em; color:var(--accent-bright); letter-spacing:1px; margin-bottom:16px; word-break:break-all;"></div>
+
+    <div style="display:flex; gap:10px; justify-content:center; align-items:center; margin-bottom:14px;">
+      <input type="text" id="modal-pair-input" class="pair-code-input" maxlength="4" inputmode="numeric" placeholder="0000" onkeypress="if(event.key==='Enter') activateGuestBuzzerFromModal()">
+    </div>
+    <div style="display:flex; gap:10px; justify-content:center;">
+      <button class="studio-cta btn-go" style="padding:10px 24px; font-size:1.15em;" onclick="activateGuestBuzzerFromModal()">🔓 ACTIVATE</button>
+      <button class="studio-cta btn-secondary" style="padding:10px 20px; font-size:1.1em; border-color:#ff5252; color:#ff8a80;" onclick="revokeGuestBuzzer()">🔒 LOCK / REVOKE</button>
+    </div>
+    <button onclick="closePairModal()" style="margin-top:14px; background:none; border:none; color:rgba(255,255,255,0.6); text-decoration:underline; cursor:pointer; font-family:'Oswald'; font-size:1em; letter-spacing:1.5px;">CLOSE</button>
+  </div>
+</div>
+
+<div id="roster-overlay" class="overlay-modal" onclick="if(event.target===this) closeTicketRoster()">
+  <div class="modal-box roster-box">
+    <div class="roster-header">
+      <div>
+        <h2 style="margin:0; color:var(--accent-primary); letter-spacing:3px;">🎟️ PLAYERS IN DRAW (1 ENTRY EACH)</h2>
+        <div id="roster-summary" style="color:rgba(255,255,255,0.75); letter-spacing:1.5px;">0 Unique Players</div>
+      </div>
+      <button class="studio-cta btn-secondary" style="padding:6px 18px; font-size:0.95em;" onclick="closeTicketRoster()">CLOSE</button>
+    </div>
+    <input type="text" id="roster-search" class="roster-search" placeholder="🔍 Search player name..." oninput="filterTicketRoster()">
+    <div class="roster-grid" id="roster-grid"></div>
+  </div>
+</div>
+
+<div id="report-overlay" class="overlay-modal" onclick="if(event.target===this) closeReport()">
+  <div class="modal-box report-box">
+    <h2 style="margin:0 0 16px 0; color:var(--accent-primary); text-align:center; letter-spacing:4px; border-bottom:2px solid rgba(255,213,79,0.4); padding-bottom:10px;">END OF SHOW REPORT</h2>
+    <div class="stat-row"><span>TOTAL ENTRIES</span><b id="rep-entries">0</b></div>
+    <div class="stat-row"><span>TONIGHT'S POT</span><b id="rep-pot">£0.00</b></div>
+    <div class="stat-row"><span>CASH PAYOUTS</span><b id="rep-payouts">£0.00</b></div>
+    <div class="stat-row"><span>TOTAL CARRY OVER</span><b id="rep-carry">£0.00</b></div>
+    <div style="margin-top:14px; color:var(--accent-primary); letter-spacing:2px;">WINNERS LIST</div>
+    <div class="winner-list-box" id="rep-list"></div>
+    <div style="text-align:center; margin-top:18px;">
+      <button class="studio-cta btn-secondary" onclick="closeReport()">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<div id="entrants-ticker-bar">
+  <div class="ticker-label">🎯 MAKE YOUR MARK DRAW</div>
+  <div class="ticker-viewport">
+    <div class="ticker-track" id="entrants-ticker-track">
+      <span class="ticker-item">SYNCING TONIGHT'S PLAYERS...</span>
+    </div>
+  </div>
+</div>
+
+<div id="hydration-break-overlay"><h1 class="hydration-text">HYDRATION BREAK</h1></div>
+<div id="toast-container"></div>
+
+<!-- THREE.JS ENGINE (SAME LIGHTWEIGHT r128 AS FRIDAY CLUB) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+// ==========================================
+// SHARED FRIDAY CLUB API & FIREBASE BRIDGE
+// ==========================================
+const API_URL = "https://script.google.com/a/gateinnwinsford.com/macros/s/AKfycbwX84Y6p9mRo2SUeUOrBaiFjqaI_yQ26K2kE5wO0bofcEYUlOXEnZF7q_RZTYu0Yynb/exec";
+const FB_BASE_URL = "https://friday-club-ticker-default-rtdb.europe-west1.firebasedatabase.app/";
+const PINT_VALUE = 5;
+
+let projectorSessionPin = null;
+let sessionToken = null;
+
+function proxyFirebaseWrite(path, method, payload) {
+  if (!projectorSessionPin) return;
+  if (!sessionToken) sessionToken = sessionStorage.getItem('sessionToken');
+
+  if (sessionToken) {
+    const options = { method: method, headers: { 'Content-Type': 'application/json' } };
+    if (payload !== undefined) options.body = JSON.stringify(payload);
+    fetch(FB_BASE_URL + path + "?auth=" + sessionToken, options).catch(() => {});
+    return;
+  }
+  const body = { action: 'secureFirebaseWrite', pin: projectorSessionPin, path: path, method: method };
+  if (payload !== undefined) body.payload = payload;
+  fetch(API_URL, { method: 'POST', body: JSON.stringify(body) }).catch(() => {});
+}
+
+function callGasApi(action, params) {
+  let url = API_URL + "?action=" + encodeURIComponent(action);
+  if (params) {
+    Object.keys(params).forEach(k => { url += "&" + encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); });
+  }
+  return fetch(url).then(r => r.json());
+}
+
+// ==========================================
+// AUDIO ENGINE (SHARED SOUNDBOARD + SYNTHS)
+// ==========================================
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+}
+
+const audioMap = {
+  'drumroll': new Audio('https://cdn.pixabay.com/audio/2022/03/15/audio_18d09bdeaf.mp3'),
+  'heartbeat': new Audio('https://www.myinstants.com/media/sounds/heartbeat.mp3'),
+  'sad': new Audio('https://www.myinstants.com/media/sounds/sad-trombone-gaming-sound-effect-hd.mp3'),
+  'celebrate': new Audio('https://cdn.pixabay.com/audio/2026/07/29/audio_6b3b29cb40.mp3'),
+  'ooh': new Audio('https://www.myinstants.com/media/sounds/sitcom-crowd-ooh_sRDaL7d.mp3'),
+  'whistle': new Audio('https://www.myinstants.com/media/sounds/referee-whistle.mp3'),
+  'buzzer': new Audio('https://www.myinstants.com/media/sounds/family-feud-wrong-answer-buzzer.mp3'),
+  'rewind': new Audio('https://www.myinstants.com/media/sounds/dj-record-rewind-sound-effect.mp3')
+};
+
+function playSoundFX(type) {
+  if (audioMap[type]) {
+    audioMap[type].currentTime = 0;
+    audioMap[type].play().catch(() => {});
+  }
+}
+
+function syncCustomAudio() {
+  fetch(FB_BASE_URL + "customAudioData.json")
+    .then(r => r.json())
+    .then(data => {
+      if (!data) return;
+      Object.keys(data).forEach(key => {
+        if (!audioMap[key] && data[key] && data[key].data) audioMap[key] = new Audio(data[key].data);
+      });
+    }).catch(() => {});
+}
+
+let masterMusicVolume = 0.25;
+function playTrack(id, volMult = 1.0) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (el.loop && !el.paused) return;
+  el.currentTime = 0;
+  el.volume = Math.max(0, Math.min(1, masterMusicVolume * volMult));
+  el.play().catch(() => {});
+}
+function stopTrack(id) {
+  const el = document.getElementById(id);
+  if (el) { el.pause(); el.currentTime = 0; }
+}
+function setMusicVolume(v) {
+  masterMusicVolume = Math.max(0, Math.min(1, v));
+  ['bg-music', 'music-jackpot', 'intro-music'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.volume = id === 'bg-music' ? masterMusicVolume * 0.85 : masterMusicVolume;
+  });
+}
+
+function playTick(freq, vol = 0.05) {
+  initAudio();
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(freq, now);
+  osc.frequency.exponentialRampToValueAtTime(110, now + 0.045);
+  gain.gain.setValueAtTime(vol, now);
+  gain.gain.exponentialRampToValueAtTime(0.005, now + 0.045);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(now); osc.stop(now + 0.05);
+}
+
+function playMarkLockSynth(step) {
+  initAudio();
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const freqs = step === 1 ? [523.25, 659.25] : [659.25, 880, 1046.5];
+  freqs.forEach((f, i) => {
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(f, now + i * 0.06);
+    gain.gain.setValueAtTime(0.22, now + i * 0.06);
+    gain.gain.exponentialRampToValueAtTime(0.005, now + i * 0.06 + 0.28);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(now + i * 0.06); osc.stop(now + i * 0.06 + 0.3);
+  });
+}
+
+function playClankSynth(isMiss = false) {
+  initAudio();
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.type = isMiss ? 'sawtooth' : 'square';
+  osc.frequency.setValueAtTime(isMiss ? 260 : 780, now);
+  osc.frequency.exponentialRampToValueAtTime(90, now + 0.11);
+  gain.gain.setValueAtTime(0.16, now);
+  gain.gain.exponentialRampToValueAtTime(0.005, now + 0.11);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(now); osc.stop(now + 0.12);
+}
+
+function playWinFanfare() {
+  initAudio();
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.28, now + i * 0.09);
+    g.gain.exponentialRampToValueAtTime(0.005, now + i * 0.09 + 0.38);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.4);
+  });
+}
+
+function playMashupBoing() {
+  initAudio();
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  // Friendly, playful pub game-show "pop-chime" (never condescending!)
+  [392.00, 493.88, 440.00].forEach((freq, i) => {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(freq, now + i * 0.075);
+    g.gain.setValueAtTime(0.18, now + i * 0.075);
+    g.gain.exponentialRampToValueAtTime(0.004, now + i * 0.075 + 0.22);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(now + i * 0.075); o.stop(now + i * 0.075 + 0.24);
+  });
+}
+
+function playNearMissOoh() {
+  initAudio();
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  // Dramatic rising-then-soft "so close!" tension release chime
+  [523.25, 659.25, 587.33].forEach((freq, i) => {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(freq, now + i * 0.09);
+    g.gain.setValueAtTime(0.20, now + i * 0.09);
+    g.gain.exponentialRampToValueAtTime(0.004, now + i * 0.09 + 0.28);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.30);
+  });
+}
+
+// ==========================================
+// ACTIVE HOSTS & FUNNY MASHUP NAME ENGINE
+// ==========================================
+// Drop a new host PNG into assets/faces/ and add one line here when ready!
+const FACES = [
+  { id: 'mark',  name: 'Mark',  src: 'assets/faces/mark.png',  y: -10, syl: ['Ma',  'ar',  'ark'] },
+  { id: 'damon', name: 'Damon', src: 'assets/faces/damon.png', y: -6,  syl: ['Da',  'amo', 'on']  },
+  { id: 'amy',   name: 'Amy',   src: 'assets/faces/amy.png',   y: 0,   syl: ['A',   'amy', 'my']  }
+  // Future host slot: { id: 'newhost', name: 'Sam', src: 'assets/faces/sam.png', y: 0, syl: ['Sa', 'am', 'am'] }
+];
+
+// Hand-crafted hilarious combinations for all 27 combos of Mark / Amy / Damon!
+const MASHUP_NAMES = {
+  'mark|mark|mark':   { title: '🍺 +1 PINT! (£5 CREDIT)',       sub: '100% GENUINE MARK!', isWin: true },
+  'amy|amy|amy':      { title: 'FULL AMY — WRONG HOST!',        sub: 'ZERO PINTS, MAXIMUM SASS', isFullWrong: true },
+  'damon|damon|damon':{ title: 'FULL DAMON — WRONG BLOKE!',     sub: 'NO PINT, ALL CHARM', isFullWrong: true },
+
+  // All 3 different hosts!
+  'mark|amy|damon':   { title: '🧬 YOU MADE: MAMYON!',          sub: 'MARK TOP • AMY MID • DAMON CHIN' },
+  'mark|damon|amy':   { title: '🧬 YOU MADE: MARDAMY!',         sub: 'MARK TOP • DAMON MID • AMY CHIN' },
+  'damon|mark|amy':   { title: '🧬 YOU MADE: DAMARKY!',         sub: 'DAMON TOP • MARK MID • AMY CHIN' },
+  'damon|amy|mark':   { title: '🧬 YOU MADE: DAMYARK!',         sub: 'DAMON TOP • AMY MID • MARK CHIN' },
+  'amy|mark|damon':   { title: '🧬 YOU MADE: AMARKON!',         sub: 'AMY TOP • MARK MID • DAMON CHIN' },
+  'amy|damon|mark':   { title: '🧬 YOU MADE: AMONDARK!',        sub: 'AMY TOP • DAMON MID • MARK CHIN' },
+
+  // 2 Marks + 1 intruder (SO CLOSE!)
+  'mark|mark|amy':    { title: '🧬 MARKY! (SO CLOSE!)',         sub: 'MARK + MARK + AMY CHIN', nearMiss: true },
+  'mark|mark|damon':  { title: '🧬 MARKON! (SO CLOSE!)',        sub: 'MARK + MARK + DAMON BEARD', nearMiss: true },
+  'mark|amy|mark':    { title: '🧬 MAMARK! (SO CLOSE!)',        sub: 'MARK + AMY + MARK', nearMiss: true },
+  'mark|damon|mark':  { title: '🧬 MARDARK! (SO CLOSE!)',       sub: 'MARK + DAMON + MARK', nearMiss: true },
+  'amy|mark|mark':    { title: '🧬 AMARK! (SO CLOSE!)',         sub: 'AMY HAIR + MARK + MARK', nearMiss: true },
+  'damon|mark|mark':  { title: '🧬 DAMARK! (SO CLOSE!)',        sub: 'DAMON BALD TOP + MARK + MARK', nearMiss: true },
+
+  // 2 Amys + 1 other
+  'amy|amy|mark':     { title: '🧬 YOU MADE: AMYARK!',          sub: 'AMY + AMY + MARK CHIN' },
+  'amy|amy|damon':    { title: '🧬 YOU MADE: AMYAMON!',         sub: 'AMY + AMY + DAMON BEARD' },
+  'amy|mark|amy':     { title: '🧬 YOU MADE: AMARKY!',          sub: 'AMY + MARK + AMY' },
+  'amy|damon|amy':    { title: '🧬 YOU MADE: ADAMY!',           sub: 'AMY + DAMON + AMY' },
+  'mark|amy|amy':     { title: '🧬 YOU MADE: MAMY!',            sub: 'MARK SUNNIES + AMY + AMY' },
+  'damon|amy|amy':    { title: '🧬 YOU MADE: DAMY!',            sub: 'DAMON TOP + AMY + AMY' },
+
+  // 2 Damons + 1 other
+  'damon|damon|mark': { title: '🧬 YOU MADE: DAMONK!',          sub: 'DAMON + DAMON + MARK CHIN' },
+  'damon|damon|amy':  { title: '🧬 YOU MADE: DAMONAMY!',        sub: 'DAMON + DAMON + AMY' },
+  'damon|mark|damon': { title: '🧬 YOU MADE: DAMARKON!',        sub: 'DAMON + MARK + DAMON' },
+  'damon|amy|damon':  { title: '🧬 YOU MADE: DAMYAMON!',        sub: 'DAMON + AMY + DAMON' },
+  'mark|damon|damon': { title: '🧬 YOU MADE: MARDAMON!',        sub: 'MARK TOP + DAMON + DAMON' },
+  'amy|damon|damon':  { title: '🧬 YOU MADE: AMYDAMON!',        sub: 'AMY TOP + DAMON + DAMON' }
+};
+
+function getMashupIdentity(f1, f2, f3) {
+  const key = `${f1.id}|${f2.id}|${f3.id}`;
+  if (MASHUP_NAMES[key]) return MASHUP_NAMES[key];
+
+  // Dynamic syllable-blender fallback for any future hosts added to FACES!
+  if (f1.id === f2.id && f2.id === f3.id) {
+    return { title: `FULL ${f1.name.toUpperCase()} — WRONG HOST!`, sub: 'SO CLOSE YET SO WRONG', isFullWrong: true };
+  }
+  const s1 = (f1.syl && f1.syl[0]) ? f1.syl[0] : f1.name.slice(0, 2);
+  const s2 = (f2.syl && f2.syl[1]) ? f2.syl[1] : f2.name.slice(1, 3);
+  const s3 = (f3.syl && f3.syl[2]) ? f3.syl[2] : f3.name.slice(-2);
+  const blended = (s1 + s2 + s3).toUpperCase();
+  const markHits = [f1, f2, f3].filter(f => f.id === 'mark').length;
+  return {
+    title: markHits === 2 ? `🧬 ${blended}! (SO CLOSE!)` : `🧬 YOU MADE: ${blended}!`,
+    sub: `${f1.name.toUpperCase()} • ${f2.name.toUpperCase()} • ${f3.name.toUpperCase()}`,
+    nearMiss: markHits === 2
+  };
+}
+
+function getShortMashupName(f1, f2, f3) {
+  const m = getMashupIdentity(f1, f2, f3);
+  if (m.isWin) return '✓ +1 PINT';
+  return m.title
+    .replace('🧬 YOU MADE: ', '')
+    .replace('🧬 ', '')
+    .replace(' (SO CLOSE!)', '')
+    .replace(' — WRONG HOST!', '')
+    .replace(' — WRONG BLOKE!', '')
+    .replace('!', '');
+}
+
+// Preload all face PNGs into HTMLImageElement objects for 0ms 3D canvas texture baking
+const loadedFaceImages = {};
+let facesLoadedPromise = null;
+function preloadFaceImages() {
+  if (facesLoadedPromise) return facesLoadedPromise;
+  facesLoadedPromise = Promise.all(FACES.map(f => new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => { loadedFaceImages[f.id] = img; resolve(); };
+    img.onerror = () => resolve();
+    img.src = f.src;
+  })));
+  return facesLoadedPromise;
+}
+
+// ==========================================
+// UNPREDICTABLE ROUND PATTERNS & DIFFICULTY
+// ==========================================
+// Round 1 = True Gimme | Round 2 = Tough | Round 3 = Very Tough (Challenging but Winnable!)
+const DIFFICULTY_LADDER = [
+  { label: 'GIMME',      baseRadPerSec: 1.18, rowMods: [0.90, 1.00, 1.08], marksPerDrum: [3, 3, 3] },
+  { label: 'TOUGH',      baseRadPerSec: 2.02, rowMods: [0.96, 1.08, 1.20], marksPerDrum: [3, 2, 2] },
+  { label: 'VERY TOUGH', baseRadPerSec: 2.68, rowMods: [1.00, 1.14, 1.26], marksPerDrum: [2, 2, 2] }
+];
+const SPEED_MULTIPLIERS = { easy: 0.82, normal: 1.00, spicy: 1.18 };
+const SLOTS_PER_DRUM = 9;
+const SLOT_ANGLE = (Math.PI * 2) / SLOTS_PER_DRUM;
+
+let speedPreset = 'normal';
+let lastDirPattern = '';
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Generates a fresh, unpredictable 9-slot pattern with exact Mark count and zero adjacent Marks (and varied spacing!)
+function buildUnpredictableDrumDeck(markCount) {
+  const markFace = FACES.find(f => f.id === 'mark') || FACES[0];
+  const others = FACES.filter(f => f.id !== 'mark');
+  const slots = new Array(SLOTS_PER_DRUM).fill(null);
+
+  // Pick non-adjacent, irregular positions for Mark so rhythm changes EVERY round!
+  let markIndices = [];
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const candidate = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, markCount).sort((a, b) => a - b);
+    let ok = true;
+    for (let i = 0; i < candidate.length; i++) {
+      const next = candidate[(i + 1) % candidate.length];
+      const gap = (next - candidate[i] + SLOTS_PER_DRUM) % SLOTS_PER_DRUM;
+      if (gap < 2) { ok = false; break; } // never two Marks side-by-side
+    }
+    // On Round 2 & 3 (markCount === 2 or 3), prefer irregular spacing over robotic 0-3-6
+    if (ok && markCount === 3 && candidate[1] - candidate[0] === 3 && candidate[2] - candidate[1] === 3 && attempt < 25) {
+      ok = false;
+    }
+    if (ok) { markIndices = candidate; break; }
+  }
+  if (!markIndices.length) markIndices = markCount === 2 ? [1, 5] : [0, 3, 6];
+  markIndices.forEach(idx => { slots[idx] = markFace; });
+
+  // Fill remaining slots with randomized non-Mark hosts avoiding boring identical runs
+  let lastOtherId = '';
+  for (let i = 0; i < SLOTS_PER_DRUM; i++) {
+    if (slots[i]) { lastOtherId = ''; continue; }
+    const pool = others.length > 1 ? others.filter(o => o.id !== lastOtherId) : others;
+    // Small 25% chance to allow a repeat of non-Mark for extra unpredictability on tough rounds
+    const pickFrom = (Math.random() < 0.25 && others.length > 1) ? others : pool;
+    const chosen = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+    slots[i] = chosen;
+    lastOtherId = chosen.id;
+  }
+  return slots;
+}
+
+function pickFreshDirections() {
+  const patterns = [
+    [-1,  1, -1],
+    [ 1, -1,  1],
+    [-1, -1,  1],
+    [ 1,  1, -1],
+    [-1,  1,  1],
+    [ 1, -1, -1]
+  ];
+  let choice;
+  do {
+    choice = patterns[Math.floor(Math.random() * patterns.length)];
+  } while (choice.join(',') === lastDirPattern);
+  lastDirPattern = choice.join(',');
+  return choice;
+}
+
+// ==========================================
+// 3D THREE.JS CYLINDRICAL SLOT CABINET (CHROMEBOOK 60FPS!)
+// ==========================================
+const slot3D = {
+  initialized: false,
+  isActive: false,
+  scene: null,
+  camera: null,
+  renderer: null,
+  cabinetGroup: null,
+  drums: [],
+  dividerMats: [],
+  bulbOddMat: null,
+  bulbEvenMat: null,
+  keyLight: null,
+  hemiLight: null,
+  // Pre-allocated zero-GC particle & coin pools (zero GPU allocation during gameplay!)
+  sparkPool: null,
+  coinPool: null,
+  _coinDummy: new THREE.Object3D(),
+  prebakedRound: null,
+  animFrameId: null,
+  lastTickMs: 0,
+  elapsedSec: 0,
+  tensionMode: false,
+  winCelebration: 0,
+  shakeTime: 0,
+
+  baseCamPos: new THREE.Vector3(0, 0.05, 13.05),
+  camTargetPos: new THREE.Vector3(0, 0.05, 13.05),
+  camTargetLook: new THREE.Vector3(0, 0.0, 4.9),
+  curLook: new THREE.Vector3(0, 0.0, 4.9),
+
+  DRUM_H: 1.56,
+  DRUM_R: 5.32,
+  ROW_Y: [1.62, 0.0, -1.62],
+
+  init() {
+    if (this.initialized) return;
+    const container = document.getElementById('slot-3d-stage');
+    if (!container || typeof THREE === 'undefined') return;
+
+    const W = 575, H = 626;
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(41, W / H, 0.2, 60);
+    this.camera.position.copy(this.baseCamPos);
+    this.camera.lookAt(this.curLook);
+
+    this.renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance',
+      stencil: false,
+      depth: true
+    });
+    this.renderer.setSize(W, H, false);
+    // Lock DPR to 1.0 for guaranteed 60fps Chromebook performance & crisp pixel-art drums!
+    this.renderer.setPixelRatio(1);
+    this.renderer.shadowMap.enabled = false;
+
+    container.innerHTML = '';
+    container.appendChild(this.renderer.domElement);
+
+    // Even, low-glare studio lighting so top/bottom/sides of the burgundy & brushed-brass cabinet match the UI seamlessly
+    this.hemiLight = new THREE.HemisphereLight(0xfff3dd, 0x3b070c, 0.92);
+    this.scene.add(this.hemiLight);
+
+    this.keyLight = new THREE.DirectionalLight(0xffe7ba, 0.45);
+    this.keyLight.position.set(0.5, 1.2, 12.0);
+    this.scene.add(this.keyLight);
+
+    const rim = new THREE.DirectionalLight(0xffd54f, 0.22);
+    rim.position.set(-5.0, -1.5, 9.0);
+    this.scene.add(rim);
+
+    this.buildCabinet();
+    this.initParticlePools();
+    // Pre-compile WebGL shaders once on init so first stop/win has ZERO shader-compile stutter!
+    this.renderer.compile(this.scene, this.camera);
+    this.initialized = true;
+  },
+
+  initParticlePools() {
+    // 1. Pre-allocated Spark Pool (36 points, reused forever with zero GC!)
+    const sCount = 36;
+    const sGeom = new THREE.BufferGeometry();
+    const sPos = new Float32Array(sCount * 3);
+    sGeom.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+    const sMat = new THREE.PointsMaterial({
+      color: 0xffd54f, size: 0.14, transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    const sPts = new THREE.Points(sGeom, sMat);
+    sPts.visible = false;
+    sPts.frustumCulled = false;
+    this.scene.add(sPts);
+    this.sparkPool = {
+      pts: sPts, pos: sPos, mat: sMat,
+      vx: new Float32Array(sCount), vy: new Float32Array(sCount), vz: new Float32Array(sCount),
+      count: sCount, life: 0
+    };
+
+    // 2. Pre-allocated 3D Gold Coin Pool (24 InstancedMesh coins, 1 draw call, zero GC!)
+    const cCount = 24;
+    const cGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.036, 10);
+    const cMat = new THREE.MeshPhongMaterial({ color: 0xffd54f, specular: 0xffffff, shininess: 120 });
+    const cMesh = new THREE.InstancedMesh(cGeo, cMat, cCount);
+    cMesh.visible = false;
+    cMesh.frustumCulled = false;
+    this.scene.add(cMesh);
+    this.coinPool = {
+      mesh: cMesh, count: cCount, life: 0,
+      px: new Float32Array(cCount), py: new Float32Array(cCount), pz: new Float32Array(cCount),
+      vx: new Float32Array(cCount), vy: new Float32Array(cCount), vz: new Float32Array(cCount),
+      rx: new Float32Array(cCount), ry: new Float32Array(cCount), rz: new Float32Array(cCount),
+      vrx: new Float32Array(cCount), vry: new Float32Array(cCount), vrz: new Float32Array(cCount)
+    };
+  },
+
+  createCabinetFrameTexture(cTop, cMid, cBot) {
+    const c = document.createElement('canvas');
+    c.width = 32; c.height = 128;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, 128);
+    g.addColorStop(0, cTop);
+    g.addColorStop(0.5, cMid);
+    g.addColorStop(1, cBot);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 32, 128);
+    const tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  },
+
+  bakeDrumTexture(rowIndex, deck) {
+    // 256x112 per slot = 2304x112 total (~1 MB VRAM vs 2.6 MB -> ultra-fast GPU upload & razor sharp!)
+    const slotW = 256, slotH = 112;
+    const canvas = document.createElement('canvas');
+    canvas.width = slotW * SLOTS_PER_DRUM;
+    canvas.height = slotH;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+
+    deck.forEach((face, k) => {
+      const x = k * slotW;
+      const img = loadedFaceImages[face.id];
+      if (img) {
+        const sy = Math.max(0, rowIndex * 210 - face.y);
+        const sh = Math.min(210, img.height - sy);
+        ctx.drawImage(img, 0, sy, img.width, sh, x, 0, slotW, slotH);
+      } else {
+        ctx.fillStyle = '#33080c';
+        ctx.fillRect(x, 0, slotW, slotH);
+      }
+      const shad = ctx.createLinearGradient(0, 0, 0, slotH);
+      shad.addColorStop(0, 'rgba(0,0,0,0.20)');
+      shad.addColorStop(0.11, 'rgba(0,0,0,0)');
+      shad.addColorStop(0.89, 'rgba(0,0,0,0)');
+      shad.addColorStop(1, 'rgba(0,0,0,0.20)');
+      ctx.fillStyle = shad;
+      ctx.fillRect(x, 0, slotW, slotH);
+    });
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.generateMipmaps = false;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.needsUpdate = true;
+    return tex;
+  },
+
+  buildCabinet() {
+    this.cabinetGroup = new THREE.Group();
+    this.scene.add(this.cabinetGroup);
+
+    // Rich deep burgundy & satin brushed brass — exact material match to Gate Inn UI panels!
+    const crimsonTex = this.createCabinetFrameTexture('#56080f', '#360409', '#1e0205');
+    const goldTex = this.createCabinetFrameTexture('#f6cf65', '#c8921c', '#8f620a');
+
+    const crimsonMat = new THREE.MeshPhongMaterial({ map: crimsonTex, color: 0xffffff, specular: 0x3a0c10, shininess: 18 });
+    const darkTrimMat = new THREE.MeshPhongMaterial({ color: 0x160204, specular: 0x24080a, shininess: 14 });
+    const goldMat = new THREE.MeshPhongMaterial({ map: goldTex, color: 0xffffff, specular: 0xffe8a3, shininess: 38 });
+    const chromeMat = new THREE.MeshPhongMaterial({ color: 0xffe484, specular: 0xfff8dc, shininess: 55 });
+
+    this.bulbOddMat = new THREE.MeshBasicMaterial({ color: 0xfff0b3 });
+    this.bulbEvenMat = new THREE.MeshBasicMaterial({ color: 0x6b4710 });
+
+    // Exact tight window half-width (1.79 < 1.82 slot chord) so ZERO neighbor slivers chop the edges!
+    const frontZ = this.DRUM_R + 0.08;
+    const winHalfW = 1.79;
+    const pillarW = 0.36;
+    const cabH = 5.40;
+
+    // Left & Right Satin Burgundy & Antique Brass Pillars
+    [-1, 1].forEach(side => {
+      const px = side * (winHalfW + pillarW * 0.5);
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(pillarW, cabH, 1.35), crimsonMat);
+      pillar.position.set(px, 0, frontZ - 0.50);
+      this.cabinetGroup.add(pillar);
+
+      // Sleek inner brass inlay rail
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.065, cabH - 0.14, 0.18), goldMat);
+      rail.position.set(side * (winHalfW + 0.015), 0, frontZ + 0.12);
+      this.cabinetGroup.add(rail);
+
+      // Outer brushed brass trim strip
+      const outerRail = new THREE.Mesh(new THREE.BoxGeometry(0.055, cabH, 0.20), goldMat);
+      outerRail.position.set(side * (winHalfW + pillarW + 0.01), 0, frontZ + 0.09);
+      this.cabinetGroup.add(outerRail);
+
+      // 7 Warm Recessed Chasing Edison Bulbs per side pillar
+      const bulbGeo = new THREE.SphereGeometry(0.064, 12, 10);
+      const socketGeo = new THREE.CylinderGeometry(0.082, 0.088, 0.05, 12);
+      socketGeo.rotateX(Math.PI / 2);
+      for (let b = 0; b < 7; b++) {
+        const by = -2.16 + b * 0.72;
+        const sock = new THREE.Mesh(socketGeo, darkTrimMat);
+        sock.position.set(px, by, frontZ + 0.16);
+        const isOdd = ((b + (side > 0 ? 1 : 0)) % 2 === 0);
+        const bulb = new THREE.Mesh(bulbGeo, isOdd ? this.bulbOddMat : this.bulbEvenMat);
+        bulb.position.set(px, by, frontZ + 0.20);
+        this.cabinetGroup.add(sock, bulb);
+      }
+    });
+
+    // Top & Bottom Matching Burgundy Crown + Plinth with Antique Brass Moulding
+    const fullW = (winHalfW + pillarW) * 2 + 0.12;
+    const topCap = new THREE.Mesh(new THREE.BoxGeometry(fullW, 0.30, 1.40), crimsonMat);
+    topCap.position.set(0, 2.56, frontZ - 0.48);
+    const topTrim = new THREE.Mesh(new THREE.BoxGeometry(fullW + 0.06, 0.075, 0.22), goldMat);
+    topTrim.position.set(0, 2.72, frontZ + 0.11);
+    const botCap = new THREE.Mesh(new THREE.BoxGeometry(fullW, 0.30, 1.40), crimsonMat);
+    botCap.position.set(0, -2.56, frontZ - 0.48);
+    const botTrim = new THREE.Mesh(new THREE.BoxGeometry(fullW + 0.06, 0.075, 0.22), goldMat);
+    botTrim.position.set(0, -2.72, frontZ + 0.11);
+    this.cabinetGroup.add(topCap, topTrim, botCap, botTrim);
+
+    const backBox = new THREE.Mesh(new THREE.BoxGeometry(winHalfW * 2 + 0.2, cabH - 0.4, 0.2), darkTrimMat);
+    backBox.position.set(0, 0, this.DRUM_R - 1.55);
+    this.cabinetGroup.add(backBox);
+
+    // 4 Sleek Burnished Brass Horizontal Divider Bars
+    const divYs = [2.41, 0.81, -0.81, -2.41];
+    this.dividerMats = [];
+    divYs.forEach(dy => {
+      const dMat = new THREE.MeshPhongMaterial({ map: goldTex, color: 0xffffff, specular: 0xffe8a3, shininess: 38 });
+      this.dividerMats.push(dMat);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(winHalfW * 2 + 0.06, 0.052, 0.18), dMat);
+      bar.position.set(0, dy, frontZ + 0.11);
+      this.cabinetGroup.add(bar);
+    });
+
+    // Subtle brushed-gold row pointers on left & right rails
+    const ptrGeo = new THREE.ConeGeometry(0.085, 0.17, 4);
+    this.ROW_Y.forEach(ry => {
+      [-1, 1].forEach(side => {
+        const ptr = new THREE.Mesh(ptrGeo, chromeMat);
+        ptr.rotation.z = side === -1 ? -Math.PI / 2 : Math.PI / 2;
+        ptr.position.set(side * (winHalfW - 0.02), ry, frontZ + 0.15);
+        this.cabinetGroup.add(ptr);
+      });
+    });
+
+    // Invisible WebGL depth-mask wings outside the crimson pillars (zero overhang, crisp border edges!)
+    const maskMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true });
+    [-1, 1].forEach(side => {
+      const wing = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 9.5), maskMat);
+      wing.position.set(side * (winHalfW + pillarW + 3.24), 0, frontZ + 0.04);
+      wing.renderOrder = -1;
+      this.cabinetGroup.add(wing);
+    });
+
+    // 3 Bright, Vibrant 3D Cylindrical Drums (MeshBasicMaterial keeps 100% crisp true pixel colors!)
+    const drumGeo = new THREE.CylinderGeometry(this.DRUM_R, this.DRUM_R, this.DRUM_H, 64, 1, true);
+    this.drums = this.ROW_Y.map((ry, idx) => {
+      const mat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const mesh = new THREE.Mesh(drumGeo, mat);
+      mesh.position.set(0, ry, 0);
+      mesh.renderOrder = 1;
+      this.cabinetGroup.add(mesh);
+      return {
+        rowIndex: idx,
+        mesh,
+        mat,
+        deck: [],
+        rotY: 0,
+        targetRotY: 0,
+        angVel: 0,
+        dir: -1,
+        speedMod: 1.0,
+        moving: false,
+        settling: false,
+        stopIdx: 0,
+        hitState: 0 // 0=none, 1=mark, -1=miss
+      };
+    });
+  },
+
+  prebakeRoundTextures(decks, directions, rowMods) {
+    if (this.prebakedRound && this.prebakedRound.textures) {
+      this.prebakedRound.textures.forEach(t => t && t.dispose());
+    }
+    this.prebakedRound = {
+      decks, directions, rowMods,
+      textures: decks.map((deck, idx) => this.bakeDrumTexture(idx, deck))
+    };
+  },
+
+  applyPrebakedOrLoad(decks, directions, rowMods, startOnMarkPreview = false) {
+    if (!this.initialized) this.init();
+    const usePre = (!startOnMarkPreview && this.prebakedRound);
+    const srcDecks = usePre ? this.prebakedRound.decks : decks;
+    const srcDirs  = usePre ? this.prebakedRound.directions : directions;
+    const srcMods  = usePre ? this.prebakedRound.rowMods : rowMods;
+    const srcTexs  = usePre ? this.prebakedRound.textures : null;
+    if (usePre) this.prebakedRound = null;
+
+    this.drums.forEach((d, idx) => {
+      d.deck = srcDecks[idx];
+      d.dir = srcDirs[idx];
+      d.speedMod = srcMods[idx];
+      d.moving = false;
+      d.settling = false;
+      d.angVel = 0;
+      d.hitState = 0;
+
+      if (d.mat.map) d.mat.map.dispose();
+      d.mat.map = srcTexs ? srcTexs[idx] : this.bakeDrumTexture(idx, d.deck);
+      d.mat.color.setHex(0xffffff);
+      d.mat.needsUpdate = true;
+
+      let initIdx = startOnMarkPreview
+        ? Math.max(0, d.deck.findIndex(f => f.id === 'mark'))
+        : Math.floor(Math.random() * SLOTS_PER_DRUM);
+      d.stopIdx = initIdx;
+      d.rotY = -(initIdx + 0.5) * SLOT_ANGLE;
+      d.targetRotY = d.rotY;
+      d.mesh.rotation.y = d.rotY;
+    });
+    this.tensionMode = false;
+    this.winCelebration = 0;
+    this.resetCamera();
+  },
+
+  loadRoundDecks(decks, directions, rowMods, startOnMarkPreview = false) {
+    this.applyPrebakedOrLoad(decks, directions, rowMods, startOnMarkPreview);
+  },
+
+  startSpinAll() {
+    this.tensionMode = false;
+    this.winCelebration = 0;
+    this.resetCamera();
+    this.drums.forEach(d => {
+      d.moving = true;
+      d.settling = false;
+      d.hitState = 0;
+      d.mat.color.setHex(0xffffff);
+    });
+  },
+
+  stopDrum(idx) {
+    const d = this.drums[idx];
+    if (!d) return null;
+    d.moving = false;
+    d.settling = true;
+
+    // Exact front-facing slot index from current drum angle
+    const rawSlot = Math.round((-d.rotY / SLOT_ANGLE) - 0.5);
+    d.targetRotY = -(rawSlot + 0.5) * SLOT_ANGLE;
+    d.stopIdx = ((rawSlot % SLOTS_PER_DRUM) + SLOTS_PER_DRUM) % SLOTS_PER_DRUM;
+    // Slight directional kick for satisfying mechanical bounce
+    d.angVel = d.dir * 2.2;
+    this.shakeTime = 0.22;
+
+    const landed = d.deck[d.stopIdx];
+    const isMark = landed && landed.id === 'mark';
+    d.hitState = isMark ? 1 : -1;
+    d.mat.color.setHex(0xffffff);
+    if (isMark) {
+      this.spawnSparks(0, this.ROW_Y[idx], this.DRUM_R + 0.25, 0xffd54f, 22);
+    }
+    return landed;
+  },
+
+  snapToMashup(indices) {
+    this.tensionMode = false;
+    this.resetCamera();
+    this.drums.forEach((d, idx) => {
+      d.moving = false;
+      d.settling = true;
+      const targetSlot = indices[idx];
+      d.stopIdx = targetSlot;
+      // Spin 1 full turn + land cleanly on the chosen funny combo slot!
+      const curTurns = Math.round(-d.rotY / (Math.PI * 2));
+      const spinExtra = (idx % 2 === 0 ? 1 : -1) * Math.PI * 2;
+      d.targetRotY = -(curTurns * Math.PI * 2) - (targetSlot + 0.5) * SLOT_ANGLE + spinExtra;
+      d.angVel = (idx % 2 === 0 ? -5.0 : 5.0);
+      d.mat.color.setHex(0xffffff);
+    });
+    this.shakeTime = 0.25;
+  },
+
+  setTensionZoom(active) {
+    this.tensionMode = active;
+    if (active) {
+      this.camTargetPos.set(0, -0.52, 11.45);
+      this.camTargetLook.set(0, -0.95, 5.2);
+    } else {
+      this.resetCamera();
+    }
+  },
+
+  triggerWinCelebration() {
+    this.winCelebration = 1.6;
+    this.tensionMode = false;
+    this.camTargetPos.set(0, 0.12, 12.15);
+    this.camTargetLook.set(0, 0.0, 5.1);
+    this.spawnCoinBurst(0, 0.1, this.DRUM_R + 0.35);
+    this.spawnSparks(0, 0.0, this.DRUM_R + 0.35, 0x4ade80, 36);
+  },
+
+  resetCamera() {
+    this.camTargetPos.copy(this.baseCamPos);
+    this.camTargetLook.set(0, 0.0, 4.9);
+  },
+
+  spawnSparks(x, y, z, colorHex) {
+    const sp = this.sparkPool;
+    if (!sp) return;
+    sp.mat.color.setHex(colorHex);
+    sp.mat.opacity = 1;
+    sp.life = 1.0;
+    for (let i = 0; i < sp.count; i++) {
+      sp.pos[i * 3] = x + (Math.random() - 0.5) * 3.0;
+      sp.pos[i * 3 + 1] = y + (Math.random() - 0.5) * 0.5;
+      sp.pos[i * 3 + 2] = z;
+      sp.vx[i] = (Math.random() - 0.5) * 4.2;
+      sp.vy[i] = (Math.random() - 0.2) * 3.8;
+      sp.vz[i] = Math.random() * 2.8 + 0.8;
+    }
+    sp.pts.geometry.attributes.position.needsUpdate = true;
+    sp.pts.visible = true;
+  },
+
+  spawnCoinBurst(x, y, z) {
+    const cp = this.coinPool;
+    if (!cp) return;
+    cp.life = 2.2;
+    for (let i = 0; i < cp.count; i++) {
+      cp.px[i] = x + (Math.random() - 0.5) * 2.2;
+      cp.py[i] = y + (Math.random() - 0.5) * 1.4;
+      cp.pz[i] = z;
+      cp.vx[i] = (Math.random() - 0.5) * 5.2;
+      cp.vy[i] = Math.random() * 4.4 + 1.8;
+      cp.vz[i] = Math.random() * 3.4 + 1.4;
+      cp.rx[i] = Math.random() * 6; cp.ry[i] = Math.random() * 6; cp.rz[i] = Math.random() * 6;
+      cp.vrx[i] = (Math.random() - 0.5) * 14; cp.vry[i] = (Math.random() - 0.5) * 14; cp.vrz[i] = (Math.random() - 0.5) * 14;
+    }
+    cp.mesh.visible = true;
+  },
+
+  startLoop() {
+    if (!this.initialized) this.init();
+    this.isActive = true;
+    if (!this.animFrameId) {
+      this.lastTickMs = performance.now();
+      this.animFrameId = requestAnimationFrame((now) => this.animate(now));
+    }
+  },
+
+  stopLoop() {
+    this.isActive = false;
+    if (this.animFrameId) {
+      cancelAnimationFrame(this.animFrameId);
+      this.animFrameId = null;
+    }
+  },
+
+  animate(now) {
+    if (!this.isActive) return;
+    this.animFrameId = requestAnimationFrame((ts) => this.animate(ts));
+
+    // Poll USB Buzz! Controller inside this single unified rAF loop (zero competing rAF loops!)
+    pollBuzzControllerTick();
+
+    const rawDt = (now - this.lastTickMs) * 0.001;
+    this.lastTickMs = now;
+    const dt = rawDt > 0 ? Math.min(rawDt, 0.033) : 0.0166;
+    this.elapsedSec += dt;
+    const t = this.elapsedSec;
+
+    const ladder = DIFFICULTY_LADDER[Math.min(currentRound - 1, 2)];
+    const baseSpeed = ladder.baseRadPerSec * (SPEED_MULTIPLIERS[speedPreset] || 1.0);
+
+    // 1. Update 3D Drums (Silky Delta-Time Spin or Spring-Damper Lock-In!)
+    let anyMoving = false;
+    for (let i = 0; i < this.drums.length; i++) {
+      const d = this.drums[i];
+      if (d.moving) {
+        anyMoving = true;
+        d.rotY += baseSpeed * d.speedMod * d.dir * dt;
+        d.mesh.rotation.y = d.rotY;
+      } else if (d.settling) {
+        const err = d.targetRotY - d.rotY;
+        const accel = err * 240 - d.angVel * 19;
+        d.angVel += accel * dt;
+        d.rotY += d.angVel * dt;
+        if (Math.abs(err) < 0.002 && Math.abs(d.angVel) < 0.02) {
+          d.rotY = d.targetRotY;
+          d.angVel = 0;
+          d.settling = false;
+        }
+        d.mesh.rotation.y = d.rotY;
+      }
+    }
+
+    // 2. Rock-solid straight cabinet (zero wobble!) with crisp stop-impact micro-shake only
+    let shakeX = 0, shakeY = 0;
+    if (this.shakeTime > 0) {
+      this.shakeTime = Math.max(0, this.shakeTime - dt);
+      const amp = this.shakeTime * 0.20;
+      shakeX = (Math.random() - 0.5) * amp;
+      shakeY = (Math.random() - 0.5) * amp;
+    }
+    this.cabinetGroup.rotation.y = 0;
+    this.cabinetGroup.position.set(shakeX, shakeY, 0);
+
+    // 3. Chasing 3D Edison Bulbs
+    const chaseSpeed = this.tensionMode ? 18 : (this.winCelebration > 0 ? 15 : (anyMoving ? 9 : 3.2));
+    const phase = Math.sin(t * chaseSpeed) >= 0;
+    if (this.bulbOddMat && this.bulbEvenMat) {
+      const hotColor = this.winCelebration > 0 ? 0x86efac : (this.tensionMode ? 0xff9800 : 0xfff0b3);
+      this.bulbOddMat.color.setHex(phase ? hotColor : 0x6b4710);
+      this.bulbEvenMat.color.setHex(phase ? 0x6b4710 : hotColor);
+    }
+    if (this.winCelebration > 0) {
+      this.winCelebration = Math.max(0, this.winCelebration - dt);
+      if (this.winCelebration === 0) this.resetCamera();
+    }
+
+    // 4. Smooth Camera Choreography (skip matrix rebuild when already settled!)
+    if (this.camera.position.distanceToSquared(this.camTargetPos) > 0.00001 || this.curLook.distanceToSquared(this.camTargetLook) > 0.00001) {
+      const camLerp = 1 - Math.exp(-5.2 * dt);
+      this.camera.position.lerp(this.camTargetPos, camLerp);
+      this.curLook.lerp(this.camTargetLook, camLerp);
+      this.camera.lookAt(this.curLook);
+    }
+
+    // 5. Update Pre-Allocated Spark Pool (Zero GC!)
+    const sp = this.sparkPool;
+    if (sp && sp.life > 0) {
+      sp.life -= dt * 1.5;
+      if (sp.life <= 0) {
+        sp.life = 0;
+        sp.pts.visible = false;
+      } else {
+        for (let j = 0; j < sp.count; j++) {
+          sp.vy[j] -= 5.0 * dt;
+          sp.pos[j * 3]     += sp.vx[j] * dt;
+          sp.pos[j * 3 + 1] += sp.vy[j] * dt;
+          sp.pos[j * 3 + 2] += sp.vz[j] * dt;
+        }
+        sp.pts.geometry.attributes.position.needsUpdate = true;
+        sp.mat.opacity = sp.life;
+      }
+    }
+
+    // 6. Update Pre-Allocated 3D Gold Coin Pool (Zero GC!)
+    const cp = this.coinPool;
+    if (cp && cp.life > 0) {
+      cp.life -= dt;
+      if (cp.life <= 0) {
+        cp.life = 0;
+        cp.mesh.visible = false;
+      } else {
+        const sc = Math.min(1, Math.max(0.01, cp.life * 1.4));
+        for (let j = 0; j < cp.count; j++) {
+          cp.vy[j] -= 8.5 * dt;
+          cp.px[j] += cp.vx[j] * dt;
+          cp.py[j] += cp.vy[j] * dt;
+          cp.pz[j] += cp.vz[j] * dt;
+          cp.rx[j] += cp.vrx[j] * dt;
+          cp.ry[j] += cp.vry[j] * dt;
+          cp.rz[j] += cp.vrz[j] * dt;
+          this._coinDummy.position.set(cp.px[j], cp.py[j], cp.pz[j]);
+          this._coinDummy.rotation.set(cp.rx[j], cp.ry[j], cp.rz[j]);
+          this._coinDummy.scale.setScalar(sc);
+          this._coinDummy.updateMatrix();
+          cp.mesh.setMatrixAt(j, this._coinDummy.matrix);
+        }
+        cp.mesh.instanceMatrix.needsUpdate = true;
+      }
+    }
+
+    this.renderer.render(this.scene, this.camera);
+  }
+};
+
+// ==========================================
+// GAME STATE
+// ==========================================
+let appState = 'DRAW';
+let uniquePlayers = [];
+let knownFirebaseKeys = new Set();
+let isDrawing = false;
+let finalWinner = null;
+let drawTimeout = null;
+let lastRandomIndex = -1;
+
+let activeRowIndex = 0;
+let isGameRunning = false;
+let isFirstStart = true;
+let nextAction = '';
+let currentRound = 1;
+let currentPints = 0;
+let markStreakInRound = 0;
+let payoutSent = false;
+let activeBuzzerCode = null;
+let cachedMainBgUrl = null;
+let cachedMarkBgUrl = null;
+let stoppedFacesThisRound = [];
+
+function fitStage() {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const scale = Math.min((vw - 32) / 1240, (vh - 104) / 800, 1.12);
+  document.querySelectorAll('.layer-wrapper').forEach(el => {
+    el.style.transform = `scale(${Math.max(0.45, scale)})`;
+  });
+}
+window.addEventListener('resize', fitStage);
+
+function colorizeTitle(id) {
+  const h1 = document.getElementById(id);
+  if (!h1) return;
+  const txt = h1.innerText;
+  h1.innerText = '';
+  const cols = ['char-red', 'char-gold', 'char-green', 'char-blue'];
+  [...txt].forEach((c, i) => {
+    const s = document.createElement('span');
+    s.innerText = c;
+    if (c !== ' ') s.className = cols[i % 4];
+    h1.appendChild(s);
+  });
+}
+
+// ==========================================
+// PIN GATE (SHARED SESSION WITH FRIDAY CLUB)
+// ==========================================
+function verifyGatePin() {
+  const pin = document.getElementById('gate-pin-input').value.trim();
+  if (!pin) return;
+  const btn = document.getElementById('gate-btn');
+  btn.innerText = 'VERIFYING...';
+  callGasApi('verifyPin', { pin: pin }).then(res => {
+    if (res && res.success) {
+      sessionStorage.setItem('hostPin', pin);
+      sessionStorage.setItem('hostName', res.name);
+      sessionStorage.setItem('sessionToken', res.token);
+      unlockProjectorGate(pin, res.name);
+    } else {
+      btn.innerText = 'ACCESS DENIED';
+      btn.classList.add('denied');
+      setTimeout(() => { btn.innerText = 'UNLOCK STAGE'; btn.classList.remove('denied'); }, 1800);
+      document.getElementById('gate-pin-input').value = '';
+    }
+  }).catch(() => { btn.innerText = 'UNLOCK STAGE'; });
+}
+
+function unlockProjectorGate(pin, name) {
+  projectorSessionPin = pin;
+  sessionToken = sessionStorage.getItem('sessionToken');
+  const gate = document.getElementById('tv-intro-gate');
+  if (gate) {
+    gate.classList.add('unlocked');
+    setTimeout(() => gate.style.display = 'none', 900);
+  }
+  initAudio();
+  showToast("WELCOME, " + (name || "HOST").toUpperCase(), true);
+  pushLiveMymState();
+}
+
+// ==========================================
+// LIVE SYNC TO FRIDAY CLUB REMOTE & BUZZER
+// ==========================================
+function getNextActionLabel() {
+  if (appState === 'DRAW') {
+    if (isDrawing) return 'DRAWING...';
+    return finalWinner ? `LAUNCH FOR ${finalWinner.name.toUpperCase()}` : 'DRAW PLAYER';
+  }
+  if (appState === 'INTRO') return 'INTRO PLAYING...';
+  if (appState === 'GAME') {
+    if (isFirstStart) return 'START ROUND 1';
+    if (isGameRunning) return `STOP ROW ${Math.min(activeRowIndex + 1, 3)}!`;
+    if (nextAction === 'nextRound') return `START ROUND ${currentRound + 1}`;
+    return 'CHECKING...';
+  }
+  if (appState === 'VICTORY') return 'BACK TO DRAW';
+  return 'READY';
+}
+
+function pushLiveMymState() {
+  const statePayload = {
+    appState: appState,
+    playerName: finalWinner ? finalWinner.name : '',
+    playerId: finalWinner ? (finalWinner.id || '') : '',
+    round: currentRound,
+    pints: currentPints,
+    activeRow: activeRowIndex,
+    isRunning: isGameRunning,
+    payoutSent: payoutSent,
+    speedPreset: speedPreset,
+    nextLabel: getNextActionLabel(),
+    updatedAt: Date.now()
+  };
+  proxyFirebaseWrite("mym/state.json", "PUT", statePayload);
+}
+
+// ==========================================
+// GUEST PHONE BUZZER PAIRING (SINGLE ACTIVE CODE)
+// ==========================================
+function setupBuzzerQR() {
+  const buzzerUrl = new URL('Buzzer.html', window.location.href).href;
+  const qrSrc = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=" + encodeURIComponent(buzzerUrl);
+  const drawQr = document.getElementById('draw-qr-img');
+  const modalQr = document.getElementById('modal-qr-img');
+  const urlDisp = document.getElementById('buzzer-url-display');
+  if (drawQr) drawQr.src = qrSrc;
+  if (modalQr) modalQr.src = qrSrc;
+  if (urlDisp) urlDisp.innerText = buzzerUrl.replace(/^https?:\/\//, '');
+}
+
+function updateBuzzerUI(code) {
+  activeBuzzerCode = code ? String(code).trim() : null;
+  const pill = document.getElementById('phone-buzzer-pill');
+  const pillTxt = document.getElementById('phone-buzzer-pill-text');
+  const chip = document.getElementById('draw-buzzer-chip');
+  if (activeBuzzerCode) {
+    pill.classList.add('is-live');
+    pillTxt.innerText = `📱 BUZZER LIVE: #${activeBuzzerCode}`;
+    if (chip) { chip.innerText = `🟢 ACTIVE CODE: #${activeBuzzerCode}`; chip.classList.add('paired'); }
+  } else {
+    pill.classList.remove('is-live');
+    pillTxt.innerText = '📱 GUEST BUZZER: OFF';
+    if (chip) { chip.innerText = 'NO CODE ACTIVE'; chip.classList.remove('paired'); }
+  }
+}
+
+function setAuthorizedBuzzerCode(code) {
+  const clean = code ? String(code).replace(/\D/g, '').slice(0, 4) : null;
+  if (clean && clean.length === 4) {
+    updateBuzzerUI(clean);
+    proxyFirebaseWrite("mym/buzzer.json", "PUT", { activeCode: clean, updatedAt: Date.now() });
+    showToast(`📱 GUEST BUZZER #${clean} ACTIVATED!`, true);
+  } else {
+    updateBuzzerUI(null);
+    proxyFirebaseWrite("mym/buzzer.json", "PUT", { activeCode: null, updatedAt: Date.now() });
+    showToast("🔒 GUEST BUZZER LOCKED", false);
+  }
+}
+
+function openPairModal() {
+  document.getElementById('modal-pair-input').value = activeBuzzerCode || '';
+  document.getElementById('pair-modal').style.display = 'flex';
+  setTimeout(() => document.getElementById('modal-pair-input').focus(), 60);
+}
+function closePairModal() { document.getElementById('pair-modal').style.display = 'none'; }
+function activateGuestBuzzerFromModal() {
+  const val = document.getElementById('modal-pair-input').value.replace(/\D/g, '');
+  if (val.length !== 4) { showToast("Enter the 4-digit code shown on the phone", false); return; }
+  setAuthorizedBuzzerCode(val);
+  closePairModal();
+}
+function revokeGuestBuzzer() {
+  setAuthorizedBuzzerCode(null);
+  document.getElementById('modal-pair-input').value = '';
+  closePairModal();
+}
+
+// ==========================================
+// FAIR 1-ENTRY-PER-PERSON PLAYER SYNC
+// ==========================================
+function mergeUniquePlayers(list) {
+  const seen = new Map();
+  (list || []).forEach(p => {
+    if (!p || !p.name) return;
+    const rawName = String(p.name).trim();
+    if (!rawName || rawName.startsWith('📣')) return;
+    const key = rawName.toUpperCase();
+    if (!seen.has(key)) seen.set(key, { name: rawName, id: p.id ? String(p.id).trim() : '' });
+    else if (!seen.get(key).id && p.id) seen.get(key).id = String(p.id).trim();
+  });
+  return Array.from(seen.values()).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function updatePlayersUI() {
+  const el = document.getElementById('entrant-count');
+  if (el) el.innerText = `🎟️ ${uniquePlayers.length} ${uniquePlayers.length === 1 ? 'PLAYER' : 'PLAYERS'} IN DRAW`;
+  const track = document.getElementById('entrants-ticker-track');
+  if (!track) return;
+  if (uniquePlayers.length === 0) {
+    track.innerHTML = `<span class="ticker-item">WAITING FOR TONIGHT'S TICKETS...</span>`;
+    track.style.animation = 'none';
+    return;
+  }
+  const singlePass = uniquePlayers.map(p =>
+    `<span class="ticker-item"><span class="ticker-dot">★</span><span>${p.name.toUpperCase()}</span></span>`
+  ).join('');
+  track.innerHTML = singlePass + singlePass;
+  const dur = Math.max(18, Math.min(110, uniquePlayers.length * 2.4));
+  track.style.animation = `entrantsScroll ${dur}s linear infinite`;
+}
+
+function loadPlayersFromCloud() {
+  Promise.all([
+    fetch(FB_BASE_URL + "players.json").then(r => r.json()).catch(() => null),
+    callGasApi('getFridayNames').catch(() => null)
+  ]).then(([fbData, sheetData]) => {
+    const combined = [];
+    if (fbData) {
+      Object.entries(fbData).forEach(([k, p]) => {
+        knownFirebaseKeys.add(k);
+        if (p && p.name) combined.push({ name: p.name, id: p.id || '' });
+      });
+    }
+    if (Array.isArray(sheetData)) {
+      sheetData.forEach(p => { if (p && p.name) combined.push(p); });
+    }
+    uniquePlayers = mergeUniquePlayers(combined);
+    updatePlayersUI();
+  });
+}
+
+function startFirebaseTicketWatch() {
+  setInterval(() => {
+    // Zero background network/DOM churn while reels are actively spinning!
+    if (isGameRunning) return;
+    fetch(FB_BASE_URL + "players.json")
+      .then(r => r.json())
+      .then(data => {
+        if (!data) return;
+        let newAdded = false;
+        const fresh = [];
+        Object.entries(data).forEach(([k, p]) => {
+          if (p && p.name) fresh.push({ name: p.name, id: p.id || '' });
+          if (!knownFirebaseKeys.has(k)) {
+            knownFirebaseKeys.add(k);
+            if (p && p.name) {
+              if (String(p.name).startsWith('📣')) showLiveNotification(p.name);
+              else { newAdded = true; showLiveNotification(`🎟️ ${String(p.name).toUpperCase()} JOINED!`); }
+            }
+          }
+        });
+        if (newAdded) {
+          uniquePlayers = mergeUniquePlayers([...uniquePlayers, ...fresh]);
+          updatePlayersUI();
+        }
+      }).catch(() => {});
+  }, 4000);
+}
+
+let notifTimer = null;
+function showLiveNotification(msg) {
+  const el = document.getElementById('live-notification');
+  if (!el) return;
+  el.innerText = msg;
+  el.classList.add('show');
+  if (notifTimer) clearTimeout(notifTimer);
+  notifTimer = setTimeout(() => el.classList.remove('show'), 4200);
+}
+
+function openTicketRoster() {
+  document.getElementById('roster-search').value = '';
+  filterTicketRoster();
+  document.getElementById('roster-overlay').style.display = 'flex';
+}
+function filterTicketRoster() {
+  const q = (document.getElementById('roster-search').value || '').trim().toUpperCase();
+  document.getElementById('roster-summary').innerText = `${uniquePlayers.length} Unique Players (1 Fair Entry Each)`;
+  const list = q ? uniquePlayers.filter(p => p.name.toUpperCase().includes(q)) : uniquePlayers;
+  const grid = document.getElementById('roster-grid');
+  if (!list.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1; color:rgba(255,255,255,0.5); text-align:center; padding:26px;">No matching players found.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(p =>
+    `<div class="roster-card"><span>${p.name.toUpperCase()}</span><span style="color:var(--accent-primary); font-weight:700;">×1</span></div>`
+  ).join('');
+}
+function closeTicketRoster() { document.getElementById('roster-overlay').style.display = 'none'; }
+
+// ==========================================
+// PHASE 1: DRAW ENGINE
+// ==========================================
+function startDraw() {
+  if (isDrawing) return;
+  if (uniquePlayers.length === 0) {
+    showToast("No players in draw yet — use GUEST / FUN or wait for tickets!", false);
+    return;
+  }
+  initAudio();
+  isDrawing = true;
+  finalWinner = null;
+
+  const display = document.getElementById('name-display');
+  const kicker = document.getElementById('raffle-kicker');
+  const btn = document.getElementById('draw-action-btn');
+  const redrawBtn = document.getElementById('draw-redraw-btn');
+
+  display.classList.remove('winner-glow');
+  kicker.innerText = 'SHUFFLING PLAYERS...';
+  btn.disabled = true;
+  btn.innerText = '🎰 DRAWING...';
+  redrawBtn.style.display = 'none';
+  pushLiveMymState();
+
+  let speed = 38;
+  let ticks = 0;
+  const maxTicks = 56 + Math.floor(Math.random() * 18);
+
+  function step() {
+    let idx;
+    do { idx = Math.floor(Math.random() * uniquePlayers.length); }
+    while (uniquePlayers.length > 1 && idx === lastRandomIndex);
+    lastRandomIndex = idx;
+    const entry = uniquePlayers[idx];
+    display.innerText = entry.name.toUpperCase();
+    playTick(760 + Math.random() * 240, 0.055);
+    ticks++;
+
+    if (ticks > maxTicks * 0.68) speed += 16;
+    if (ticks > maxTicks * 0.88) speed += 42;
+
+    if (ticks < maxTicks) {
+      drawTimeout = setTimeout(step, speed);
+    } else {
+      isDrawing = false;
+      finalWinner = entry;
+      display.innerText = finalWinner.name.toUpperCase();
+      display.classList.add('winner-glow');
+      kicker.innerText = '🏆 CONTESTANT SELECTED!';
+      playWinFanfare();
+      startConfetti(65);
+      btn.disabled = false;
+      btn.classList.add('btn-go');
+      btn.innerText = '▶ LAUNCH GAME!';
+      redrawBtn.style.display = 'inline-block';
+      pushLiveMymState();
+    }
+  }
+  step();
+}
+
+function startPracticeGame() {
+  if (isDrawing) return;
+  finalWinner = { name: 'Guest Player', id: '' };
+  launchGameForWinner();
+}
+
+function schedulePrebakeForRound(roundNum) {
+  const cfg = DIFFICULTY_LADDER[Math.min(roundNum - 1, 2)];
+  const decks = [
+    buildUnpredictableDrumDeck(cfg.marksPerDrum[0]),
+    buildUnpredictableDrumDeck(cfg.marksPerDrum[1]),
+    buildUnpredictableDrumDeck(cfg.marksPerDrum[2])
+  ];
+  const dirs = pickFreshDirections();
+  const mods = shuffle(cfg.rowMods);
+  slot3D.prebakeRoundTextures(decks, dirs, mods);
+}
+
+function prepareFreshRoundPattern(roundNum, previewMark = false) {
+  const cfg = DIFFICULTY_LADDER[Math.min(roundNum - 1, 2)];
+  const decks = [
+    buildUnpredictableDrumDeck(cfg.marksPerDrum[0]),
+    buildUnpredictableDrumDeck(cfg.marksPerDrum[1]),
+    buildUnpredictableDrumDeck(cfg.marksPerDrum[2])
+  ];
+  const dirs = pickFreshDirections();
+  const mods = shuffle(cfg.rowMods);
+  slot3D.loadRoundDecks(decks, dirs, mods, previewMark);
+}
+
+function launchGameForWinner() {
+  if (!finalWinner) return;
+  initAudio();
+  document.getElementById('draw-ui-layer').style.display = 'none';
+  document.getElementById('game-ui-layer').style.display = 'flex';
+  document.getElementById('player-name-val').innerText = finalWinner.name.toUpperCase();
+  document.getElementById('intro-player-tag').innerText = `UP NEXT: ${finalWinner.name.toUpperCase()}`;
+
+  currentRound = 1;
+  currentPints = 0;
+  payoutSent = false;
+  isFirstStart = true;
+  isGameRunning = false;
+  nextAction = '';
+  resetRoundPills();
+  updatePintMeter();
+  setActionBtn('START ROUND 1', false, false);
+  setStatusBanner('PRESS START TO PLAY!', 'ROUND 1: GIMME — MATCH ALL 3 ROWS ON MARK', '');
+
+  preloadFaceImages().then(() => {
+    slot3D.init();
+    prepareFreshRoundPattern(1, true);
+    // Pre-bake Round 1's actual play pattern during the 4s intro -> 0ms texture swap when Start is hit!
+    schedulePrebakeForRound(1);
+    slot3D.startLoop();
+  });
+
+  if (cachedMainBgUrl) applyBg(cachedMainBgUrl, FACES.length);
+  document.getElementById('bg-pattern').style.opacity = '0.16';
+
+  appState = 'INTRO';
+  pushLiveMymState();
+  playTrack('intro-music', 1.2);
+  playTrack('bg-music', 0.85);
+  document.getElementById('intro-layer').style.display = 'flex';
+  runIntro();
+}
+
+let introTimers = [];
+function clearIntroTimers() { introTimers.forEach(t => clearTimeout(t)); introTimers = []; }
+function runIntro() {
+  clearIntroTimers();
+  const t = document.getElementById('intro-content');
+  const setWord = (html, cls) => { t.innerHTML = html; t.className = 'intro-text ' + cls; };
+
+  setWord("IT'S", "intro-visible");
+  introTimers.push(setTimeout(() => { t.className = "intro-text"; introTimers.push(setTimeout(() => setWord("TIME", "intro-visible"), 40)); }, 960));
+  introTimers.push(setTimeout(() => { t.className = "intro-text"; introTimers.push(setTimeout(() => setWord("TO", "intro-visible"), 40)); }, 1720));
+  introTimers.push(setTimeout(() => { t.className = "intro-text"; introTimers.push(setTimeout(() => setWord('<span class="char-red">MAKE</span>', "intro-slam"), 40)); }, 1950));
+  introTimers.push(setTimeout(() => { t.className = "intro-text"; introTimers.push(setTimeout(() => setWord('<span class="char-gold">YOUR</span>', "intro-slam"), 40)); }, 2470));
+  introTimers.push(setTimeout(() => { t.className = "intro-text"; introTimers.push(setTimeout(() => setWord('<span class="char-green">MARK</span><span class="char-blue">!</span>', "intro-slam"), 40)); }, 2960));
+  introTimers.push(setTimeout(() => {
+    document.getElementById('intro-layer').style.display = 'none';
+    appState = 'GAME';
+    pushLiveMymState();
+  }, 4000));
+}
+
+// ==========================================
+// PHASE 3: GAMEPLAY ENGINE
+// ==========================================
+function buildBackgroundPatterns() {
+  const makeTile = (list, cb) => {
+    const sz = 110;
+    const cvs = document.createElement('canvas');
+    cvs.width = sz * list.length;
+    cvs.height = sz;
+    const ctx = cvs.getContext('2d');
+    let done = 0;
+    list.forEach((f, idx) => {
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, idx * sz, 0, sz, sz);
+        done++;
+        if (done === list.length) cb(cvs.toDataURL());
+      };
+      img.src = f.src;
+    });
+  };
+  makeTile(FACES, url => { cachedMainBgUrl = url; });
+  makeTile([FACES[0]], url => { cachedMarkBgUrl = url; });
+}
+
+function applyBg(url, len) {
+  const bg = document.getElementById('bg-pattern');
+  bg.style.backgroundImage = `url(${url})`;
+  bg.style.backgroundSize = len === 1 ? '180px' : 'initial';
+  bg.style.animation = len === 1 ? 'none' : 'bgScroll 45s linear infinite';
+}
+
+function startRoundSpin() {
+  isFirstStart = false;
+  isGameRunning = true;
+  activeRowIndex = 0;
+  markStreakInRound = 0;
+  stoppedFacesThisRound = [];
+  nextAction = '';
+
+  document.body.classList.add('is-spinning');
+  document.body.classList.remove('tension-2');
+
+  // Fresh unpredictable pattern & directions EVERY SINGLE ROUND!
+  prepareFreshRoundPattern(currentRound, false);
+  slot3D.startSpinAll();
+
+  const tier = DIFFICULTY_LADDER[Math.min(currentRound - 1, 2)].label;
+  setActionBtn('STOP ROW 1!', true, false);
+  setStatusBanner(`ROUND ${currentRound} (${tier})`, 'STOP EACH 3D REEL ON MARK!', '');
+  updateActiveRoundPill();
+  pushLiveMymState();
+}
+
+function stopCurrentRow() {
+  const landed = slot3D.stopDrum(activeRowIndex);
+  if (!landed) return;
+  stoppedFacesThisRound[activeRowIndex] = landed;
+
+  const isMark = landed.id === 'mark';
+  if (isMark) {
+    markStreakInRound++;
+    if (activeRowIndex < 2) playMarkLockSynth(markStreakInRound);
+  } else {
+    playClankSynth(true);
+  }
+
+  activeRowIndex++;
+
+  if (activeRowIndex < 3) {
+    setActionBtn(`STOP ROW ${activeRowIndex + 1}!`, true, false);
+    if (activeRowIndex === 1 && isMark) {
+      setStatusBanner('✓ ROW 1 LOCKED ON MARK!', '2 MORE TO GO!', 'status-tension');
+    } else if (activeRowIndex === 2 && markStreakInRound === 2) {
+      document.body.classList.add('tension-2');
+      slot3D.setTensionZoom(true);
+      setStatusBanner('🔥 ONE MORE FOR A PINT!', 'DON\'T BLINK NOW!', 'status-tension');
+    } else if (!isMark) {
+      setStatusBanner(`LOCKED: ${landed.name.toUpperCase()}!`, 'WHAT MONSTER ARE WE BUILDING?!', '');
+    }
+    // Zero network calls mid-spin! Phones stay ready on STOP! until round ends.
+  } else {
+    setActionBtn('CHECKING...', false, true);
+    setTimeout(checkRoundWin, 220);
+  }
+}
+
+function checkRoundWin() {
+  isGameRunning = false;
+  document.body.classList.remove('is-spinning', 'tension-2');
+  slot3D.setTensionZoom(false);
+
+  const [f1, f2, f3] = stoppedFacesThisRound;
+  const mashup = getMashupIdentity(f1, f2, f3);
+  const pill = document.getElementById(`round-pill-${currentRound}`);
+  const resTag = document.getElementById(`round-res-${currentRound}`);
+
+  if (mashup.isWin) {
+    currentPints++;
+    slot3D.triggerWinCelebration();
+    playWinFanfare();
+    playSoundFX('celebrate');
+    startConfetti(95);
+    updatePintMeter();
+    setStatusBanner(mashup.title, mashup.sub, 'status-win');
+    if (pill) { pill.classList.remove('active'); pill.classList.add('won'); }
+    if (resTag) resTag.innerText = '✓ +1 PINT';
+  } else {
+    if (pill) { pill.classList.remove('active'); pill.classList.add('missed'); }
+    if (resTag) resTag.innerText = getShortMashupName(f1, f2, f3);
+    setStatusBanner(mashup.title, mashup.sub, 'status-mashup');
+
+    if (mashup.isFullWrong) playSoundFX('ooh');
+    else if (mashup.nearMiss) playNearMissOoh();
+    else playMashupBoing();
+  }
+
+  if (currentRound < 3) {
+    nextAction = 'nextRound';
+    setActionBtn(`ROUND ${currentRound + 1} >>`, false, false);
+    pushLiveMymState();
+    // Quietly pre-bake next round's textures while player enjoys the mashup -> 0ms start!
+    setTimeout(() => { if (!isGameRunning && appState === 'GAME') schedulePrebakeForRound(currentRound + 1); }, 350);
+  } else {
+    setActionBtn('FINISHING...', false, true);
+    setTimeout(showVictoryScreen, 1600);
+  }
+}
+
+function startNextRound() {
+  currentRound++;
+  startRoundSpin();
+}
+
+function updatePintMeter() {
+  for (let i = 1; i <= 3; i++) {
+    const g = document.getElementById(`pint-glass-${i}`);
+    if (g) g.classList.toggle('filled', i <= currentPints);
+  }
+  const credit = currentPints * PINT_VALUE;
+  document.getElementById('score-credit-val').innerText =
+    `${currentPints} ${currentPints === 1 ? 'PINT' : 'PINTS'} • £${credit}`;
+}
+
+function resetRoundPills() {
+  DIFFICULTY_LADDER.forEach((tier, idx) => {
+    const i = idx + 1;
+    const p = document.getElementById(`round-pill-${i}`);
+    const r = document.getElementById(`round-res-${i}`);
+    if (p) p.className = 'round-pill' + (i === 1 ? ' active' : '');
+    if (r) r.innerText = tier.label;
+  });
+}
+
+function updateActiveRoundPill() {
+  for (let i = 1; i <= 3; i++) {
+    const p = document.getElementById(`round-pill-${i}`);
+    if (p) p.classList.toggle('active', i === currentRound);
+  }
+}
+
+function setActionBtn(text, isStop, disabled) {
+  const b = document.getElementById('action-btn');
+  if (!b) return;
+  b.innerText = text;
+  b.disabled = disabled;
+  b.classList.toggle('stop-mode', isStop);
+}
+
+function setStatusBanner(text, subText, cls) {
+  const el = document.getElementById('status-message');
+  const sub = document.getElementById('status-sub');
+  if (el) {
+    el.innerText = text;
+    // Never force synchronous layout reflow (offsetWidth) while reels are spinning!
+    if (cls === 'status-mashup' && !isGameRunning) {
+      el.className = '';
+      void el.offsetWidth;
+    }
+    el.className = cls || '';
+  }
+  if (sub) sub.innerText = subText || '';
+}
+
+// ==========================================
+// PHASE 4: VICTORY & UNIFIED EPOS PAYOUT
+// ==========================================
+function showVictoryScreen() {
+  appState = 'VICTORY';
+  stopTrack('bg-music');
+
+  if (activeBuzzerCode) setAuthorizedBuzzerCode(null);
+
+  const credit = currentPints * PINT_VALUE;
+  const titleEl = document.getElementById('vic-title');
+  const playerEl = document.getElementById('vic-player');
+  const prizeEl = document.getElementById('vic-prize');
+  const creditEl = document.getElementById('vic-credit');
+  const payoutSec = document.getElementById('payout-section');
+  const btnSend = document.getElementById('btn-send-pints');
+  const statusEl = document.getElementById('payout-status');
+
+  playerEl.innerText = finalWinner ? finalWinner.name.toUpperCase() : 'PLAYER';
+  prizeEl.innerText = `${currentPints} ${currentPints === 1 ? 'PINT' : 'PINTS'}`;
+  creditEl.innerText = `£${credit.toFixed(2)} BAR CREDIT`;
+  btnSend.disabled = false;
+  btnSend.innerText = `🍺 SEND ${currentPints} ${currentPints === 1 ? 'PINT' : 'PINTS'} TO EPOS (£${credit})`;
+  statusEl.innerText = '';
+
+  if (currentPints === 3) {
+    playTrack('music-jackpot', 1.1);
+    titleEl.innerText = '🏆 PERFECT JACKPOT!';
+    titleEl.style.color = '#ffd54f';
+    document.body.classList.add('victory-jackpot');
+    if (cachedMarkBgUrl) { applyBg(cachedMarkBgUrl, 1); document.getElementById('bg-pattern').style.opacity = '0.38'; }
+    payoutSec.style.display = 'flex';
+    startConfetti(180);
+  } else if (currentPints > 0) {
+    playTrack('music-jackpot', 1.0);
+    titleEl.innerText = '🎉 WELL PLAYED!';
+    titleEl.style.color = '#4ade80';
+    payoutSec.style.display = 'flex';
+    startConfetti(110);
+  } else {
+    playNearMissOoh();
+    titleEl.innerText = 'GREAT TRY!';
+    titleEl.style.color = '#ffd54f';
+    creditEl.innerText = 'GOOD LUCK ON THE WHEEL!';
+    payoutSec.style.display = 'none';
+  }
+
+  document.getElementById('victory-layer').style.display = 'flex';
+  pushLiveMymState();
+}
+
+function sendPintsToEpos(pinOverride) {
+  if (payoutSent || currentPints <= 0) return;
+  let activePin = pinOverride || projectorSessionPin;
+  if (!activePin) {
+    activePin = prompt("🔒 Enter Staff PIN to send Epos Now credit:");
+    if (!activePin) return;
+    projectorSessionPin = activePin;
+  }
+
+  const btn = document.getElementById('btn-send-pints');
+  const status = document.getElementById('payout-status');
+  const pId = finalWinner ? (finalWinner.id || '') : '';
+  const pName = finalWinner ? finalWinner.name : 'Guest';
+
+  if (!pId || pId === '0') {
+    btn.disabled = true;
+    btn.innerText = '🕹️ GUEST MODE (NO EPOS ID)';
+    status.innerText = 'No Customer ID linked — award manually if needed.';
+    status.style.color = '#ffd54f';
+    payoutSent = true;
+    pushLiveMymState();
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = 'SENDING TO EPOS...';
+  status.innerText = '';
+
+  callGasApi('processPrize', {
+    name: pName,
+    id: pId,
+    type: 'MYM_PINT',
+    amount: currentPints,
+    pin: activePin
+  }).then(data => {
+    const res = (data && data.result) ? String(data.result) : String(data.error || 'Unknown response');
+    if (res.includes('UNAUTHORIZED')) {
+      btn.disabled = false;
+      btn.innerText = '🍺 RETRY SEND TO EPOS';
+      status.innerText = res;
+      status.style.color = '#ff5252';
+      showToast(res, false);
+      return;
+    }
+    payoutSent = true;
+    btn.innerText = '✅ PINTS CREDITED!';
+    status.innerText = res;
+    status.style.color = '#4ade80';
+    showToast(`🍺 ${currentPints} PINT(S) SENT TO ${pName.toUpperCase()}!`, true);
+    addWinnerToFeed(pName, `${currentPints} ${currentPints === 1 ? 'Pint' : 'Pints'} (£${currentPints * PINT_VALUE})`);
+    pushLiveMymState();
+  }).catch(() => {
+    btn.disabled = false;
+    btn.innerText = '❌ ERROR — RETRY';
+    status.innerText = 'Network error talking to Google Apps Script.';
+    status.style.color = '#ff5252';
+  });
+}
+
+function addWinnerToFeed(name, prize) {
+  const feed = document.getElementById('mym-winners-feed');
+  if (!feed) return;
+  if (feed.firstElementChild && !feed.firstElementChild.classList.contains('winner-feed-row')) feed.innerHTML = '';
+  const row = document.createElement('div');
+  row.className = 'winner-feed-row';
+  row.innerHTML = `🍺 <b>${name.toUpperCase()}</b><br><span style="color:var(--accent-primary); font-size:0.88em;">${prize}</span>`;
+  feed.insertBefore(row, feed.firstChild);
+}
+
+function resetToDraw() {
+  clearIntroTimers();
+  if (drawTimeout) { clearTimeout(drawTimeout); drawTimeout = null; }
+  slot3D.stopLoop();
+  startDrawBuzzPoller();
+
+  stopTrack('intro-music');
+  stopTrack('bg-music');
+  stopTrack('music-jackpot');
+  stopConfetti();
+
+  if (activeBuzzerCode) setAuthorizedBuzzerCode(null);
+
+  appState = 'DRAW';
+  isDrawing = false;
+  finalWinner = null;
+  isFirstStart = true;
+  isGameRunning = false;
+  currentRound = 1;
+  currentPints = 0;
+  payoutSent = false;
+
+  document.body.classList.remove('victory-jackpot', 'tension-2', 'is-spinning');
+  document.getElementById('bg-pattern').style.opacity = '0';
+  document.getElementById('victory-layer').style.display = 'none';
+  document.getElementById('intro-layer').style.display = 'none';
+  document.getElementById('game-ui-layer').style.display = 'none';
+  document.getElementById('draw-ui-layer').style.display = 'flex';
+
+  const disp = document.getElementById('name-display');
+  disp.innerText = 'READY TO DRAW';
+  disp.classList.remove('winner-glow');
+  document.getElementById('raffle-kicker').innerText = 'FAIR PRE-SHOW DRAW';
+
+  const btn = document.getElementById('draw-action-btn');
+  btn.disabled = false;
+  btn.classList.remove('btn-go');
+  btn.innerText = '🎰 DRAW PLAYER';
+  document.getElementById('draw-redraw-btn').style.display = 'none';
+
+  pushLiveMymState();
+}
+
+// ==========================================
+// UNIFIED INPUT ROUTING (HOST / BUZZ! / GUEST)
+// ==========================================
+let lastActionPointerMs = 0;
+function handleActionBtnPointer(e) {
+  if (e) e.preventDefault();
+  const now = performance.now();
+  if (now - lastActionPointerMs < 140) return;
+  lastActionPointerMs = now;
+  handleHostInput();
+}
+
+function handleHostInput() {
+  if (appState === 'INTRO') return;
+  if (appState === 'DRAW') {
+    if (!isDrawing && !finalWinner) startDraw();
+    else if (!isDrawing && finalWinner) launchGameForWinner();
+    return;
+  }
+  if (appState === 'GAME') {
+    handleGameplayTap();
+    return;
+  }
+  if (appState === 'VICTORY') resetToDraw();
+}
+
+function handleGameplayTap() {
+  if (appState !== 'GAME') return;
+  if (isFirstStart) { startRoundSpin(); return; }
+  if (!isGameRunning) {
+    if (nextAction === 'nextRound') startNextRound();
+    return;
+  }
+  if (activeRowIndex < 3) stopCurrentRow();
+}
+
+document.addEventListener('keydown', e => {
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+  if (tag === 'INPUT') return;
+
+  if (e.key === 'h' || e.key === 'H') {
+    document.getElementById('hydration-break-overlay').classList.toggle('active');
+    return;
+  }
+  if (e.key === 'Escape') {
+    closePairModal(); closeTicketRoster(); closeReport();
+    return;
+  }
+  if (e.code === 'Space' || e.code === 'Enter') {
+    const gate = document.getElementById('tv-intro-gate');
+    if (gate && gate.style.display !== 'none' && !gate.classList.contains('unlocked')) return;
+    e.preventDefault();
+    handleHostInput();
+  }
+});
+
+// ==========================================
+// PLAYSTATION BUZZ! USB CONTROLLER SUPPORT
+// ==========================================
+const BUZZ_BUTTON_INDICES = [0, 5, 10, 15];
+let wasBuzzPressed = false;
+let buzzConnectedState = false;
+
+function pollBuzzControllerTick() {
+  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  let hasPad = false;
+  let anyPressed = false;
+
+  for (let g = 0; g < pads.length; g++) {
+    const pad = pads[g];
+    if (!pad) continue;
+    hasPad = true;
+    for (let i = 0; i < BUZZ_BUTTON_INDICES.length; i++) {
+      const idx = BUZZ_BUTTON_INDICES[i];
+      if (pad.buttons[idx] && pad.buttons[idx].pressed) { anyPressed = true; break; }
+    }
+    if (anyPressed) break;
+  }
+
+  if (hasPad !== buzzConnectedState) {
+    buzzConnectedState = hasPad;
+    const pill = document.getElementById('usb-buzz-pill');
+    const txt = document.getElementById('usb-buzz-text');
+    if (pill && txt) {
+      pill.classList.toggle('connected', hasPad);
+      txt.innerText = hasPad ? '🎮 USB BUZZER: READY' : '🎮 USB BUZZER: IDLE';
+    }
+  }
+
+  if (anyPressed && !wasBuzzPressed) {
+    const pill = document.getElementById('usb-buzz-pill');
+    if (pill) { pill.classList.add('flash'); setTimeout(() => pill.classList.remove('flash'), 180); }
+    if (appState === 'GAME') handleGameplayTap();
+    else if (appState === 'DRAW') handleHostInput();
+  }
+  wasBuzzPressed = anyPressed;
+}
+
+let drawBuzzRafId = null;
+function startDrawBuzzPoller() {
+  if (drawBuzzRafId) return;
+  const loop = () => {
+    if (slot3D.isActive) { drawBuzzRafId = null; return; }
+    pollBuzzControllerTick();
+    drawBuzzRafId = requestAnimationFrame(loop);
+  };
+  drawBuzzRafId = requestAnimationFrame(loop);
+}
+
+// ==========================================
+// FRIDAY CLUB HOST REMOTE LISTENER
+// ==========================================
+let lastCommandTime = Date.now();
+function startRemoteListener() {
+  setInterval(() => {
+    // Pause HTTP polling during active spins so WebSocket buzzer + 3D render get 100% of CPU!
+    if (isGameRunning) return;
+    fetch(FB_BASE_URL + "remoteCommand.json")
+      .then(r => r.json())
+      .then(cmd => {
+        if (!cmd || cmd.timestamp <= lastCommandTime) return;
+        lastCommandTime = cmd.timestamp;
+
+        if (cmd.token && sessionToken !== cmd.token) {
+          sessionToken = cmd.token;
+          sessionStorage.setItem('sessionToken', sessionToken);
+        }
+        const gate = document.getElementById('tv-intro-gate');
+        if (gate && gate.style.display !== 'none' && !gate.classList.contains('unlocked') && cmd.pin) {
+          sessionStorage.setItem('hostPin', cmd.pin);
+          unlockProjectorGate(cmd.pin, 'HOST');
+        }
+
+        if (cmd.type === 'sound') {
+          playSoundFX(cmd.action);
+        } else if (cmd.type === 'stage') {
+          if (cmd.action === 'navFriday') window.top.location.href = 'index.html';
+          else if (cmd.action === 'navMembers') window.top.location.href = 'MembersDraw.html';
+          else if (cmd.action === 'hydration') document.getElementById('hydration-break-overlay').classList.toggle('active');
+          else if (cmd.action === 'generateReport') showReport();
+          else if (cmd.action === 'refreshAudio') syncCustomAudio();
+          else if (cmd.action && cmd.action.startsWith('setVolume|')) {
+            const v = parseFloat(cmd.action.split('|')[1]);
+            if (!isNaN(v)) { setMusicVolume(v); showToast(`🔊 MUSIC ${Math.round(v * 100)}%`, true); }
+          }
+        } else if (cmd.type === 'mym') {
+          if (cmd.action === 'action') handleHostInput();
+          else if (cmd.action === 'redraw') { if (appState === 'DRAW') startDraw(); else { resetToDraw(); setTimeout(startDraw, 120); } }
+          else if (cmd.action === 'reset') resetToDraw();
+          else if (cmd.action === 'practice') startPracticeGame();
+          else if (cmd.action === 'sendPints') sendPintsToEpos(cmd.pin);
+          else if (cmd.action && cmd.action.startsWith('speed|')) {
+            const lvl = cmd.action.split('|')[1];
+            if (SPEED_MULTIPLIERS[lvl]) {
+              speedPreset = lvl;
+              showToast(`⚡ SPEED: ${lvl.toUpperCase()}`, true);
+              pushLiveMymState();
+            }
+          }
+          else if (cmd.action && cmd.action.startsWith('pair|')) setAuthorizedBuzzerCode(cmd.action.split('|')[1]);
+          else if (cmd.action === 'revoke') setAuthorizedBuzzerCode(null);
+        } else if (cmd.type === 'admin') {
+          if (cmd.action === 'requestWinners') {
+            callGasApi('requestWinners').then(data => proxyFirebaseWrite('admin/winners.json', 'PUT', data)).catch(() => {});
+          } else if (cmd.action === 'recoverTickets') {
+            callGasApi('recoverTickets').then(res => {
+              showToast((res && res.result) ? res.result : 'Ticket recovery checked', true);
+              loadPlayersFromCloud();
+            }).catch(() => {});
+          } else if (cmd.action && cmd.action.startsWith('applyCorrection|')) {
+            const p = cmd.action.split('|');
+            callGasApi('applyCorrection', { rowNum: p[1], cid: p[2], oldCredit: p[3], newType: p[4], newAmount: p[5] })
+              .then(res => showToast((res && res.result) ? res.result : 'Correction applied', true)).catch(() => {});
+          }
+        }
+      }).catch(() => {});
+  }, 250);
+
+  setInterval(() => {
+    if (isGameRunning) return;
+    fetch(FB_BASE_URL + "mym/buzzer.json")
+      .then(r => r.json())
+      .then(b => {
+        const cloudCode = (b && b.activeCode) ? String(b.activeCode) : null;
+        if (cloudCode !== activeBuzzerCode) updateBuzzerUI(cloudCode);
+      }).catch(() => {});
+  }, 800);
+}
+
+// ==========================================
+// END OF SHOW REPORT, TOAST & CONFETTI
+// ==========================================
+function showReport() {
+  document.getElementById('report-overlay').style.display = 'flex';
+  callGasApi('getReportData').then(rep => {
+    document.getElementById('rep-entries').innerText = rep.entries || 0;
+    document.getElementById('rep-pot').innerText = '£' + (rep.revenueTonight || 0).toFixed(2);
+    document.getElementById('rep-payouts').innerText = '£' + (rep.cashWon || 0).toFixed(2);
+    document.getElementById('rep-carry').innerText = '£' + (rep.carryOver || 0).toFixed(2);
+    const list = (rep.winners || []).map(w =>
+      `<div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.1);"><span>${w.name}</span><span>${w.prize}</span></div>`
+    ).join('');
+    document.getElementById('rep-list').innerHTML = list || 'NO WINNERS YET.';
+  }).catch(() => {});
+}
+function closeReport() { document.getElementById('report-overlay').style.display = 'none'; }
+
+function showToast(msg, isSuccess = true) {
+  const x = document.getElementById('toast-container');
+  x.innerHTML = `<span>${isSuccess ? '✅' : '⚠️'}</span> <span>${msg}</span>`;
+  x.style.borderColor = isSuccess ? '#4ade80' : '#ff5252';
+  x.classList.add('show');
+  setTimeout(() => x.classList.remove('show'), 3600);
+}
+
+const confCanvas = document.getElementById('confetti-canvas');
+const confCtx = confCanvas.getContext('2d');
+let confParts = [], confRunning = false;
+function startConfetti(count = 110) {
+  confCanvas.width = window.innerWidth;
+  confCanvas.height = window.innerHeight;
+  const colors = ['#ffd54f', '#ff5252', '#ffffff', '#4ade80', '#38bdf8'];
+  for (let i = 0; i < count; i++) {
+    confParts.push({
+      x: window.innerWidth / 2 + (Math.random() - 0.5) * 260,
+      y: window.innerHeight * 0.45,
+      vx: (Math.random() - 0.5) * 22,
+      vy: (Math.random() - 0.8) * 22 - 4,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.24,
+      c: colors[Math.floor(Math.random() * colors.length)],
+      w: Math.random() * 14 + 8,
+      h: Math.random() * 8 + 5
+    });
+  }
+  if (!confRunning) { confRunning = true; loopConfetti(); }
+}
+function stopConfetti() { confRunning = false; confParts = []; confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height); }
+function loopConfetti() {
+  if (!confRunning) return;
+  confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+  confParts = confParts.filter(p => p.y < confCanvas.height + 40);
+  confParts.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.42; p.vx *= 0.97; p.rot += p.vrot;
+    confCtx.save(); confCtx.translate(p.x, p.y); confCtx.rotate(p.rot);
+    confCtx.fillStyle = p.c; confCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    confCtx.restore();
+  });
+  if (confParts.length > 0) requestAnimationFrame(loopConfetti);
+  else { confRunning = false; confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height); }
+}
+
+window.__MYM = {
+  onFastBuzzerTap(tap) {
+    if (!tap || !tap.ts) return;
+    if (tap.source === 'HOST') {
+      if (projectorSessionPin && String(tap.pin) === String(projectorSessionPin)) handleHostInput();
+      return;
+    }
+    if (tap.source === 'GUEST') {
+      if (!activeBuzzerCode) return;
+      if (String(tap.code) !== String(activeBuzzerCode)) return;
+      if (appState === 'GAME') handleGameplayTap();
+    }
+  }
+};
+
+// ==========================================
+// BOOTSTRAP ON LOAD
+// ==========================================
+window.onload = function() {
+  fitStage();
+  colorizeTitle('draw-title');
+  colorizeTitle('game-title');
+  setupBuzzerQR();
+  preloadFaceImages();
+  buildBackgroundPatterns();
+
+  const savedPin = sessionStorage.getItem('hostPin');
+  const savedToken = sessionStorage.getItem('sessionToken');
+  const params = new URLSearchParams(window.location.search);
+  const isLocalPreview = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && params.get('preview') === '1';
+
+  if (savedPin || isLocalPreview) {
+    if (savedPin) {
+      projectorSessionPin = savedPin;
+      sessionToken = savedToken;
+    }
+    const gate = document.getElementById('tv-intro-gate');
+    if (gate) gate.style.display = 'none';
+  }
+
+  const directPlayer = params.get('player');
+  const directId = params.get('id') || '';
+  if (directPlayer) {
+    finalWinner = { name: directPlayer, id: directId };
+    document.getElementById('name-display').innerText = directPlayer.toUpperCase();
+    document.getElementById('name-display').classList.add('winner-glow');
+    document.getElementById('raffle-kicker').innerText = '🏆 SELECTED FROM FRIDAY CLUB';
+    const btn = document.getElementById('draw-action-btn');
+    btn.classList.add('btn-go');
+    btn.innerText = '▶ LAUNCH GAME!';
+    document.getElementById('draw-redraw-btn').style.display = 'inline-block';
+  }
+
+  loadPlayersFromCloud();
+  startFirebaseTicketWatch();
+  startRemoteListener();
+  setTimeout(syncCustomAudio, 2000);
+  startDrawBuzzPoller();
+  pushLiveMymState();
+};
+</script>
+
+<!-- ULTRA-LOW-LATENCY WEBSOCKET LISTENER FOR PHONE BUZZER & FAST HOST STOP -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+  const buzzerFbConfig = {
+    databaseURL: "https://make-your-mark-remote-default-rtdb.europe-west1.firebasedatabase.app/"
+  };
+
+  try {
+    const app = initializeApp(buzzerFbConfig, 'mymBuzzerListener');
+    const db = getDatabase(app);
+    let skipInitial = true;
+    onValue(ref(db, 'mymBuzzer/tap'), (snap) => {
+      if (skipInitial) { skipInitial = false; return; }
+      const data = snap.val();
+      if (data && window.__MYM) window.__MYM.onFastBuzzerTap(data);
+    });
+  } catch (e) {
+    console.warn("Fast buzzer channel init warning:", e);
+  }
+</script>
+</body>
+</html>
