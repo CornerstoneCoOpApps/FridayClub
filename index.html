@@ -251,7 +251,7 @@ body.is-spinning #studio-blackout { opacity: 1; }
   pointer-events: none;
 }
 @keyframes headerSheen { 0%, 60% { left: -120%; } 100% { left: 160%; } }
-body.is-spinning .header-box { opacity: 0.35; transform: translateY(-10px) scale(0.95); }
+body.is-spinning .header-box { opacity: 0; transform: translateY(-28px) scale(0.92); pointer-events: none; }
 
 .logo {
   width: 72px; height: 72px;
@@ -399,7 +399,7 @@ body.is-spinning .dashboard-panel { opacity: 0.08; transform: scale(0.96); point
   border-color: #fff;
   box-shadow: 0 0 32px rgba(255, 213, 79, 0.85);
 }
-body.is-spinning #ticket-counter-badge { opacity: 0.22; transform: translateY(-8px) scale(0.92); pointer-events: none; }
+body.is-spinning #ticket-counter-badge { opacity: 0; transform: translateY(-20px) scale(0.9); pointer-events: none; }
 
 /* Tactile Studio Spin Button */
 .arcade-button-container {
@@ -1184,7 +1184,121 @@ const google = {
 };
 
 let spinMusic = new Audio('https://incompetech.com/music/royalty-free/mp3-royaltyfree/Happy%20Happy%20Game%20Show.mp3?v=2');
-spinMusic.loop = true; spinMusic.volume = 0.3;
+spinMusic.preload = 'auto';
+spinMusic.loop = true;
+spinMusic.volume = 0.3;
+try { spinMusic.load(); } catch (e) {}
+Object.values(audioMap).forEach(a => { try { a.preload = 'auto'; } catch (e) {} });
+
+const MAX_TICKETS_PER_PLAYER = 5;
+let spinAudioPrimed = false;
+let fallbackGrooveTimer = null;
+let fallbackGrooveStep = 0;
+
+function primeSpinAudio() {
+  if (spinAudioPrimed) return;
+  spinAudioPrimed = true;
+  initAudio();
+  if (isSpinning) return;
+  try {
+    const prevMuted = spinMusic.muted;
+    spinMusic.muted = true;
+    const p = spinMusic.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        if (!isSpinning) {
+          spinMusic.pause();
+          try { spinMusic.currentTime = 0; } catch (e) {}
+        }
+        spinMusic.muted = prevMuted;
+      }).catch(() => { spinMusic.muted = prevMuted; spinAudioPrimed = false; });
+    } else {
+      spinMusic.muted = prevMuted;
+    }
+  } catch (e) { spinAudioPrimed = false; }
+}
+['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, primeSpinAudio, { once: true, passive: true }));
+
+function startFallbackSpinGroove() {
+  stopFallbackSpinGroove();
+  if (spinMusic.muted || spinMusic.volume <= 0) return;
+  initAudio();
+  if (!audioCtx) return;
+  fallbackGrooveStep = 0;
+  // Crisp upbeat game-show bass + brassy stabs (0ms latency while external MP3 buffers)
+  const bassNotes = [130.81, 164.81, 196.00, 220.00, 196.00, 164.81, 146.83, 196.00];
+  const stabChords = [
+    [261.63, 329.63, 392.00], null, [293.66, 369.99, 440.00], null,
+    [329.63, 392.00, 493.88], null, [293.66, 392.00, 493.88], [329.63, 440.00, 523.25]
+  ];
+  const playBeat = () => {
+    if (!isSpinning || !audioCtx || spinMusic.muted || spinMusic.volume <= 0) return;
+    if (!spinMusic.paused && spinMusic.readyState >= 3 && spinMusic.currentTime > 0.05) {
+      stopFallbackSpinGroove();
+      return;
+    }
+    const now = audioCtx.currentTime;
+    const vol = Math.min(0.22, spinMusic.volume * 0.35);
+    const step = fallbackGrooveStep % bassNotes.length;
+    fallbackGrooveStep++;
+
+    const bass = audioCtx.createOscillator();
+    const bGain = audioCtx.createGain();
+    bass.type = 'triangle';
+    bass.frequency.setValueAtTime(bassNotes[step], now);
+    bGain.gain.setValueAtTime(vol, now);
+    bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    bass.connect(bGain); bGain.connect(audioCtx.destination);
+    bass.start(now); bass.stop(now + 0.17);
+
+    const chord = stabChords[step];
+    if (chord) {
+      chord.forEach(freq => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(vol * 0.22, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.13);
+      });
+    }
+  };
+  playBeat();
+  fallbackGrooveTimer = setInterval(playBeat, 185);
+}
+
+function stopFallbackSpinGroove() {
+  if (fallbackGrooveTimer) {
+    clearInterval(fallbackGrooveTimer);
+    fallbackGrooveTimer = null;
+  }
+}
+
+spinMusic.addEventListener('playing', () => {
+  if (isSpinning) stopFallbackSpinGroove();
+});
+
+function startSpinAudioNow() {
+  initAudio();
+  stopFallbackSpinGroove();
+  if (spinMusic.muted || spinMusic.volume <= 0) return;
+  try { spinMusic.currentTime = 0; } catch (e) {}
+  // If external MP3 is still slow/buffering, kick in instant 0ms game-show groove until MP3 starts!
+  if (spinMusic.readyState < 3) startFallbackSpinGroove();
+  const playPromise = spinMusic.play();
+  if (playPromise && typeof playPromise.catch === 'function') {
+    playPromise.catch(() => {
+      if (isSpinning && !fallbackGrooveTimer) startFallbackSpinGroove();
+    });
+  }
+}
+
+function stopSpinAudio() {
+  stopFallbackSpinGroove();
+  try { spinMusic.pause(); } catch (e) {}
+}
 let players = []; let winningPlayer = null; const ROW_HEIGHT = 90; const COLORS = ['card-blue', 'card-green', 'card-red', 'card-gold'];
 let audioCtx = null; let tickerInterval = null; let isSpinning = false; let particles = []; let confettiLoop = null;
 let knownFirebaseKeys = new Set(); let idleSpinFrame = null; let idleTop = -65; let lastWinningScroll = 0;
@@ -1232,6 +1346,7 @@ function unlockProjectorGate(pin, name) {
     setTimeout(() => gate.style.display = 'none', 1200);
   }
   showToast("WELCOME, " + (name || "HOST").toUpperCase(), true);
+  primeSpinAudio();
   playSoundFX('celebrate');
 }
 
@@ -1276,12 +1391,14 @@ function startRemoteListener() {
             if (cmd.action === 'refreshAudio') syncCustomAudio();
             if (cmd.action === 'toggleMute') {
               spinMusic.muted = !spinMusic.muted;
+              if (spinMusic.muted) stopFallbackSpinGroove();
               showToast(spinMusic.muted ? '🔇 SPIN MUSIC MUTED' : '🔊 SPIN MUSIC UNMUTED', true);
             }
             if (cmd.action.startsWith('setVolume|')) {
               const v = parseFloat(cmd.action.split('|')[1]);
               if (!isNaN(v)) {
                 spinMusic.muted = (v <= 0);
+                if (spinMusic.muted) stopFallbackSpinGroove();
                 spinMusic.volume = Math.max(0, Math.min(1, v));
                 showToast(`🔊 MUSIC VOLUME: ${Math.round(spinMusic.volume * 100)}%`, true);
               }
@@ -2380,7 +2497,6 @@ function openPrizeBox(i) {
 
   currentOpenBox = i;
   gate3D.selectBox(i);
-  playSoundFX('drumroll');
 
   const who = winningPlayer ? `${winningPlayer.name.toUpperCase()} — ` : '';
   setBoxStatus(`${who}BOX ${i} LOCKED IN!`, 'highlight');
@@ -2554,7 +2670,18 @@ window.onload = function() {
     .then(res => res.json())
     .then(data => {
       if (data) {
-        Object.values(data).forEach(p => { if (p.name) players.push({ id: p.id || Date.now(), name: p.name }); });
+        const initCounts = {};
+        Object.entries(data).forEach(([key, p]) => {
+          knownFirebaseKeys.add(key);
+          if (p && p.name) {
+            const normKey = String(p.name).trim().toUpperCase();
+            initCounts[normKey] = (initCounts[normKey] || 0);
+            if (initCounts[normKey] < MAX_TICKETS_PER_PLAYER) {
+              players.push({ id: p.id || Date.now(), name: p.name });
+              initCounts[normKey]++;
+            }
+          }
+        });
         renderStaticList(players);
       } else {
         renderStaticList([]);
@@ -2643,9 +2770,10 @@ function startFirebaseSyncLoop() {
               }
               setTimeout(() => { notif.classList.remove('show'); }, 4000);
             }
-            // Allow up to 4 live tickets per customer (matches Code.gs cap so 2nd/3rd/4th live tickets appear immediately!)
-            let countForPlayer = players.filter(p => p.name === newPlayer.name).length;
-            if (countForPlayer < 4) { players.push({ id: newPlayer.id || Date.now(), name: newPlayer.name }); feedUpdated = true; }
+            // Allow up to MAX_TICKETS_PER_PLAYER (5) live tickets per customer (matches Code.gs cap!)
+            const normName = String(newPlayer.name).trim().toUpperCase();
+            let countForPlayer = players.filter(p => String(p.name || '').trim().toUpperCase() === normName).length;
+            if (countForPlayer < MAX_TICKETS_PER_PLAYER) { players.push({ id: newPlayer.id || Date.now(), name: newPlayer.name }); feedUpdated = true; }
           }
         }
       });
@@ -2676,8 +2804,8 @@ function triggerSpinAction() {
 // ==========================================
 const wheel3D = {
   SLOT_COUNT: 20,
-  RADIUS: 3.42,
-  WIDTH: 4.86,
+  RADIUS: 3.25,
+  WIDTH: 4.66,
   initialized: false,
   isActive: false,
   scene: null,
@@ -2687,6 +2815,7 @@ const wheel3D = {
   drumTex: null,
   drumCanvas: null,
   drumCtx: null,
+  leftFlipperPivot: null,
   flipperPivot: null,
   bulbOddMat: null,
   bulbEvenMat: null,
@@ -2723,9 +2852,9 @@ const wheel3D = {
   flipperAngle: 0,
   flipperVel: 0,
   currentSlots: [],
-  _camPosTarget: new THREE.Vector3(0, 0.28, 13.5),
-  _camLookTarget: new THREE.Vector3(0, -0.18, 0.0),
-  _camLookCur: new THREE.Vector3(0, -0.18, 0.0),
+  _camPosTarget: new THREE.Vector3(0, 0.35, 16.4),
+  _camLookTarget: new THREE.Vector3(0, 0.42, 0.0),
+  _camLookCur: new THREE.Vector3(0, 0.42, 0.0),
 
   init() {
     if (this.initialized) return;
@@ -2756,15 +2885,15 @@ const wheel3D = {
     container.appendChild(this.renderer.domElement);
     this.clock = new THREE.Clock();
 
-    // 3 lightweight studio lights (60fps on Chromebooks!)
-    this.hemiLight = new THREE.HemisphereLight(0xfff5e0, 0x3b080e, 0.96);
+    // 3 warm vintage studio lights (balanced — rich antique brass without harsh blown-out glare!)
+    this.hemiLight = new THREE.HemisphereLight(0xffeed6, 0x2a0509, 0.72);
     this.scene.add(this.hemiLight);
 
-    this.keyLight = new THREE.DirectionalLight(0xffe8b8, 0.94);
-    this.keyLight.position.set(3.5, 6.5, 11);
+    this.keyLight = new THREE.DirectionalLight(0xffe0aa, 0.74);
+    this.keyLight.position.set(3.5, 6.0, 11.5);
     this.scene.add(this.keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x66aaff, 0.44);
+    const rimLight = new THREE.DirectionalLight(0x5588cc, 0.28);
     rimLight.position.set(-7, -1, 4);
     this.scene.add(rimLight);
 
@@ -2784,108 +2913,107 @@ const wheel3D = {
   },
 
   buildStageStandAndWheel() {
-    const brassMat = new THREE.MeshPhongMaterial({ color: 0xf4c430, specular: 0xfff8d6, shininess: 115 });
-    const darkGoldMat = new THREE.MeshPhongMaterial({ color: 0xb8860b, specular: 0xffe082, shininess: 75 });
-    const crimsonStandMat = new THREE.MeshPhongMaterial({ color: 0x6b0b12, specular: 0x441214, shininess: 42 });
-    const darkSocketMat = new THREE.MeshPhongMaterial({ color: 0x1a0808, specular: 0x443322, shininess: 40 });
-    const sideCapMat = new THREE.MeshPhongMaterial({ color: 0x4d070c, specular: 0x331111, shininess: 28 });
-    const chromeMat = new THREE.MeshPhongMaterial({ color: 0xf1f5f9, specular: 0xffffff, shininess: 130 });
-    const redEnamelMat = new THREE.MeshPhongMaterial({ color: 0xe11d2a, specular: 0xffaaaa, shininess: 85 });
+    const brassMat = new THREE.MeshPhongMaterial({ color: 0xcf9b2e, specular: 0x9e7d34, shininess: 32 });
+    const darkGoldMat = new THREE.MeshPhongMaterial({ color: 0x9c6e18, specular: 0x554018, shininess: 16 });
+    const crimsonStandMat = new THREE.MeshPhongMaterial({ color: 0x5b080e, specular: 0x2e0c0f, shininess: 24 });
+    const darkSocketMat = new THREE.MeshPhongMaterial({ color: 0x1a0808, specular: 0x3b2a1c, shininess: 32 });
+    const sideCapMat = new THREE.MeshPhongMaterial({ color: 0x3d060a, specular: 0x220a0c, shininess: 22 });
+    const chromeMat = new THREE.MeshPhongMaterial({ color: 0xe2e8f0, specular: 0xffffff, shininess: 95 });
+    const redEnamelMat = new THREE.MeshPhongMaterial({ color: 0xc81924, specular: 0xffb3b3, shininess: 68 });
 
     // --------------------------------------------------
     // A. FULL UNCLIPPED CIRCULAR STUDIO PEDESTAL
     // --------------------------------------------------
-    const floorY = -3.76;
+    const floorY = -3.72;
     const floorCanvas = document.createElement('canvas');
     floorCanvas.width = 512; floorCanvas.height = 512;
     const fctx = floorCanvas.getContext('2d');
     const fg = fctx.createRadialGradient(256, 256, 20, 256, 256, 252);
-    fg.addColorStop(0, 'rgba(255, 200, 60, 0.34)');
-    fg.addColorStop(0.55, 'rgba(120, 12, 18, 0.32)');
-    fg.addColorStop(0.85, 'rgba(18, 2, 4, 0.10)');
+    fg.addColorStop(0, 'rgba(210, 160, 50, 0.24)');
+    fg.addColorStop(0.55, 'rgba(95, 10, 16, 0.28)');
+    fg.addColorStop(0.85, 'rgba(18, 2, 4, 0.08)');
     fg.addColorStop(1, 'rgba(0, 0, 0, 0)');
     fctx.fillStyle = fg;
     fctx.fillRect(0, 0, 512, 512);
-    fctx.strokeStyle = 'rgba(255, 213, 79, 0.62)';
-    fctx.lineWidth = 6;
+    fctx.strokeStyle = 'rgba(218, 172, 62, 0.48)';
+    fctx.lineWidth = 5;
     fctx.beginPath();
     fctx.arc(256, 256, 198, 0, Math.PI * 2);
     fctx.stroke();
 
     const floorMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(11.6, 11.6),
+      new THREE.PlaneGeometry(11.2, 11.2),
       new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(floorCanvas), transparent: true, depthWrite: false })
     );
     floorMesh.rotation.x = -Math.PI / 2;
     floorMesh.position.y = floorY;
     this.scene.add(floorMesh);
 
-    const baseDisc = new THREE.Mesh(new THREE.CylinderGeometry(3.48, 3.78, 0.26, 42), crimsonStandMat);
-    baseDisc.position.set(0, floorY + 0.13, 0);
-    const baseRing = new THREE.Mesh(new THREE.TorusGeometry(3.58, 0.065, 8, 46), brassMat);
+    const baseDisc = new THREE.Mesh(new THREE.CylinderGeometry(3.46, 3.74, 0.24, 42), crimsonStandMat);
+    baseDisc.position.set(0, floorY + 0.12, 0);
+    const baseRing = new THREE.Mesh(new THREE.TorusGeometry(3.52, 0.058, 8, 46), brassMat);
     baseRing.rotation.x = Math.PI / 2;
-    baseRing.position.set(0, floorY + 0.26, 0);
+    baseRing.position.set(0, floorY + 0.24, 0);
     this.scene.add(baseDisc, baseRing);
 
     // --------------------------------------------------
-    // B. SOLID SCULPTED 3D SIDE WING HOUSINGS (NO FLOATING BULBS!)
+    // B. SOLID SCULPTED 3D SIDE WING HOUSINGS (ZERO OVERLAP / ZERO CLIPPING!)
     // --------------------------------------------------
-    // Build a sleek Price Is Right curved architectural fender in the YZ plane, extruded along X!
-    const outerR = this.RADIUS + 0.42; // 3.84
-    const innerR = this.RADIUS + 0.08;
-    const arcHalf = Math.PI * 0.39;    // +-70 deg covering full front face cleanly
+    const outerR = this.RADIUS + 0.42; // 3.67
+    const arcHalf = Math.PI * 0.355;   // +-64 deg -> stops cleanly above pedestal top (-3.30 > -3.48)
     const cheekShape = new THREE.Shape();
-    // Shape uses (x = Z, y = Y), then rotated +90 deg around Y so local X -> world -Z (wait: rotateY(-PI/2) maps local +X -> world +Z!)
-    // Let's trace rotateY(-PI/2): (x, y, z) -> (-z, y, x). So shape X becomes world +Z, shape Y stays world +Y!
-    const topZ = Math.cos(arcHalf) * outerR;
+    const botZ = Math.cos(-arcHalf) * outerR;
     const topY = Math.sin(arcHalf) * outerR;
-    cheekShape.moveTo(-1.35, floorY + 0.22); // back-bottom foot
-    cheekShape.lineTo(topZ + 0.35, floorY + 0.22); // front-bottom foot
-    // Sweep front outer arc from bottom (-arcHalf) up to top (+arcHalf)
-    const steps = 22;
+    cheekShape.moveTo(-1.25, floorY + 0.22);       // back-bottom foot seated squarely on pedestal
+    cheekShape.lineTo(botZ - 0.04, floorY + 0.22); // front-bottom foot seated cleanly inside base ring
+    const steps = 40;
     for (let i = 0; i <= steps; i++) {
       const a = -arcHalf + (i / steps) * (arcHalf * 2);
       cheekShape.lineTo(Math.cos(a) * outerR, Math.sin(a) * outerR);
     }
-    cheekShape.lineTo(-0.35, topY * 0.92); // sleek angled crown top
-    cheekShape.lineTo(-1.55, 0.35);        // back housing slope
+    cheekShape.lineTo(-0.32, topY * 0.90);
+    cheekShape.lineTo(-1.42, 0.30);
     cheekShape.closePath();
 
-    const cheekDepth = 0.44;
+    const cheekDepth = 0.36;
     const cheekGeo = new THREE.ExtrudeGeometry(cheekShape, {
       depth: cheekDepth,
       bevelEnabled: true,
-      bevelThickness: 0.045,
-      bevelSize: 0.045,
+      bevelThickness: 0.03,
+      bevelSize: 0.03,
       bevelSegments: 2
     });
     cheekGeo.translate(0, 0, -cheekDepth * 0.5);
-    cheekGeo.rotateY(-Math.PI / 2); // Maps shape +X -> world +Z, shape +Y -> world +Y, depth along world X!
+    cheekGeo.rotateY(-Math.PI / 2); // Maps shape +X -> world +Z, shape +Y -> world +Y, depth along world X
 
-    // Gold front trim strip hugging the exact curved front face of each solid side cheek!
+    // Cast-brass outer rim arch: strictly wider in X (0.48 vs 0.42) & strictly outside cheek radius -> ZERO z-fighting!
+    const trimInnerR = outerR - 0.02; // 3.65
+    const trimOuterR = outerR + 0.20; // 3.87
     const trimShape = new THREE.Shape();
     for (let i = 0; i <= steps; i++) {
       const a = -arcHalf + (i / steps) * (arcHalf * 2);
-      const px = Math.cos(a) * (outerR + 0.05);
-      const py = Math.sin(a) * (outerR + 0.05);
+      const px = Math.cos(a) * trimOuterR;
+      const py = Math.sin(a) * trimOuterR;
       if (i === 0) trimShape.moveTo(px, py);
       else trimShape.lineTo(px, py);
     }
     for (let i = steps; i >= 0; i--) {
       const a = -arcHalf + (i / steps) * (arcHalf * 2);
-      trimShape.lineTo(Math.cos(a) * (outerR - 0.34), Math.sin(a) * (outerR - 0.34));
+      trimShape.lineTo(Math.cos(a) * trimInnerR, Math.sin(a) * trimInnerR);
     }
     trimShape.closePath();
-    const trimGeo = new THREE.ExtrudeGeometry(trimShape, { depth: cheekDepth + 0.08, bevelEnabled: false });
-    trimGeo.translate(0, 0, -(cheekDepth + 0.08) * 0.5);
+    const trimDepth = 0.48;
+    const trimGeo = new THREE.ExtrudeGeometry(trimShape, { depth: trimDepth, bevelEnabled: false });
+    trimGeo.translate(0, 0, -trimDepth * 0.5);
     trimGeo.rotateY(-Math.PI / 2);
 
-    const hubGeo = new THREE.CylinderGeometry(0.50, 0.50, 0.58, 20);
+    const hubGeo = new THREE.CylinderGeometry(0.44, 0.44, 0.52, 20);
     hubGeo.rotateZ(Math.PI / 2);
-    const hubCapGeo = new THREE.CylinderGeometry(0.24, 0.28, 0.66, 16);
+    const hubCapGeo = new THREE.CylinderGeometry(0.20, 0.24, 0.60, 16);
     hubCapGeo.rotateZ(Math.PI / 2);
 
-    const sideX = this.WIDTH * 0.5 + 0.34; // 2.77
+    // Clean gap between drum edge (2.35) and side wing inner face (2.77 - 0.24 = 2.53)
+    const sideX = this.WIDTH * 0.5 + 0.44; // 2.77
     [-1, 1].forEach(side => {
       const sx = side * sideX;
       const cheek = new THREE.Mesh(cheekGeo, crimsonStandMat);
@@ -2903,37 +3031,37 @@ const wheel3D = {
       this.scene.add(hub, hubCap);
     });
 
-    // 24 3D Chaser Bulbs PHYSICALLY SEATED IN RECESSED SOCKETS ON THE SOLID SIDE HOUSINGS!
-    const bulbsPerSide = 12;
-    const bulbGeo = new THREE.SphereGeometry(0.082, 10, 8);
-    const socketGeo = new THREE.CylinderGeometry(0.115, 0.125, 0.09, 12);
-    this.bulbOddMat = new THREE.MeshBasicMaterial({ color: 0xfff8cc });
-    this.bulbEvenMat = new THREE.MeshBasicMaterial({ color: 0xb37810 });
+    // 20 Warm Edison Chaser Bulbs seated flush along upper & lower arcs (clean center bay for twin clickers!)
+    const bulbAnglesDeg = [-57, -46, -35, -24, -14, 14, 24, 35, 46, 57];
+    const bulbsPerSide = bulbAnglesDeg.length;
+    const bulbGeo = new THREE.SphereGeometry(0.068, 10, 8);
+    const socketGeo = new THREE.CylinderGeometry(0.095, 0.108, 0.08, 12);
+    this.bulbOddMat = new THREE.MeshBasicMaterial({ color: 0xffe9a3 });
+    this.bulbEvenMat = new THREE.MeshBasicMaterial({ color: 0x5c3a0e });
 
     const socketInst = new THREE.InstancedMesh(socketGeo, darkSocketMat, bulbsPerSide * 2);
     const oddInst = new THREE.InstancedMesh(bulbGeo, this.bulbOddMat, bulbsPerSide);
     const evenInst = new THREE.InstancedMesh(bulbGeo, this.bulbEvenMat, bulbsPerSide);
     const bDummy = new THREE.Object3D();
+    const upVec = new THREE.Vector3(0, 1, 0);
+    const radialNorm = new THREE.Vector3();
     let sIdx = 0, oIdx = 0, eIdx = 0;
-    const bulbR = outerR + 0.05;
+    const bulbSeatR = trimOuterR + 0.015; // 3.885 flush on front of brass arch
 
     [-1, 1].forEach(side => {
       const bx = side * sideX;
       for (let i = 0; i < bulbsPerSide; i++) {
-        const frac = i / (bulbsPerSide - 1);
-        const ang = (frac - 0.5) * (arcHalf * 1.82);
-        const by = Math.sin(ang) * bulbR;
-        const bz = Math.cos(ang) * bulbR;
+        const ang = (bulbAnglesDeg[i] * Math.PI) / 180;
+        radialNorm.set(0, Math.sin(ang), Math.cos(ang)).normalize();
 
-        // Dark socket ring flush against the curved gold trim face
-        bDummy.position.set(bx, by, bz);
-        bDummy.rotation.set(Math.PI / 2 - ang, 0, 0);
+        // Exact radial surface-normal alignment -> zero crooked/buried sockets!
+        bDummy.position.set(bx, radialNorm.y * bulbSeatR, radialNorm.z * bulbSeatR);
+        bDummy.quaternion.setFromUnitVectors(upVec, radialNorm);
         bDummy.updateMatrix();
         socketInst.setMatrixAt(sIdx++, bDummy.matrix);
 
-        // Glowing glass bulb protruding slightly from the socket
-        bDummy.position.set(bx, Math.sin(ang) * (bulbR + 0.065), Math.cos(ang) * (bulbR + 0.065));
-        bDummy.rotation.set(0, 0, 0);
+        bDummy.position.set(bx, radialNorm.y * (bulbSeatR + 0.055), radialNorm.z * (bulbSeatR + 0.055));
+        bDummy.quaternion.identity();
         bDummy.updateMatrix();
         if (i % 2 === 0) oddInst.setMatrixAt(oIdx++, bDummy.matrix);
         else evenInst.setMatrixAt(eIdx++, bDummy.matrix);
@@ -2945,7 +3073,7 @@ const wheel3D = {
     this.scene.add(socketInst, oddInst, evenInst);
 
     // --------------------------------------------------
-    // C. BIGGER SPINNING 3D DRUM & 40 CHROME SIDE PEGS
+    // C. SPINNING 3D DRUM & 40 CHROME SIDE PEGS
     // --------------------------------------------------
     this.drumGroup = new THREE.Group();
     this.scene.add(this.drumGroup);
@@ -2961,14 +3089,14 @@ const wheel3D = {
     cylGeo.rotateZ(-Math.PI / 2);
     const drumMat = new THREE.MeshPhongMaterial({
       map: this.drumTex,
-      specular: 0x161616,
-      shininess: 16
+      specular: 0x101010,
+      shininess: 12
     });
     this.drumGroup.add(new THREE.Mesh(cylGeo, drumMat));
 
-    const rimGeo = new THREE.TorusGeometry(this.RADIUS + 0.02, 0.09, 10, 48);
+    const rimGeo = new THREE.TorusGeometry(this.RADIUS + 0.02, 0.075, 10, 48);
     rimGeo.rotateY(Math.PI / 2);
-    const capGeo = new THREE.CylinderGeometry(this.RADIUS - 0.02, this.RADIUS - 0.02, 0.08, 36);
+    const capGeo = new THREE.CylinderGeometry(this.RADIUS - 0.02, this.RADIUS - 0.02, 0.06, 36);
     capGeo.rotateZ(Math.PI / 2);
 
     [-1, 1].forEach(side => {
@@ -2981,7 +3109,7 @@ const wheel3D = {
       this.drumGroup.add(cap);
     });
 
-    const pegGeo = new THREE.CylinderGeometry(0.052, 0.062, 0.30, 10);
+    const pegGeo = new THREE.CylinderGeometry(0.048, 0.056, 0.26, 10);
     const pegInst = new THREE.InstancedMesh(pegGeo, chromeMat, this.SLOT_COUNT * 2);
     const dummy = new THREE.Object3D();
     const slotRad = (Math.PI * 2) / this.SLOT_COUNT;
@@ -2989,10 +3117,10 @@ const wheel3D = {
 
     for (let k = 0; k < this.SLOT_COUNT; k++) {
       const theta = k * slotRad;
-      const py = -Math.sin(theta) * (this.RADIUS + 0.12);
-      const pz = Math.cos(theta) * (this.RADIUS + 0.12);
+      const py = -Math.sin(theta) * (this.RADIUS + 0.10);
+      const pz = Math.cos(theta) * (this.RADIUS + 0.10);
       [-1, 1].forEach(side => {
-        dummy.position.set(side * (this.WIDTH * 0.5 - 0.12), py, pz);
+        dummy.position.set(side * (this.WIDTH * 0.5 - 0.14), py, pz);
         dummy.rotation.set(Math.PI / 2 - theta, 0, 0);
         dummy.updateMatrix();
         pegInst.setMatrixAt(pIdx++, dummy.matrix);
@@ -3002,40 +3130,48 @@ const wheel3D = {
     this.drumGroup.add(pegInst);
 
     // --------------------------------------------------
-    // D. TWIN 3D SELECTOR POINTERS MOUNTED DIRECTLY TO THE SIDE HOUSINGS
+    // D. TWIN SYMMETRICAL 3D SPRING-LOADED CLICKERS (BOTH FLICK IN SYNC, ZERO CLIPPING!)
     // --------------------------------------------------
-    const ptrConeGeo = new THREE.ConeGeometry(0.22, 0.56, 4);
-    const tipMat = new THREE.MeshPhongMaterial({ color: 0xf4c430, specular: 0xffffff, shininess: 130 });
+    const ptrConeGeo = new THREE.ConeGeometry(0.155, 0.40, 4);
+    const tipMat = new THREE.MeshPhongMaterial({ color: 0xe6b843, specular: 0xfff5cc, shininess: 85 });
     this.winRailMat = tipMat;
 
-    // Left mounted gold & crimson pointer
-    const leftBracket = new THREE.Group();
-    leftBracket.position.set(-sideX, 0, outerR + 0.04);
-    const leftMount = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.22, 0.24, 14), brassMat);
-    leftMount.rotation.x = Math.PI / 2;
-    const leftArrow = new THREE.Mesh(ptrConeGeo, redEnamelMat);
-    leftArrow.rotation.z = -Math.PI / 2;
-    leftArrow.position.set(0.34, 0, -0.14);
-    const leftTip = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.26, 4), tipMat);
-    leftTip.rotation.z = -Math.PI / 2;
-    leftTip.position.set(0.54, 0, -0.14);
-    leftBracket.add(leftMount, leftArrow, leftTip);
-    this.scene.add(leftBracket);
+    // Pivot sits cleanly on front of side arch (z=3.84); arm steps cleanly in front of rim (3.345) & pegs (3.48) at z=3.56!
+    const pivotZ = trimOuterR - 0.02; // 3.85
+    const armLocalZ = -0.27;          // world z = 3.58 -> 0.10 clear in front of pegs, 0.23 clear of drum rim!
 
-    // Right spring-loaded 3D flipper clapper mounted cleanly to the right side wing
-    this.flipperPivot = new THREE.Group();
-    this.flipperPivot.position.set(sideX, 0, outerR + 0.04);
-    this.scene.add(this.flipperPivot);
+    const buildClicker = (sideSign) => {
+      // sideSign = -1 for left (points +X), +1 for right (points -X)
+      const inward = -sideSign;
+      const pivot = new THREE.Group();
+      pivot.position.set(sideSign * sideX, 0, pivotZ);
 
-    const flipperMount = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.22, 0.24, 14), brassMat);
-    flipperMount.rotation.x = Math.PI / 2;
-    const flipperArm = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.17, 0.11), redEnamelMat);
-    flipperArm.position.set(-0.24, 0, -0.14);
-    const flipperTip = new THREE.Mesh(ptrConeGeo, tipMat);
-    flipperTip.rotation.z = Math.PI / 2;
-    flipperTip.scale.set(0.84, 0.74, 0.84);
-    flipperTip.position.set(-0.54, 0, -0.14);
-    this.flipperPivot.add(flipperMount, flipperArm, flipperTip);
+      // Compact brass pivot collar seated cleanly on the center bay of the arch
+      const mount = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.20, 16), brassMat);
+      mount.rotation.x = Math.PI / 2;
+      const capPin = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.24, 12), chromeMat);
+      capPin.rotation.x = Math.PI / 2;
+
+      // Short angled neck stepping from pivot (z=3.85) to arm plane (z=3.58)
+      const neck = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.13, 0.30), darkGoldMat);
+      neck.position.set(inward * 0.08, 0, armLocalZ * 0.5);
+
+      // Sleek crimson clapper arm
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.13, 0.09), redEnamelMat);
+      arm.position.set(inward * 0.26, 0, armLocalZ);
+
+      // Tapered antique-gold arrowhead tip framing the winning slot
+      const tip = new THREE.Mesh(ptrConeGeo, tipMat);
+      tip.rotation.z = inward > 0 ? -Math.PI / 2 : Math.PI / 2;
+      tip.position.set(inward * 0.56, 0, armLocalZ);
+
+      pivot.add(mount, capPin, neck, arm, tip);
+      this.scene.add(pivot);
+      return pivot;
+    };
+
+    this.leftFlipperPivot = buildClicker(-1);
+    this.flipperPivot = buildClicker(1);
   },
 
   // Fast single-slot painter (<0.08ms) so ALL 66+ tickets stream seamlessly onto hidden back panels!
@@ -3048,10 +3184,10 @@ const wheel3D = {
     const sx = k * slotW;
 
     const palettes = [
-      { top: '#2563eb', mid: '#1d4ed8', bot: '#10286b', text: '#ffffff', shadow: 'rgba(0,0,0,0.85)' },
-      { top: '#16a34a', mid: '#15803d', bot: '#0a4320', text: '#ffffff', shadow: 'rgba(0,0,0,0.85)' },
-      { top: '#dc2626', mid: '#b91c1c', bot: '#690c12', text: '#ffffff', shadow: 'rgba(0,0,0,0.85)' },
-      { top: '#ffe082', mid: '#f5b301', bot: '#b27800', text: '#160902', shadow: 'rgba(255,255,255,0.55)' }
+      { top: '#1e4ea8', mid: '#173c85', bot: '#0c204d', text: '#ffffff', shadow: 'rgba(0,0,0,0.85)' },
+      { top: '#15803d', mid: '#126932', bot: '#083619', text: '#ffffff', shadow: 'rgba(0,0,0,0.85)' },
+      { top: '#b91c1c', mid: '#991b1b', bot: '#560b0f', text: '#ffffff', shadow: 'rgba(0,0,0,0.85)' },
+      { top: '#e9c05c', mid: '#d49a24', bot: '#8c5e08', text: '#160902', shadow: 'rgba(255,255,255,0.45)' }
     ];
     const pal = highlight
       ? { top: '#fffbeb', mid: '#ffd54f', bot: '#e69500', text: '#160902', shadow: 'rgba(255,255,255,0.85)' }
@@ -3278,12 +3414,12 @@ const wheel3D = {
     const t = this.clock.elapsedTime;
     const slotRad = (Math.PI * 2) / this.SLOT_COUNT;
 
-    // 1. Update wheel rotation & cinematic full-screen camera
+    // 1. Update wheel rotation & balanced broadcast camera framing (never clips header or bottom!)
     if (this.mode === 'idle') {
       if (this.idleKick > 0) this.idleKick = Math.max(0, this.idleKick - dt * 1.8);
       this.rotX += dt * (0.34 + this.idleKick);
-      this._camPosTarget.set(0.0, 0.28, 13.5);
-      this._camLookTarget.set(0, -0.18, 0.0);
+      this._camPosTarget.set(0.0, 0.35, 16.4);
+      this._camLookTarget.set(0, 0.42, 0.0);
 
       // Stream EVERY ticket in play across the drum during idle!
       const curPeg = Math.floor(this.rotX / slotRad);
@@ -3298,13 +3434,13 @@ const wheel3D = {
       const eased = 1 - Math.pow(1 - p, 2.35);
       this.rotX = this.spinStartRot + (this.spinTargetRot - this.spinStartRot) * eased;
 
-      // Dynamic 3D broadcast camera: zooms closer & tilts to show off the big wheel, then centers tightly!
+      // Dynamic 3D broadcast camera: dramatic zoom without crowding header or cutting off pedestal!
       if (p < 0.72) {
-        this._camPosTarget.set(1.55, 0.35, 11.4);
-        this._camLookTarget.set(0.05, -0.05, 0.25);
+        this._camPosTarget.set(1.25, 0.22, 13.4);
+        this._camLookTarget.set(0.04, -0.04, 0.20);
       } else {
-        this._camPosTarget.set(0.0, 0.06, 10.6);
-        this._camLookTarget.set(0, 0.0, 0.35);
+        this._camPosTarget.set(0.0, 0.06, 12.6);
+        this._camLookTarget.set(0, 0.0, 0.25);
       }
 
       const pegIndex = Math.floor(this.rotX / slotRad);
@@ -3335,8 +3471,8 @@ const wheel3D = {
       const p = Math.min(this.spinElapsed / this.spinDuration, 1);
       const eased = 1 - Math.pow(1 - p, 2);
       this.rotX = this.spinStartRot + (this.spinTargetRot - this.spinStartRot) * eased;
-      this._camPosTarget.set(0.55, 0.08, 10.5);
-      this._camLookTarget.set(0, 0, 0.35);
+      this._camPosTarget.set(0.45, 0.06, 12.4);
+      this._camLookTarget.set(0, 0, 0.25);
       const pegIndex = Math.floor(this.rotX / slotRad);
       if (pegIndex !== this.lastPegIndex) {
         this.lastPegIndex = pegIndex;
@@ -3348,8 +3484,8 @@ const wheel3D = {
       const p = Math.min(this.spinElapsed / this.spinDuration, 1);
       const eased = 1 - Math.pow(1 - p, 2.3);
       this.rotX = this.spinStartRot + (this.spinTargetRot - this.spinStartRot) * eased;
-      this._camPosTarget.set(0.0, 0.04, 10.2);
-      this._camLookTarget.set(0, 0, 0.40);
+      this._camPosTarget.set(0.0, 0.04, 12.0);
+      this._camLookTarget.set(0, 0, 0.30);
       const pegIndex = Math.floor(this.rotX / slotRad);
       if (pegIndex !== this.lastPegIndex) {
         this.lastPegIndex = pegIndex;
@@ -3366,37 +3502,38 @@ const wheel3D = {
         if (cb) cb();
       }
     } else {
-      this._camPosTarget.set(0.0, 0.08, 10.8);
-      this._camLookTarget.set(0, -0.02, 0.30);
+      this._camPosTarget.set(0.0, 0.08, 12.8);
+      this._camLookTarget.set(0, -0.02, 0.22);
     }
 
     this.drumGroup.rotation.x = this.rotX;
 
-    // 2. Live Winner Tension Spotlight lighting modulation
-    const targetHemi = this.mode === 'stopped' ? 0.62 : (this.mode === 'spinning' ? 0.85 : 0.96);
-    const targetKey = this.mode === 'stopped' ? (1.28 + Math.sin(t * 9) * 0.14) : 0.94;
+    // 2. Warm Vintage Spotlight modulation (rich without harsh overexposure)
+    const targetHemi = this.mode === 'stopped' ? 0.54 : (this.mode === 'spinning' ? 0.68 : 0.72);
+    const targetKey = this.mode === 'stopped' ? (1.02 + Math.sin(t * 9) * 0.10) : 0.74;
     if (this.hemiLight) this.hemiLight.intensity += (targetHemi - this.hemiLight.intensity) * 0.1;
     if (this.keyLight) this.keyLight.intensity += (targetKey - this.keyLight.intensity) * 0.1;
 
-    // 3. Spring-damper physics on the right 3D flipper clapper
+    // 3. Synchronized spring-damper physics on BOTH left & right 3D clickers!
     const stiffness = 195;
     const damping = 15;
     const accel = -stiffness * this.flipperAngle - damping * this.flipperVel;
     this.flipperVel += accel * dt;
     this.flipperAngle += this.flipperVel * dt;
-    this.flipperAngle = Math.max(-0.55, Math.min(0.62, this.flipperAngle));
+    this.flipperAngle = Math.max(-0.52, Math.min(0.58, this.flipperAngle));
     if (this.flipperPivot) this.flipperPivot.rotation.z = this.flipperAngle;
+    if (this.leftFlipperPivot) this.leftFlipperPivot.rotation.z = -this.flipperAngle;
 
-    // 4. 3D Chaser Bulb alternation & pointer flash
+    // 4. Warm Edison Chaser Bulb alternation & pointer flash
     const chaseSpeed = (this.mode === 'spinning' || this.mode === 'var_play') ? 15 : (this.mode === 'stopped' ? 11 : 2.8);
     const phase = Math.sin(t * chaseSpeed) >= 0;
     if (this.bulbOddMat && this.bulbEvenMat) {
-      this.bulbOddMat.color.setHex(phase ? 0xfff8cc : 0xb37810);
-      this.bulbEvenMat.color.setHex(phase ? 0xb37810 : 0xfff8cc);
+      this.bulbOddMat.color.setHex(phase ? 0xffe9a3 : 0x5c3a0e);
+      this.bulbEvenMat.color.setHex(phase ? 0x5c3a0e : 0xffe9a3);
     }
     if (this.winRailMat) {
       this.clickFlash = Math.max(0, this.clickFlash - dt * 5.0);
-      this.winRailMat.color.setHex(this.clickFlash > 0.35 ? 0xffffff : 0xf4c430);
+      this.winRailMat.color.setHex(this.clickFlash > 0.35 ? 0xfff8dc : 0xe6b843);
     }
 
     // 5. Smooth broadcast camera easing
@@ -3487,7 +3624,7 @@ function spinWheel() {
   if (players.length === 0) return alert("No players entered yet!");
   isSpinning = true;
   document.body.classList.add('is-spinning');
-  initAudio(); spinMusic.currentTime = 0; spinMusic.play().catch(() => {});
+  startSpinAudioNow();
   document.body.classList.remove('winner-mode');
   document.getElementById('spin-btn').disabled = true;
 
@@ -3564,7 +3701,7 @@ function openBoxFromWinner() {
 }
 
 function showWinner(player) {
-  spinMusic.pause(); document.body.classList.remove('is-spinning'); document.body.classList.add('winner-mode');
+  stopSpinAudio(); document.body.classList.remove('is-spinning'); document.body.classList.add('winner-mode');
   playWinSound(); document.getElementById('global-dimmer').style.display = 'block'; startConfetti();
   document.getElementById('winner-overlay').style.display = 'flex';
   document.getElementById('winner-name').innerText = player.name;
@@ -3660,7 +3797,7 @@ function sendPrize(type, pinOverride) {
 }
 
 function closeGameReset() {
-  spinMusic.pause(); document.body.classList.remove('winner-mode');
+  stopSpinAudio(); document.body.classList.remove('winner-mode');
   document.getElementById('global-dimmer').style.display = 'none';
   document.getElementById('winner-overlay').style.display = 'none';
   const btn = document.getElementById('spin-btn'); btn.disabled = true;
