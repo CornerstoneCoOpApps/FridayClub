@@ -124,9 +124,12 @@ body, html { margin: 0; padding: 0; background: linear-gradient(135deg, var(--bg
 </div>
 
 <div id="remote-prize-panel" style="display:none; background:var(--btn-bg); padding:15px; border-radius:12px; border:2px solid var(--accent-gold); box-shadow: 0 5px 15px rgba(0,0,0,0.8);">
-<h3 style="margin:0 0 5px 0; color:var(--accent-gold); text-align:center; font-size:1.2em;">BOX <span id="r-box-display"></span> SELECTED</h3>
-<div id="r-box-peek" style="text-align:center; color:#aaa; font-size:0.9em; margin-bottom:15px; font-style:italic;">📦 Vault: [Empty]</div>
-<button onclick="fireCommand('box', 'autoReveal')" style="width:100%; background:var(--accent-gold); color:#000; padding:12px; border:none; border-radius:8px; font-family:'Oswald'; font-size:1.1em; font-weight:bold; cursor:pointer; margin-bottom:15px;">✨ AUTO-REVEAL VAULT PRIZE</button>
+<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+  <h3 style="margin:0; color:var(--accent-gold); font-size:1.25em;">BOX <span id="r-box-display"></span> SELECTED</h3>
+  <button onclick="deselectRemoteBox()" style="background:#2a2a2a; color:#fff; border:1px solid #555; border-radius:6px; padding:6px 12px; font-family:'Oswald'; font-size:0.85em; letter-spacing:1px; cursor:pointer;">↩️ ZOOM OUT</button>
+</div>
+<div id="r-box-peek" style="text-align:center; color:#aaa; font-size:0.95em; margin-bottom:14px; font-style:italic;">📦 Vault: [Empty]</div>
+<button onclick="autoRevealRemoteBox()" style="width:100%; background:var(--accent-gold); color:#000; padding:12px; border:none; border-radius:8px; font-family:'Oswald'; font-size:1.1em; font-weight:bold; cursor:pointer; margin-bottom:15px;">✨ AUTO-REVEAL VAULT PRIZE</button>
 <div style="border-top:1px dashed #333; padding-top:15px;">
 <div style="color:#aaa; font-size:0.85em; margin-bottom:5px; text-transform:uppercase;">Or Enter Manually:</div>
 <input type="text" id="r-prize-input" class="game-theme-input" placeholder="e.g. £50 Cash">
@@ -363,58 +366,126 @@ const t = document.getElementById('toast'); t.innerText = msg; t.classList.add('
 setTimeout(() => t.classList.remove('show'), 2000);
 }
 
-function openBoxStage() { fireCommand('stage', 'toggleBox'); document.getElementById('box-stage-screen').style.display = 'flex'; }
-function closeBoxStage() { fireCommand('stage', 'toggleBox'); document.getElementById('box-stage-screen').style.display = 'none'; }
+let openedCache = {};
+let activeRemoteBox = null;
+
+function openBoxStage() {
+    fireCommand('stage', 'openBox');
+    document.getElementById('box-stage-screen').style.display = 'flex';
+    refreshRemoteBoxKeypad();
+}
+function closeBoxStage() {
+    activeRemoteBox = null;
+    document.getElementById('remote-prize-panel').style.display = 'none';
+    fireCommand('stage', 'closeBox');
+    document.getElementById('box-stage-screen').style.display = 'none';
+}
+
+function refreshRemoteBoxKeypad() {
+    for (let i = 1; i <= 15; i++) {
+        const btn = document.getElementById('r-btn-' + i);
+        if (!btn) continue;
+        if (openedCache && openedCache[i]) {
+            btn.style.background = '#090909';
+            btn.style.borderColor = '#2a2a2a';
+            btn.style.color = '#555';
+            btn.innerText = i + ' ✓';
+        } else if (activeRemoteBox === i) {
+            btn.style.background = 'rgba(255, 215, 0, 0.18)';
+            btn.style.borderColor = '#ffd700';
+            btn.style.color = '#ffd700';
+            btn.innerText = String(i);
+        } else {
+            btn.style.background = '#1a1a1a';
+            btn.style.borderColor = '#333';
+            btn.style.color = '#fff';
+            btn.innerText = String(i);
+        }
+    }
+}
 
 function clearBoxBoard() {
     if(confirm("Wipe all opened boxes from the projector screen?")) {
+        openedCache = {};
+        activeRemoteBox = null;
         fireCommand('box', 'clearBoard');
-        for(let i=1; i<=15; i++) {
-            document.getElementById('r-btn-'+i).style.background = '#1a1a1a';
-            document.getElementById('r-btn-'+i).style.borderColor = '#333';
-        }
+        refreshRemoteBoxKeypad();
         document.getElementById('remote-prize-panel').style.display = 'none';
     }
 }
 
-let activeRemoteBox = null;
 function selectRemoteBox(boxNum) {
-if (navigator.vibrate) navigator.vibrate(30);
-activeRemoteBox = boxNum;
-for(let i=1; i<=15; i++) document.getElementById('r-btn-'+i).style.borderColor = '#333';
-document.getElementById('r-btn-'+boxNum).style.borderColor = '#ffd700';
-document.getElementById('r-box-display').innerText = boxNum;
+    if (openedCache && openedCache[boxNum]) {
+        showToast(`BOX ${boxNum} ALREADY OPENED`);
+        return;
+    }
+    if (activeRemoteBox === boxNum) {
+        deselectRemoteBox();
+        return;
+    }
+    if (navigator.vibrate) navigator.vibrate(30);
+    activeRemoteBox = boxNum;
+    refreshRemoteBoxKeypad();
+    document.getElementById('r-box-display').innerText = boxNum;
 
-let peekText = "📦 Vault: [ Empty ]";
-if (prefilledCache[boxNum]) {
-    let t = typeof prefilledCache[boxNum] === 'object' ? prefilledCache[boxNum].text : prefilledCache[boxNum];
-    peekText = `📦 Vault: [ ${t} ]`;
+    let peekText = "📦 Vault: [ Empty ]";
+    if (prefilledCache[boxNum]) {
+        let t = typeof prefilledCache[boxNum] === 'object' ? prefilledCache[boxNum].text : prefilledCache[boxNum];
+        peekText = `📦 Vault: [ ${t} ]`;
+    }
+    document.getElementById('r-box-peek').innerText = peekText;
+    document.getElementById('r-box-peek').style.color = prefilledCache[boxNum] ? '#ffd700' : '#888';
+
+    document.getElementById('remote-prize-panel').style.display = 'block';
+    document.getElementById('r-prize-input').value = "";
+    document.getElementById('master-prize-input').value = "";
+    fireCommand('box', 'select|' + boxNum);
 }
-document.getElementById('r-box-peek').innerText = peekText;
-document.getElementById('r-box-peek').style.color = prefilledCache[boxNum] ? '#ffd700' : '#888';
 
-document.getElementById('remote-prize-panel').style.display = 'block';
-document.getElementById('master-prize-input').value = ""; // Clear main input just in case
-fireCommand('box', 'select|' + boxNum); 
+function deselectRemoteBox() {
+    if (navigator.vibrate) navigator.vibrate(20);
+    activeRemoteBox = null;
+    refreshRemoteBoxKeypad();
+    document.getElementById('remote-prize-panel').style.display = 'none';
+    fireCommand('box', 'deselect');
+}
+
+function autoRevealRemoteBox() {
+    if (!activeRemoteBox) return;
+    if (!prefilledCache[activeRemoteBox]) {
+        showToast("NO VAULT PRIZE SET — ENTER MANUALLY");
+        return;
+    }
+    const revealedBox = activeRemoteBox;
+    const val = prefilledCache[revealedBox];
+    openedCache[revealedBox] = typeof val === 'object' ? val.text : val;
+    fireCommand('box', 'autoReveal', { boxNum: revealedBox });
+    activeRemoteBox = null;
+    document.getElementById('remote-prize-panel').style.display = 'none';
+    refreshRemoteBoxKeypad();
 }
 
 function sendRemoteBoxPrize(type) {
-const desc = document.getElementById('r-prize-input').value.trim();
-if (!desc) { alert("Type a prize first!"); return; }
-if (navigator.vibrate) navigator.vibrate(50);
+    const desc = document.getElementById('r-prize-input').value.trim();
+    if (!desc) { alert("Type a prize first!"); return; }
+    if (!activeRemoteBox) return;
+    if (navigator.vibrate) navigator.vibrate(50);
 
-// 🔥 Fix Box Prize Context!
-let finalType = type;
-if (type === 'CASH') {
-    if (activeGameContext === 'md') finalType = 'MEMBERS_CASH';
-    else finalType = 'PHYSICAL_CASH';
-}
+    let finalType = type;
+    if (type === 'CASH') {
+        if (activeGameContext === 'md') finalType = 'MEMBERS_CASH';
+        else finalType = 'PHYSICAL_CASH';
+    }
 
-const payload = { desc: desc, isCash: (finalType === 'MEMBERS_CASH' || finalType === 'PHYSICAL_CASH' || finalType === 'CASH'), isPint: (type === 'PINT') };
-fireCommand('box', 'manualAward', payload);
+    const revealedBox = activeRemoteBox;
+    openedCache[revealedBox] = desc;
+    const payload = { boxNum: revealedBox, desc: desc, isCash: (finalType === 'MEMBERS_CASH' || finalType === 'PHYSICAL_CASH' || finalType === 'CASH'), isPint: (type === 'PINT') };
+    fireCommand('box', 'manualAward', payload);
 
-document.getElementById('remote-prize-panel').style.display = 'none';
-document.getElementById('r-btn-'+activeRemoteBox).style.background = '#000'; 
+    activeRemoteBox = null;
+    document.getElementById('r-prize-input').value = "";
+    document.getElementById('remote-prize-panel').style.display = 'none';
+    refreshRemoteBoxKeypad();
 }
 
 let prefilledCache = {};
@@ -496,6 +567,11 @@ function startRemoteSync() {
             fetch(FB_BASE_URL + "customAudioMeta.json").then(r => r.json()).catch(() => null)
         ]).then(([boxesData, adminData, customAudioMeta]) => {
             let cloud = { boxes: boxesData || null, admin: adminData || null, customAudio: customAudioMeta || null };
+
+            if (cloud.boxes) {
+                openedCache = cloud.boxes.opened || {};
+                refreshRemoteBoxKeypad();
+            }
 
             if (cloud.boxes && cloud.boxes.prefilled) {
                 prefilledCache = cloud.boxes.prefilled;
