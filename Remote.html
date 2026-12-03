@@ -675,7 +675,7 @@ function startRemoteSync() {
 
 function dismissWheelWinner() { document.getElementById('adaptive-winner-overlay').style.display = 'none'; fireCommand('stage', 'resetWheel'); }
 
-function transitionToBoxStage() { document.getElementById('adaptive-winner-overlay').style.display = 'none'; fireCommand('stage', 'resetWheel'); setTimeout(() => { openBoxStage(); }, 500); }
+function transitionToBoxStage() { document.getElementById('adaptive-winner-overlay').style.display = 'none'; fireCommand('stage', 'resetWheel'); setTimeout(() => { openBoxStage(); }, 120); }
 
 function triggerVARFromWinner() {
 fireCommand('stage', 'triggerVAR');
