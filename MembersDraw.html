@@ -16,12 +16,13 @@
       * { box-sizing: border-box; }
 
       body {
-        background:
-          radial-gradient(ellipse 80% 60% at 50% 18%, rgba(165, 22, 30, 0.58) 0%, transparent 65%),
-          radial-gradient(ellipse 68% 58% at 50% 55%, rgba(110, 10, 18, 0.72) 0%, rgba(28, 3, 6, 0.96) 72%, #0a0102 100%),
-          repeating-linear-gradient(45deg, rgba(255, 213, 79, 0.025) 0px, rgba(255, 213, 79, 0.025) 1px, transparent 1px, transparent 22px),
-          repeating-linear-gradient(-45deg, rgba(255, 213, 79, 0.025) 0px, rgba(255, 213, 79, 0.025) 1px, transparent 1px, transparent 22px),
-          var(--bg-base);
+        background-color: #3d0204;
+        background-image:
+          radial-gradient(ellipse 75% 65% at 50% 45%, rgba(125, 10, 14, 0.35) 0%, rgba(16, 1, 2, 0.88) 100%),
+          radial-gradient(rgba(255, 179, 0, 0.28) 15%, transparent 17%),
+          radial-gradient(rgba(255, 153, 0, 0.22) 14%, transparent 16%);
+        background-size: 100% 100%, 32px 32px, 16px 16px;
+        background-position: 0 0, 0 0, 16px 16px;
         font-family: 'Oswald', sans-serif;
         color: #fff;
         display: flex;
@@ -35,13 +36,17 @@
       }
 
       /* ==========================================
-         VIBRANT TV INTRO GATE
+         VINTAGE ARCADE TV INTRO GATE
          ========================================== */
       #tv-intro-gate {
         position: fixed; inset: 0;
-        background:
-          radial-gradient(ellipse 70% 55% at 50% 30%, rgba(165, 22, 30, 0.65) 0%, rgba(28, 3, 6, 0.96) 70%, #090102 100%),
-          var(--bg-base);
+        background-color: #420204;
+        background-image:
+          radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0.15) 18%, rgba(0, 0, 0, 0.90) 100%),
+          radial-gradient(rgba(255, 179, 0, 0.34) 15%, transparent 17%),
+          radial-gradient(rgba(255, 153, 0, 0.24) 14%, transparent 16%);
+        background-size: 100% 100%, 32px 32px, 16px 16px;
+        background-position: 0 0, 0 0, 16px 16px;
         z-index: 100000;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
         transition: opacity 0.9s cubic-bezier(0.25, 1, 0.5, 1), transform 0.9s cubic-bezier(0.25, 1, 0.5, 1);
@@ -179,7 +184,7 @@
       .rollover-controls button:active { transform: translateY(2px); box-shadow: none; }
 
       /* ==========================================
-         MAIN ARCADE CABINET & PERIMETER BOARD
+         MAIN VINTAGE ARCADE CABINET & PERIMETER BOARD
          ========================================== */
       #game-container {
         display: grid;
@@ -190,17 +195,16 @@
         aspect-ratio: 4 / 3;
         max-height: 79vh;
         margin-top: 8px;
-        background: linear-gradient(160deg, #2d120c 0%, #140605 100%);
-        padding: 18px;
-        border-radius: 26px;
-        border: 4px solid var(--accent-gold);
+        background: linear-gradient(180deg, #240303 0%, #140101 100%);
+        padding: 16px;
+        border-radius: 24px;
+        border: 7px solid #b71c1c;
         box-shadow:
-          0 0 0 6px #180604,
-          0 0 0 9px rgba(197, 143, 23, 0.45),
-          0 32px 85px rgba(0, 0, 0, 0.92),
-          0 0 55px rgba(255, 213, 79, 0.22),
-          inset 0 2px 6px rgba(255, 255, 255, 0.16),
-          inset 0 -10px 26px rgba(0, 0, 0, 0.85);
+          0 0 0 3px var(--accent-gold),
+          0 0 0 7px #160402,
+          0 30px 80px rgba(0, 0, 0, 0.92),
+          0 0 55px rgba(255, 180, 0, 0.22),
+          inset 0 0 28px rgba(0, 0, 0, 0.9);
         transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease-out;
       }
       body.intro-mode #game-container { transform: scale(0.86) translateY(40px); opacity: 0; }
@@ -209,15 +213,16 @@
         grid-column: 2 / span 4;
         grid-row: 2 / span 3;
         background:
-          radial-gradient(ellipse 75% 65% at 50% 35%, #d32f2f 0%, #8e0f15 58%, #4a0509 100%);
-        border: 5px solid var(--accent-gold);
-        border-radius: 18px;
+          radial-gradient(ellipse 75% 65% at 50% 32%, #e02020 0%, #990808 58%, #4d0305 100%);
+        border: 6px solid #ffcc00;
+        border-radius: 16px;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
         text-align: center;
         box-shadow:
-          0 0 28px rgba(255, 213, 79, 0.28),
-          inset 0 0 55px rgba(0, 0, 0, 0.65),
-          inset 0 2px 0 rgba(255, 255, 255, 0.28);
+          0 0 0 2px #400,
+          0 0 28px rgba(255, 204, 0, 0.28),
+          inset 0 0 52px rgba(40, 0, 0, 0.72),
+          inset 0 2px 0 rgba(255, 255, 255, 0.3);
         z-index: 2; overflow: hidden; position: relative;
       }
       #normal-stage-content {
@@ -284,108 +289,143 @@
         display: none;
       }
 
-      /* WINNER POP-UP STAGE INSIDE CENTER */
+      /* WINNER POP-UP STAGE (TIDIED 3-TAB CONSOLE) */
       #winner-stage {
         position: absolute; inset: 0;
-        background:
-          radial-gradient(circle at 50% 25%, #fff0a8 0%, #ffd54f 45%, #e69500 100%);
+        background: radial-gradient(circle at 50% 20%, #fff0a0 0%, #ffd54f 45%, #d98a00 100%);
         display: flex; flex-direction: column; align-items: center; justify-content: center;
-        z-index: 10; opacity: 0; pointer-events: none; transform: scale(0.86);
-        transition: all 0.42s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        padding: 14px 18px;
+        z-index: 10; opacity: 0; pointer-events: none; transform: scale(0.88);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        padding: 12px 18px;
       }
       #winner-stage.pop-up-active { opacity: 1; pointer-events: all; transform: scale(1); }
       .winner-title-small {
-        font-family: 'Bowlby One SC', cursive; font-size: clamp(1.3rem, 2.2vw, 2.1rem);
-        color: #5e070c; margin-bottom: 2px; flex-shrink: 0; line-height: 1; letter-spacing: 3px;
+        font-family: 'Bowlby One SC', cursive; font-size: clamp(1.1rem, 1.8vw, 1.65rem);
+        color: #6b080d; margin-bottom: 2px; flex-shrink: 0; line-height: 1; letter-spacing: 3px;
       }
       #winner-name-container {
         width: 96%; display: flex; justify-content: center; align-items: center;
-        margin-bottom: 10px; flex-shrink: 0; min-height: 46px;
+        margin-bottom: 8px; flex-shrink: 0; min-height: 40px;
       }
       #winner-name-big {
-        font-family: 'Bowlby One SC', cursive; font-size: 3.6vw; line-height: 1;
+        font-family: 'Bowlby One SC', cursive; font-size: 3.2vw; line-height: 1;
         color: #160902; text-transform: uppercase; margin: 0;
-        text-shadow: 0 2px 0 rgba(255, 255, 255, 0.85), 0 5px 12px rgba(0, 0, 0, 0.25);
+        text-shadow: 0 2px 0 rgba(255, 255, 255, 0.88), 0 4px 10px rgba(0, 0, 0, 0.22);
         white-space: nowrap;
       }
 
-      #winner-actions { display: none; flex-direction: column; gap: 7px; width: 95%; z-index: 20; }
-      .control-row {
-        display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        background: rgba(20, 4, 6, 0.86); padding: 6px 12px; border-radius: 10px;
-        border: 1.5px solid rgba(255, 255, 255, 0.22);
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      #winner-actions {
+        display: none; flex-direction: column; gap: 8px; width: 92%; max-width: 480px; z-index: 20;
+        background: rgba(20, 4, 6, 0.93); border: 2.5px solid #5e070c;
+        border-radius: 16px; padding: 12px 14px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
       }
-      .control-label { font-size: 1.15em; font-weight: 700; color: var(--accent-gold); width: 72px; text-align: left; letter-spacing: 1px; }
-      .input-wrapper { position: relative; display: inline-block; }
-      .currency-symbol { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); font-size: 1.35em; color: #111; font-family: 'Oswald'; font-weight: 700; pointer-events: none; }
-      .control-input {
-        font-size: 1.35em; width: 82px; text-align: center;
-        border: 2px solid var(--accent-gold); border-radius: 8px; padding: 3px 6px 3px 22px;
-        font-family: 'Oswald'; background: #fff; color: #111; font-weight: 700; outline: none;
+      .md-prize-tabs {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+        background: rgba(0, 0, 0, 0.55); padding: 4px; border-radius: 10px;
+        border: 1px solid rgba(255, 213, 79, 0.25);
       }
-      .text-input {
-        font-size: 1.05em; width: 145px; text-align: left; padding: 5px 8px;
-        border: 2px solid var(--accent-gold); border-radius: 8px;
-        font-family: 'Oswald'; color: #111; font-weight: 700; background: #fff; outline: none;
+      .md-tab-btn {
+        background: transparent; border: 1.5px solid transparent; border-radius: 7px;
+        color: rgba(255, 255, 255, 0.65); font-family: 'Oswald', sans-serif;
+        font-size: 0.98em; font-weight: 700; letter-spacing: 1.5px; padding: 6px 4px;
+        cursor: pointer; text-transform: uppercase; transition: all 0.15s;
+      }
+      .md-tab-btn:hover { color: #fff; }
+      .md-tab-btn.active[data-tab="cash"] { background: linear-gradient(180deg, #2ecc71, #15803d); color: #fff; border-color: #bbf7d0; }
+      .md-tab-btn.active[data-tab="pint"] { background: linear-gradient(180deg, #f59e0b, #c2410c); color: #fff; border-color: #fde68a; }
+      .md-tab-btn.active[data-tab="custom"] { background: linear-gradient(180deg, #a855f7, #6b21a8); color: #fff; border-color: #e9d5ff; }
+
+      .md-prize-panel { display: none; }
+      .md-prize-panel.active { display: block; }
+      .md-chips { display: flex; justify-content: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+      .md-chip {
+        background: rgba(255, 213, 79, 0.12); border: 1px solid rgba(255, 213, 79, 0.45);
+        color: #fff3b0; font-family: 'Oswald', sans-serif; font-size: 0.9em; font-weight: 600;
+        padding: 3px 11px; border-radius: 14px; cursor: pointer;
+      }
+      .md-chip:hover { background: var(--accent-gold); color: #160902; }
+
+      .md-input-row {
+        display: flex; align-items: center; gap: 8px;
+      }
+      .md-input-shell {
+        flex: 1; display: flex; align-items: center; gap: 6px;
+        background: #080203; border: 2px solid rgba(255, 213, 79, 0.55);
+        border-radius: 10px; padding: 4px 12px;
+      }
+      .md-prefix { font-size: 1.55em; color: var(--accent-gold); font-weight: 700; }
+      .md-input {
+        width: 100%; background: transparent; border: none; outline: none;
+        color: #fff; font-family: 'Oswald', sans-serif; font-size: 1.65em; font-weight: 700; text-align: center;
+      }
+      .md-input.text-mode { font-size: 1.2em; text-align: left; padding: 4px 2px; }
+      .md-input::placeholder { color: rgba(255, 255, 255, 0.3); font-weight: 400; }
+      .md-step {
+        width: 32px; height: 32px; border-radius: 7px; border: 1px solid #fff8dc;
+        background: linear-gradient(180deg, #ffe082, #d99700); color: #160902;
+        font-family: 'Oswald'; font-size: 1.25em; font-weight: 700; cursor: pointer;
       }
       .control-btn {
-        font-family: 'Oswald'; font-size: 1.05em; padding: 6px 12px; color: #fff;
-        border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 22px; cursor: pointer;
-        letter-spacing: 1px; width: 126px; transition: transform 0.1s;
+        font-family: 'Oswald'; font-size: 1.15em; padding: 10px 18px; color: #fff;
+        border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 10px; cursor: pointer;
+        letter-spacing: 1.5px; min-width: 145px; transition: transform 0.1s;
         box-shadow: 0 3px rgba(0, 0, 0, 0.45); text-transform: uppercase; font-weight: 700;
       }
       .control-btn:active { transform: translateY(2px); }
-      .btn-cash { background: linear-gradient(180deg, #2ecc71, #1e8449); }
-      .btn-pint { background: linear-gradient(180deg, #f39c12, #d35400); }
-      .btn-custom { background: linear-gradient(180deg, #ab47bc, #6a1b9a); }
+      .btn-cash { background: linear-gradient(180deg, #2ecc71, #15803d); }
+      .btn-pint { background: linear-gradient(180deg, #f59e0b, #c2410c); }
+      .btn-custom { background: linear-gradient(180deg, #a855f7, #6b21a8); }
+
+      .md-footer-row { display: flex; gap: 8px; margin-top: 2px; }
       .btn-absent {
-        background: linear-gradient(180deg, #2a2a2e, #121215); color: #f87171;
-        border: 2px solid rgba(248, 113, 113, 0.55); font-size: 1rem; width: 100%;
-        margin-top: 2px; padding: 8px; border-radius: 10px; font-family: 'Oswald', sans-serif;
+        flex: 1.3; background: linear-gradient(180deg, #3a1114, #1c0507); color: #fca5a5;
+        border: 1.5px solid rgba(248, 113, 113, 0.55); font-size: 0.95rem;
+        padding: 7px 10px; border-radius: 9px; font-family: 'Oswald', sans-serif;
         cursor: pointer; font-weight: 700; letter-spacing: 1.5px; transition: all 0.15s;
       }
       .btn-absent:hover { background: #b71c1c; color: #fff; border-color: #fff; }
       .btn-reset {
-        background: transparent; border: none; color: #3a0407; text-decoration: underline;
-        font-size: 0.95rem; margin-top: 2px; cursor: pointer; font-weight: 700; font-family: 'Oswald', sans-serif;
-        letter-spacing: 1px;
+        flex: 1; background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.25);
+        color: rgba(255, 255, 255, 0.85); border-radius: 9px; padding: 7px 10px;
+        font-size: 0.95rem; cursor: pointer; font-weight: 600; font-family: 'Oswald', sans-serif;
+        letter-spacing: 1.5px; text-transform: uppercase;
       }
+      .btn-reset:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
 
-      /* PERIMETER ARCADE NAME TILES */
+      /* VINTAGE PUB FRUIT-MACHINE PERIMETER TILES */
       .grid-box {
-        border-radius: 12px;
+        border-radius: 11px;
         display: flex; align-items: center; justify-content: center; text-align: center;
-        font-family: 'New Amsterdam', sans-serif; font-size: clamp(1.15rem, 1.5vw, 1.55rem);
-        letter-spacing: 0.8px; color: #fff; line-height: 1.08;
-        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+        font-family: 'New Amsterdam', sans-serif; font-size: clamp(1.18rem, 1.55vw, 1.62rem);
+        letter-spacing: 0.8px; color: #fff; line-height: 1.06;
+        text-shadow: 0 2px 5px rgba(0, 0, 0, 0.92), 0 0 8px rgba(255, 255, 255, 0.2);
         padding: 6px; word-wrap: break-word; overflow: hidden;
-        border: 2.5px solid rgba(255, 213, 79, 0.42);
-        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22), inset 0 -6px 14px rgba(0, 0, 0, 0.65), 0 4px 10px rgba(0, 0, 0, 0.5);
-        transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.08s ease;
+        border: 3.5px dashed #c89214;
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.24), inset 0 -8px 16px rgba(0, 0, 0, 0.72), 0 4px 10px rgba(0, 0, 0, 0.55);
+        transition: transform 0.08s ease, box-shadow 0.08s ease;
       }
-      .tile-blue { background: linear-gradient(180deg, #1e40af 0%, #172554 100%); }
-      .tile-red { background: linear-gradient(180deg, #b91c1c 0%, #5c0a0e 100%); }
-      .tile-gold { background: linear-gradient(180deg, #9a6700 0%, #4d3100 100%); }
+      .tile-blue { background: linear-gradient(180deg, #16338c 0%, #091442 100%); }
+      .tile-red { background: linear-gradient(180deg, #9c1418 0%, #450507 100%); }
+      .tile-gold { background: linear-gradient(180deg, #875900 0%, #3d2400 100%); }
 
       .grid-box.active {
-        background: linear-gradient(180deg, #fffbeb 0%, #fde047 100%) !important;
-        color: #160902 !important;
-        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) !important;
-        border: 3px solid #ffffff !important;
-        box-shadow: 0 0 28px #fde047, 0 0 10px #ffffff !important;
+        background: linear-gradient(180deg, #ffffff 0%, #fff04d 100%) !important;
+        color: #120601 !important;
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+        border: 3.5px dashed #ff1a1a !important;
+        box-shadow: 0 0 28px #fff04d, 0 0 12px #ffffff !important;
         transform: scale(1.06);
         z-index: 10; font-weight: 700;
       }
       .grid-box.winner-mode {
-        background: linear-gradient(180deg, #fff3b0 0%, #f59e0b 100%) !important;
-        color: #160902 !important;
-        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) !important;
-        border: 3.5px solid #fff !important;
-        box-shadow: 0 0 45px #ffd54f, 0 0 15px #fff !important;
+        background: linear-gradient(180deg, #fff6b3 0%, #ffcc00 100%) !important;
+        color: #120601 !important;
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+        border: 4px solid #ffffff !important;
+        box-shadow: 0 0 48px #ffcc00, 0 0 16px #ffffff !important;
         z-index: 12;
-        animation: blink 0.45s infinite alternate;
+        animation: blink 0.42s infinite alternate;
       }
       @keyframes blink { from { transform: scale(1.02); filter: brightness(1); } to { transform: scale(1.09); filter: brightness(1.18); } }
 
@@ -531,23 +571,63 @@
             <div id="winner-name-container"><div id="winner-name-big">NAME HERE</div></div>
 
             <div id="winner-actions">
-              <div class="control-row">
-                <span class="control-label">CASH</span>
-                <div class="input-wrapper"><span class="currency-symbol">£</span><input type="number" id="cashInput" class="control-input" value="" onfocus="this.value=''"></div>
-                <button class="control-btn btn-cash" id="btnCash" onclick="sendPrize('MEMBERS_CASH')">LOG CASH</button>
+              <div class="md-prize-tabs">
+                <button type="button" class="md-tab-btn active" data-tab="cash" onclick="switchMdTab('cash')">💷 CASH</button>
+                <button type="button" class="md-tab-btn" data-tab="pint" onclick="switchMdTab('pint')">🍺 PINTS</button>
+                <button type="button" class="md-tab-btn" data-tab="custom" onclick="switchMdTab('custom')">🎁 CUSTOM</button>
               </div>
-              <div class="control-row">
-                <span class="control-label">PINTS</span>
-                <input type="number" id="pintInput" class="control-input" value="1" onfocus="this.value=''">
-                <button class="control-btn btn-pint" id="btnPint" onclick="sendPrize('PINT')">SEND PINTS</button>
+
+              <div class="md-prize-panel active" id="md-panel-cash">
+                <div class="md-chips">
+                  <button type="button" class="md-chip" onclick="setMdCash(currentPot)">Full Pot</button>
+                  <button type="button" class="md-chip" onclick="setMdCash(25)">£25</button>
+                  <button type="button" class="md-chip" onclick="setMdCash(50)">£50</button>
+                  <button type="button" class="md-chip" onclick="setMdCash(100)">£100</button>
+                </div>
+                <div class="md-input-row">
+                  <div class="md-input-shell">
+                    <span class="md-prefix">£</span>
+                    <input type="number" id="cashInput" class="md-input" value="" min="0">
+                  </div>
+                  <button class="control-btn btn-cash" id="btnCash" onclick="sendPrize('MEMBERS_CASH')">LOG CASH</button>
+                </div>
               </div>
-              <div class="control-row">
-                <span class="control-label">CUSTOM</span>
-                <input type="text" id="customInput" class="text-input" placeholder="e.g. Old Shoe" onfocus="this.value=''">
-                <button class="control-btn btn-custom" id="btnCustom" onclick="sendPrize('CUSTOM')">LOG PRIZE</button>
+
+              <div class="md-prize-panel" id="md-panel-pint">
+                <div class="md-chips">
+                  <button type="button" class="md-chip" onclick="setMdPint(1)">1 Pint</button>
+                  <button type="button" class="md-chip" onclick="setMdPint(2)">2 Pints</button>
+                  <button type="button" class="md-chip" onclick="setMdPint(3)">3 Pints</button>
+                  <button type="button" class="md-chip" onclick="setMdPint(4)">4 Pints</button>
+                </div>
+                <div class="md-input-row">
+                  <div class="md-input-shell">
+                    <button type="button" class="md-step" onclick="stepMdPint(-1)">−</button>
+                    <input type="number" id="pintInput" class="md-input" value="1" min="1">
+                    <button type="button" class="md-step" onclick="stepMdPint(1)">+</button>
+                  </div>
+                  <button class="control-btn btn-pint" id="btnPint" onclick="sendPrize('PINT')">SEND PINTS</button>
+                </div>
               </div>
-              <button class="action-btn btn-absent" id="btnAbsent" onclick="markAbsent()">❌ PLAYER ABSENT</button>
-              <button class="action-btn btn-reset" onclick="startIdleMode()">Cancel / Reset</button>
+
+              <div class="md-prize-panel" id="md-panel-custom">
+                <div class="md-chips">
+                  <button type="button" class="md-chip" onclick="setMdCustom('Free Shot')">Free Shot</button>
+                  <button type="button" class="md-chip" onclick="setMdCustom('Bottle of Wine')">Bottle of Wine</button>
+                  <button type="button" class="md-chip" onclick="setMdCustom('Booby Prize')">Booby Prize</button>
+                </div>
+                <div class="md-input-row">
+                  <div class="md-input-shell">
+                    <input type="text" id="customInput" class="md-input text-mode" placeholder="e.g. Old Shoe">
+                  </div>
+                  <button class="control-btn btn-custom" id="btnCustom" onclick="sendPrize('CUSTOM')">LOG PRIZE</button>
+                </div>
+              </div>
+
+              <div class="md-footer-row">
+                <button class="action-btn btn-absent" id="btnAbsent" onclick="markAbsent()">❌ PLAYER ABSENT</button>
+                <button class="action-btn btn-reset" onclick="startIdleMode()">Cancel / Reset</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1041,6 +1121,17 @@
         }
       }
 
+      function switchMdTab(tab) {
+        document.querySelectorAll('.md-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        document.querySelectorAll('.md-prize-panel').forEach(p => p.classList.remove('active'));
+        const el = document.getElementById('md-panel-' + tab);
+        if (el) el.classList.add('active');
+      }
+      function setMdCash(v) { const el = document.getElementById('cashInput'); if (el) { el.value = v; el.focus(); } }
+      function setMdPint(v) { const el = document.getElementById('pintInput'); if (el) el.value = v; }
+      function stepMdPint(d) { const el = document.getElementById('pintInput'); if (el) el.value = Math.max(1, (parseInt(el.value, 10) || 1) + d); }
+      function setMdCustom(t) { const el = document.getElementById('customInput'); if (el) { el.value = t; el.focus(); } }
+
       function declareWinner() {
         if (gameState !== "STOPPING") return;
         gameState = "WINNER";
@@ -1054,9 +1145,12 @@
 
         document.getElementById('winner-actions').style.display = 'flex';
         document.getElementById('cashInput').value = currentPot;
+        document.getElementById('pintInput').value = "1";
+        document.getElementById('customInput').value = "";
+        switchMdTab('cash');
 
         proxyFirebaseWrite("boxes/activeWinner.json", 'PUT', winnerName);
-        setTimeout(function() { fitTextToContainer('winner-name-big', 4.6); }, 50);
+        setTimeout(function() { fitTextToContainer('winner-name-big', 4.2); }, 50);
       }
 
       function showToast(msg, isSuccess) {
