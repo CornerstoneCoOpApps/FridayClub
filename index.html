@@ -391,24 +391,25 @@ body.is-spinning #marquee-frame {
   position: absolute; width: 20px; height: 20px; border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #ffffff 0%, #ffe082 55%, #b8860b 100%);
   border: 2px solid #221006; transform: translate(-50%, -50%);
-  box-shadow: 0 0 10px rgba(255, 224, 130, 0.8), inset 0 1px 2px #fff;
+  box-shadow: 0 0 12px rgba(255, 224, 130, 0.85);
   z-index: 5;
+  will-change: opacity;
 }
 .bulb.odd { animation: warm-blink-1 1.8s infinite ease-in-out; }
 .bulb.even { animation: warm-blink-2 1.8s infinite ease-in-out; }
 @keyframes warm-blink-1 {
-  0%, 100% { filter: brightness(1.25); box-shadow: 0 0 16px #ffe082, 0 0 5px #fff; }
-  50% { filter: brightness(0.45); box-shadow: none; }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
 }
 @keyframes warm-blink-2 {
-  0%, 100% { filter: brightness(0.45); box-shadow: none; }
-  50% { filter: brightness(1.25); box-shadow: 0 0 16px #ffe082, 0 0 5px #fff; }
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
 }
-body.winner-mode .bulb { animation: fast-flash 0.18s infinite !important; }
-body.is-spinning .bulb { animation: fast-flash 0.1s infinite !important; }
+body.winner-mode .bulb { animation: fast-flash 0.2s infinite !important; }
+body.is-spinning .bulb { animation: fast-flash 0.12s infinite !important; }
 @keyframes fast-flash {
-  0%, 100% { filter: brightness(1.5); box-shadow: 0 0 22px #fff, 0 0 10px #ffd54f; }
-  50% { filter: brightness(0.35); box-shadow: none; }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.28; }
 }
 
 #cabinet {
@@ -421,75 +422,43 @@ body.is-spinning .bulb { animation: fast-flash 0.1s infinite !important; }
     0 0 0 15px var(--accent-secondary);
   transform: translateZ(0); z-index: 10;
 }
+#wheel-3d-viewport {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6;
+  background: radial-gradient(circle at 50% 50%, #26060a 0%, #090203 78%, #020001 100%);
+}
+#wheel-3d-viewport canvas { display: block; width: 100% !important; height: 100% !important; }
+
 .cylinder-overlay {
-  position: absolute; inset: 0; pointer-events: none; z-index: 12; transition: background 0.9s;
+  position: absolute; inset: 0; pointer-events: none; z-index: 12; transition: opacity 0.6s;
   background: linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 0.9) 0%,
-    rgba(0, 0, 0, 0.52) 17%,
-    rgba(255, 255, 255, 0.04) 36%,
-    rgba(255, 255, 255, 0.06) 50%,
-    rgba(255, 255, 255, 0.04) 64%,
-    rgba(0, 0, 0, 0.52) 83%,
-    rgba(0, 0, 0, 0.9) 100%
+    rgba(0, 0, 0, 0.78) 0%,
+    rgba(0, 0, 0, 0.25) 16%,
+    rgba(0, 0, 0, 0) 34%,
+    rgba(0, 0, 0, 0) 66%,
+    rgba(0, 0, 0, 0.25) 84%,
+    rgba(0, 0, 0, 0.78) 100%
   );
 }
 body.winner-mode .cylinder-overlay {
   background: linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 0.97) 0%,
-    rgba(0, 0, 0, 0.85) 32%,
-    rgba(0, 0, 0, 0) 45%,
-    rgba(0, 0, 0, 0) 55%,
-    rgba(0, 0, 0, 0.85) 68%,
-    rgba(0, 0, 0, 0.97) 100%
+    rgba(0, 0, 0, 0.92) 0%,
+    rgba(0, 0, 0, 0.68) 28%,
+    rgba(0, 0, 0, 0) 42%,
+    rgba(0, 0, 0, 0) 58%,
+    rgba(0, 0, 0, 0.68) 72%,
+    rgba(0, 0, 0, 0.92) 100%
   );
 }
 
-.win-line {
-  position: absolute; top: 50%; left: 5px; right: 5px; height: 92px; margin-top: -46px; z-index: 16;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0.16) 100%);
-  border-top: 4px solid var(--accent-primary);
-  border-bottom: 4px solid var(--accent-primary);
-  box-shadow: 0 0 28px rgba(255, 213, 79, 0.55), inset 0 0 20px rgba(255, 213, 79, 0.18);
+.win-line-3d {
+  position: absolute; top: 50%; left: 10px; right: 10px; height: 112px; margin-top: -56px; z-index: 16;
+  border-top: 3px solid rgba(255, 213, 79, 0.85);
+  border-bottom: 3px solid rgba(255, 213, 79, 0.85);
+  box-shadow: 0 0 24px rgba(255, 213, 79, 0.35), inset 0 0 24px rgba(255, 213, 79, 0.12);
+  border-radius: 8px;
   pointer-events: none;
-}
-.win-line::before,
-.win-line::after {
-  content: ""; position: absolute; top: 50%; transform: translateY(-50%);
-  width: 0; height: 0;
-  border-top: 15px solid transparent; border-bottom: 15px solid transparent;
-  filter: drop-shadow(0 0 8px rgba(255, 213, 79, 0.9));
-}
-.win-line::before { left: 0; border-left: 22px solid var(--accent-primary); }
-.win-line::after { right: 0; border-right: 22px solid var(--accent-primary); }
-
-.flipper {
-  position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
-  width: 0; height: 0;
-  border-left: 18px solid transparent; border-right: 18px solid transparent;
-  border-top: 26px solid var(--accent-primary);
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.85));
-  transform-origin: top center;
-}
-body.is-spinning .flipper { animation: flip-bounce 0.09s infinite alternate ease-in-out; }
-@keyframes flip-bounce { 0% { transform: translateX(-50%) rotate(0deg); } 100% { transform: translateX(-50%) rotate(-16deg); } }
-
-#spinner-strip { position: absolute; width: 100%; top: 0; padding: 0 5px; }
-.name-card {
-  height: 90px; display: flex; align-items: center; justify-content: center;
-  font-size: 2.7em; text-transform: uppercase; color: #fff; font-weight: 700;
-  border-top: 2px solid rgba(255, 255, 255, 0.35); border-bottom: 2px solid rgba(0, 0, 0, 0.65);
-  letter-spacing: 2px; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.85), 0 4px 10px rgba(0, 0, 0, 0.6);
-  position: relative;
-}
-.blank-card { height: 90px; background: #070404; border-top: 1px solid rgba(255, 255, 255, 0.06); }
-.card-blue { background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 52%, #112a72 100%); }
-.card-green { background: linear-gradient(180deg, #16a34a 0%, #15803d 52%, #0c4a24 100%); }
-.card-red { background: linear-gradient(180deg, #dc2626 0%, #b91c1c 52%, #6e0e14 100%); }
-.card-gold {
-  background: linear-gradient(180deg, #ffe082 0%, #f5b301 52%, #b27800 100%);
-  color: #160a02; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 /* Tactile Studio Spin Button */
@@ -529,63 +498,141 @@ body.is-spinning .arcade-button-container { transform: translateY(220px) scale(0
    ========================================== */
 #global-dimmer {
   display: none; position: fixed; inset: 0;
-  background: radial-gradient(circle at center, rgba(45, 5, 10, 0.82), rgba(0, 0, 0, 0.94));
-  backdrop-filter: blur(6px); z-index: 100;
+  background: radial-gradient(circle at center, rgba(45, 5, 10, 0.86), rgba(0, 0, 0, 0.96));
+  z-index: 100;
 }
 #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 115; }
 .overlay { display: none; position: fixed; inset: 0; z-index: 120; flex-direction: column; align-items: center; justify-content: center; }
 
+/* REDESIGNED SEGMENTED WINNER PRIZE CONSOLE */
 .winner-box {
   position: relative; z-index: 110;
-  background: linear-gradient(160deg, #b71c1c 0%, #68090e 65%, #3a0407 100%);
-  border: 5px solid var(--accent-primary);
-  padding: 36px 56px; border-radius: 24px; text-align: center; width: 670px;
+  background: linear-gradient(165deg, #26060a 0%, #120305 65%, #090102 100%);
+  border: 3.5px solid var(--accent-primary);
+  padding: 28px 36px 26px 36px; border-radius: 26px; text-align: center; width: 560px; max-width: 92vw;
   box-shadow:
-    0 0 0 8px rgba(255, 213, 79, 0.16),
-    0 0 100px rgba(255, 213, 79, 0.45),
-    0 30px 70px rgba(0, 0, 0, 0.9),
-    inset 0 2px 0 rgba(255, 255, 255, 0.3);
-  animation: winnerPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    0 0 0 8px rgba(255, 213, 79, 0.14),
+    0 0 80px rgba(255, 213, 79, 0.35),
+    0 30px 75px rgba(0, 0, 0, 0.92),
+    inset 0 2px 0 rgba(255, 255, 255, 0.16);
+  animation: winnerPop 0.42s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
-@keyframes winnerPop { from { opacity: 0; transform: scale(0.82) translateY(25px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes winnerPop { from { opacity: 0; transform: scale(0.84) translateY(22px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+.winner-header-band {
+  background: linear-gradient(180deg, #b71c1c 0%, #6e0a10 100%);
+  border: 2px solid rgba(255, 213, 79, 0.55);
+  border-radius: 16px; padding: 16px 20px; margin-bottom: 18px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 22px rgba(0, 0, 0, 0.55);
+}
 .winner-label {
-  font-size: 1.55em; color: var(--accent-primary); margin-bottom: 4px;
-  text-transform: uppercase; letter-spacing: 6px; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+  font-size: 1.05em; color: var(--accent-primary); margin-bottom: 4px;
+  text-transform: uppercase; letter-spacing: 6px; font-weight: 600;
 }
 .winner-name {
-  font-size: 4.3em; color: #fff; margin: 0 0 24px 0; line-height: 1.02;
-  text-shadow: 0 2px 0 #d9a016, 0 5px 0 #7a5406, 0 12px 28px rgba(0, 0, 0, 0.85);
+  font-size: clamp(2.6rem, 4.2vw, 3.8rem); color: #fff; margin: 0; line-height: 1.02;
+  text-shadow: 0 2px 0 #d9a016, 0 5px 0 #5e3d03, 0 10px 22px rgba(0, 0, 0, 0.85);
+  text-transform: uppercase;
 }
-.control-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  background: rgba(0, 0, 0, 0.42); padding: 13px 18px; border-radius: 12px;
-  margin-bottom: 12px; border: 1px solid rgba(255, 213, 79, 0.25);
+
+.prize-tabs {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  background: rgba(0, 0, 0, 0.55); padding: 6px; border-radius: 14px;
+  border: 1.5px solid rgba(255, 213, 79, 0.25); margin-bottom: 16px;
 }
-.control-label { font-size: 1.35em; font-weight: 700; color: var(--accent-primary); width: 105px; text-align: left; letter-spacing: 1.5px; }
-.input-wrapper { position: relative; display: inline-block; }
-.currency-symbol { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 1.7em; color: #111; font-family: 'Oswald'; font-weight: 700; pointer-events: none; }
-.control-input, .text-input {
-  font-size: 1.7em; width: 135px; text-align: center;
-  border: 2px solid var(--accent-primary); border-radius: 10px; padding: 6px 10px;
-  font-family: 'Oswald'; background: #fff; color: #111; padding-left: 26px; font-weight: 700; outline: none;
+.prize-tab-btn {
+  background: transparent; border: 1.5px solid transparent; border-radius: 10px;
+  color: rgba(255, 255, 255, 0.65); font-family: 'Oswald', sans-serif;
+  font-size: 1.15em; font-weight: 700; letter-spacing: 2px; padding: 10px 8px;
+  cursor: pointer; text-transform: uppercase; transition: all 0.18s;
 }
-.text-input { width: 225px; text-align: left; padding: 9px 14px; font-size: 1.25em; }
+.prize-tab-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+.prize-tab-btn.active[data-tab="cash"] {
+  background: linear-gradient(180deg, #2ecc71, #15803d); color: #fff;
+  border-color: #bbf7d0; box-shadow: 0 4px 14px rgba(46, 204, 113, 0.4);
+}
+.prize-tab-btn.active[data-tab="pint"] {
+  background: linear-gradient(180deg, #f59e0b, #c2410c); color: #fff;
+  border-color: #fde68a; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
+}
+.prize-tab-btn.active[data-tab="custom"] {
+  background: linear-gradient(180deg, #a855f7, #6b21a8); color: #fff;
+  border-color: #e9d5ff; box-shadow: 0 4px 14px rgba(168, 85, 247, 0.4);
+}
+
+.prize-panel {
+  display: none; background: rgba(255, 255, 255, 0.04);
+  border: 1.5px solid rgba(255, 213, 79, 0.22); border-radius: 16px;
+  padding: 18px; margin-bottom: 16px;
+}
+.prize-panel.active { display: block; animation: fadeInPanel 0.18s ease-out; }
+@keyframes fadeInPanel { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.quick-chips {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 14px;
+}
+.chip-btn {
+  background: rgba(255, 213, 79, 0.1); border: 1.5px solid rgba(255, 213, 79, 0.42);
+  color: var(--accent-bright); font-family: 'Oswald', sans-serif; font-size: 1.05em;
+  font-weight: 600; letter-spacing: 1px; padding: 6px 15px; border-radius: 20px;
+  cursor: pointer; transition: all 0.15s;
+}
+.chip-btn:hover { background: var(--accent-primary); color: #160902; border-color: #fff; transform: translateY(-1px); }
+
+.prize-input-shell {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: #0a0304; border: 2px solid rgba(255, 213, 79, 0.55);
+  border-radius: 14px; padding: 8px 18px; margin-bottom: 16px;
+  box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.85);
+}
+.prize-input-shell:focus-within { border-color: var(--accent-primary); box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.85), 0 0 18px rgba(255, 213, 79, 0.32); }
+.prize-prefix { font-size: 2.2em; color: var(--accent-primary); font-weight: 700; line-height: 1; }
+.prize-suffix { font-size: 1.35em; color: rgba(255, 255, 255, 0.65); letter-spacing: 2px; font-weight: 600; }
+.prize-main-input {
+  width: 100%; background: transparent; border: none; outline: none;
+  color: #fff; font-family: 'Oswald', sans-serif; font-size: 2.3em; font-weight: 700;
+  text-align: center; letter-spacing: 2px;
+}
+.prize-main-input.text-mode { font-size: 1.55em; text-align: left; letter-spacing: 1px; padding: 6px 4px; }
+.prize-main-input::placeholder { color: rgba(255, 255, 255, 0.28); font-weight: 400; }
+
+.stepper-btn {
+  width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+  background: linear-gradient(180deg, #ffe082, #d99700); border: 1.5px solid #fff8dc;
+  color: #160902; font-family: 'Oswald', sans-serif; font-size: 1.6em; font-weight: 700;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.stepper-btn:hover { filter: brightness(1.08); }
+.stepper-btn:active { transform: scale(0.95); }
+
 .control-btn {
-  font-family: 'Oswald'; font-size: 1.3em; font-weight: 700; padding: 10px 24px;
-  color: #fff; border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 30px; cursor: pointer;
-  letter-spacing: 1.5px; width: 185px; transition: transform 0.1s, filter 0.15s; text-transform: uppercase;
+  font-family: 'Oswald', sans-serif; font-size: 1.45em; font-weight: 700; padding: 13px 24px;
+  color: #fff; border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 14px; cursor: pointer;
+  letter-spacing: 2.5px; width: 100%; transition: transform 0.1s, filter 0.15s; text-transform: uppercase;
 }
 .control-btn:hover { filter: brightness(1.08); }
 .control-btn:active { transform: translateY(3px); }
-.btn-cash { background: linear-gradient(180deg, #2ecc71, #1e8449); box-shadow: 0 4px #145a32; }
-.btn-pint { background: linear-gradient(180deg, #f39c12, #d35400); box-shadow: 0 4px #873600; }
-.btn-custom { background: linear-gradient(180deg, #ab47bc, #6a1b9a); box-shadow: 0 4px #4a148c; }
-.btn-close {
-  margin-top: 16px; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.3);
-  color: rgba(255, 255, 255, 0.85); border-radius: 25px; padding: 8px 26px;
-  cursor: pointer; font-family: 'Oswald'; font-size: 1.1em; letter-spacing: 2px; transition: all 0.2s;
+.btn-cash { background: linear-gradient(180deg, #2ecc71, #15803d); box-shadow: 0 5px #0c4a24; }
+.btn-pint { background: linear-gradient(180deg, #f59e0b, #c2410c); box-shadow: 0 5px #7c2d12; }
+.btn-custom { background: linear-gradient(180deg, #a855f7, #6b21a8); box-shadow: 0 5px #4c1d95; }
+
+.winner-footer-actions {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
 }
-.btn-close:hover { background: rgba(255, 255, 255, 0.15); color: #fff; }
+.btn-open-box-quick {
+  flex: 1; background: linear-gradient(180deg, #ffe082, #f5b301);
+  border: 2px solid #fff8dc; color: #160902; border-radius: 12px; padding: 10px 18px;
+  cursor: pointer; font-family: 'Oswald', sans-serif; font-size: 1.1em; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase; transition: all 0.18s;
+}
+.btn-open-box-quick:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.btn-close {
+  flex: 1; background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.88); border-radius: 12px; padding: 10px 18px;
+  cursor: pointer; font-family: 'Oswald', sans-serif; font-size: 1.1em; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase; transition: all 0.18s;
+}
+.btn-close:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
 
 .report-box {
   position: relative; z-index: 110;
@@ -847,36 +894,81 @@ body.is-spinning .arcade-button-container { transform: translateY(220px) scale(0
     <div id="marquee-frame">
       <div id="ticket-counter-badge">🎟️ 0 TICKETS IN PLAY</div>
       <div id="cabinet">
+        <div id="wheel-3d-viewport"></div>
         <div class="cylinder-overlay"></div>
-        <div class="win-line"><div class="flipper"></div></div>
-        <div id="spinner-strip"></div>
+        <div class="win-line-3d"></div>
       </div>
     </div>
     <div class="arcade-button-container"><button id="spin-btn" class="arcade-btn" onclick="spinWheel()"></button></div>
   </div>
 </div>
 
-<!-- WINNER OVERLAY -->
+<!-- WINNER OVERLAY (TIDIED 3-TAB PRIZE CONSOLE) -->
 <div id="winner-overlay" class="overlay">
   <div class="winner-box">
-    <div class="winner-label">CONTESTANT</div>
-    <h1 class="winner-name" id="winner-name">...</h1>
-    <div class="control-row">
-      <span class="control-label">CASH</span>
-      <div class="input-wrapper"><span class="currency-symbol">£</span><input type="number" id="cashInput" class="control-input" value="" onfocus="this.value=''"></div>
-      <button class="control-btn btn-cash" id="btnCash" onclick="sendPrize('PHYSICAL_CASH')">LOG CASH</button>
+    <div class="winner-header-band">
+      <div class="winner-label">🏆 CONTESTANT 🏆</div>
+      <h1 class="winner-name" id="winner-name">...</h1>
     </div>
-    <div class="control-row">
-      <span class="control-label">PINTS</span>
-      <input type="number" id="pintInput" class="control-input" value="1" onfocus="this.value=''">
-      <button class="control-btn btn-pint" id="btnPint" onclick="sendPrize('PINT')">SEND PINTS</button>
+
+    <div class="prize-tabs">
+      <button type="button" class="prize-tab-btn active" data-tab="cash" onclick="switchPrizeTab('cash')">💷 CASH</button>
+      <button type="button" class="prize-tab-btn" data-tab="pint" onclick="switchPrizeTab('pint')">🍺 PINTS</button>
+      <button type="button" class="prize-tab-btn" data-tab="custom" onclick="switchPrizeTab('custom')">🎁 CUSTOM</button>
     </div>
-    <div class="control-row">
-      <span class="control-label">CUSTOM</span>
-      <input type="text" id="customInput" class="text-input" placeholder="e.g. Old Shoe" onfocus="this.value=''">
-      <button class="control-btn btn-custom" id="btnCustom" onclick="sendPrize('CUSTOM')">LOG PRIZE</button>
+
+    <!-- CASH PANEL -->
+    <div class="prize-panel active" id="prize-panel-cash">
+      <div class="quick-chips">
+        <button type="button" class="chip-btn" onclick="setCashQuick(10)">£10</button>
+        <button type="button" class="chip-btn" onclick="setCashQuick(20)">£20</button>
+        <button type="button" class="chip-btn" onclick="setCashQuick(25)">£25</button>
+        <button type="button" class="chip-btn" onclick="setCashQuick(50)">£50</button>
+        <button type="button" class="chip-btn" onclick="setCashQuick(100)">£100</button>
+      </div>
+      <div class="prize-input-shell">
+        <span class="prize-prefix">£</span>
+        <input type="number" id="cashInput" class="prize-main-input" placeholder="0" min="0" step="1">
+      </div>
+      <button class="control-btn btn-cash" id="btnCash" onclick="sendPrize('PHYSICAL_CASH')">💷 LOG CASH PRIZE</button>
     </div>
-    <button class="btn-close" onclick="closeGameReset()">CLOSE / RESET</button>
+
+    <!-- PINTS PANEL -->
+    <div class="prize-panel" id="prize-panel-pint">
+      <div class="quick-chips">
+        <button type="button" class="chip-btn" onclick="setPintQuick(1)">1 Pint</button>
+        <button type="button" class="chip-btn" onclick="setPintQuick(2)">2 Pints</button>
+        <button type="button" class="chip-btn" onclick="setPintQuick(3)">3 Pints</button>
+        <button type="button" class="chip-btn" onclick="setPintQuick(4)">4 Pints</button>
+        <button type="button" class="chip-btn" onclick="setPintQuick(6)">6 Pints</button>
+      </div>
+      <div class="prize-input-shell">
+        <button type="button" class="stepper-btn" onclick="stepPint(-1)">−</button>
+        <input type="number" id="pintInput" class="prize-main-input" value="1" min="1" step="1">
+        <span class="prize-suffix">PINTS</span>
+        <button type="button" class="stepper-btn" onclick="stepPint(1)">+</button>
+      </div>
+      <button class="control-btn btn-pint" id="btnPint" onclick="sendPrize('PINT')">🍺 SEND PINTS TO TILL</button>
+    </div>
+
+    <!-- CUSTOM PANEL -->
+    <div class="prize-panel" id="prize-panel-custom">
+      <div class="quick-chips">
+        <button type="button" class="chip-btn" onclick="setCustomQuick('Free Shot')">Free Shot</button>
+        <button type="button" class="chip-btn" onclick="setCustomQuick('Bottle of Wine')">Bottle of Wine</button>
+        <button type="button" class="chip-btn" onclick="setCustomQuick('Bar Tab')">Bar Tab</button>
+        <button type="button" class="chip-btn" onclick="setCustomQuick('Booby Prize')">Booby Prize</button>
+      </div>
+      <div class="prize-input-shell">
+        <input type="text" id="customInput" class="prize-main-input text-mode" placeholder="Enter custom prize (e.g. Old Shoe)">
+      </div>
+      <button class="control-btn btn-custom" id="btnCustom" onclick="sendPrize('CUSTOM')">🎁 LOG CUSTOM PRIZE</button>
+    </div>
+
+    <div class="winner-footer-actions">
+      <button class="btn-open-box-quick" onclick="openBoxFromWinner()">🎁 PLAY OPEN THE BOX</button>
+      <button class="btn-close" onclick="closeGameReset()">CLOSE / RESET</button>
+    </div>
   </div>
 </div>
 
@@ -2153,6 +2245,7 @@ function toggleBoxStage(onReady) {
   if (isShowing) {
     document.body.classList.add('box-stage-active');
     if (idleSpinFrame) { cancelAnimationFrame(idleSpinFrame); idleSpinFrame = null; }
+    if (typeof wheel3D !== 'undefined') wheel3D.stopLoop();
     if (revealPullbackTimer) { clearTimeout(revealPullbackTimer); revealPullbackTimer = null; }
     currentOpenBox = null;
     document.getElementById('box-reveal-banner').classList.remove('show', 'is-win');
@@ -2186,7 +2279,7 @@ function toggleBoxStage(onReady) {
     document.getElementById('box-reveal-banner').classList.remove('show', 'is-win');
     if (audioMap['heartbeat']) { audioMap['heartbeat'].pause(); audioMap['heartbeat'].currentTime = 0; }
     if (audioMap['drumroll']) { audioMap['drumroll'].pause(); audioMap['drumroll'].currentTime = 0; }
-    if (!isSpinning && players.length > 0) renderStaticList(players);
+    if (typeof wheel3D !== 'undefined') wheel3D.startLoop();
     setTimeout(() => {
       if (!boxOverlay.classList.contains('active')) gate3D.stopLoop();
     }, 460);
@@ -2353,6 +2446,8 @@ window.onload = function() {
   document.getElementById('spin-btn').disabled = true;
   setTimeout(() => { document.body.classList.remove('intro-mode'); }, 1200);
   initMarqueeLights();
+  wheel3D.init();
+  wheel3D.startLoop();
   startRemoteListener();
 
   let savedPin = sessionStorage.getItem('hostPin');
@@ -2373,9 +2468,11 @@ window.onload = function() {
       if (data) {
         Object.values(data).forEach(p => { if (p.name) players.push({ id: p.id || Date.now(), name: p.name }); });
         renderStaticList(players);
+      } else {
+        renderStaticList([]);
       }
       document.getElementById('spin-btn').disabled = false;
-    }).catch(() => { document.getElementById('spin-btn').disabled = false; });
+    }).catch(() => { renderStaticList([]); document.getElementById('spin-btn').disabled = false; });
 
   startFirebaseSyncLoop();
 };
@@ -2500,91 +2597,482 @@ function initMarqueeLights() {
   for (let i = 1; i < countY - 1; i++) createBulb(bl.x, bl.y - (i * (trackH / (countY - 1))), idx++);
 }
 
+// ==========================================
+// 3D PRICE IS RIGHT BIG WHEEL ENGINE (60FPS CHROMEBOOK-TUNED)
+// ==========================================
+const wheel3D = {
+  SLOT_COUNT: 20,
+  RADIUS: 3.18,
+  WIDTH: 4.55,
+  initialized: false,
+  isActive: false,
+  scene: null,
+  camera: null,
+  renderer: null,
+  drumGroup: null,
+  drumTex: null,
+  drumCanvas: null,
+  drumCtx: null,
+  flipperPivot: null,
+  animFrameId: null,
+  clock: null,
+
+  // Physics & animation state
+  mode: 'idle', // 'idle' | 'spinning' | 'stopped' | 'var_rewind' | 'var_play'
+  rotX: 0,
+  spinStartRot: 0,
+  spinTargetRot: 0,
+  spinElapsed: 0,
+  spinDuration: 13.5,
+  spinOnDone: null,
+  lastWinRot: 0,
+  lastPegIndex: 0,
+  flipperAngle: 0,
+  flipperVel: 0,
+  currentSlots: [],
+  _camPosTarget: new THREE.Vector3(0, 0.08, 8.45),
+  _camLookTarget: new THREE.Vector3(0, 0, 0.4),
+  _camLookCur: new THREE.Vector3(0, 0, 0.4),
+
+  init() {
+    if (this.initialized) return;
+    const container = document.getElementById('wheel-3d-viewport');
+    if (!container || typeof THREE === 'undefined') return;
+
+    const W = container.clientWidth || 680;
+    const H = container.clientHeight || 500;
+
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 60);
+    this.camera.position.set(0, 0.08, 8.45);
+    this.camera.lookAt(0, 0, 0.4);
+
+    // Lightweight Chromebook-friendly WebGL renderer (~0.5MP render target!)
+    this.renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance',
+      stencil: false
+    });
+    this.renderer.setSize(W, H);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    this.renderer.shadowMap.enabled = false;
+
+    container.innerHTML = '';
+    container.appendChild(this.renderer.domElement);
+    this.clock = new THREE.Clock();
+
+    // 3 lightweight lights (locked 60fps on Chromebooks!)
+    const hemi = new THREE.HemisphereLight(0xfff5e0, 0x3b080e, 0.92);
+    this.scene.add(hemi);
+
+    const keyLight = new THREE.DirectionalLight(0xffe8b8, 0.95);
+    keyLight.position.set(3.5, 6.5, 9.5);
+    this.scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x66aaff, 0.48);
+    rimLight.position.set(-7, -2, 4);
+    this.scene.add(rimLight);
+
+    this.buildWheelGeometry();
+    this.drawDrumSlots([]);
+    this.initialized = true;
+  },
+
+  buildWheelGeometry() {
+    this.drumGroup = new THREE.Group();
+    this.scene.add(this.drumGroup);
+
+    // Offscreen 2D CanvasTexture for all 20 curved panels (1 single draw call!)
+    this.drumCanvas = document.createElement('canvas');
+    this.drumCanvas.width = 2560;
+    this.drumCanvas.height = 512;
+    this.drumCtx = this.drumCanvas.getContext('2d');
+    this.drumTex = new THREE.CanvasTexture(this.drumCanvas);
+    this.drumTex.anisotropy = 4;
+
+    // 1. Main Curved Drum Cylinder (rotated -90deg around Z so axle runs along X-axis)
+    const cylGeo = new THREE.CylinderGeometry(this.RADIUS, this.RADIUS, this.WIDTH, 60, 1, true);
+    cylGeo.rotateZ(-Math.PI / 2);
+    const drumMat = new THREE.MeshPhongMaterial({
+      map: this.drumTex,
+      specular: 0x1a1a1a,
+      shininess: 18
+    });
+    const drumMesh = new THREE.Mesh(cylGeo, drumMat);
+    this.drumGroup.add(drumMesh);
+
+    // 2. Polished Brass Side Rim Rings & Recessed End Caps
+    const brassMat = new THREE.MeshPhongMaterial({ color: 0xf4c430, specular: 0xfff8d6, shininess: 110 });
+    const sideCapMat = new THREE.MeshPhongMaterial({ color: 0x5c090e, specular: 0x331111, shininess: 28 });
+    const chromeMat = new THREE.MeshPhongMaterial({ color: 0xf1f5f9, specular: 0xffffff, shininess: 130 });
+    const redEnamelMat = new THREE.MeshPhongMaterial({ color: 0xdc2626, specular: 0xffaaaa, shininess: 75 });
+
+    const rimGeo = new THREE.TorusGeometry(this.RADIUS + 0.02, 0.085, 10, 48);
+    rimGeo.rotateY(Math.PI / 2);
+    const capGeo = new THREE.CylinderGeometry(this.RADIUS - 0.02, this.RADIUS - 0.02, 0.08, 36);
+    capGeo.rotateZ(Math.PI / 2);
+
+    [-1, 1].forEach(side => {
+      const rim = new THREE.Mesh(rimGeo, brassMat);
+      rim.position.x = side * (this.WIDTH * 0.5 + 0.02);
+      this.drumGroup.add(rim);
+
+      const cap = new THREE.Mesh(capGeo, sideCapMat);
+      cap.position.x = side * (this.WIDTH * 0.5 - 0.02);
+      this.drumGroup.add(cap);
+    });
+
+    // 3. 40 3D Chrome Metallic Side Pegs (InstancedMesh -> 1 SINGLE DRAW CALL!)
+    const pegGeo = new THREE.CylinderGeometry(0.048, 0.058, 0.28, 10);
+    const pegCount = this.SLOT_COUNT * 2;
+    const pegInst = new THREE.InstancedMesh(pegGeo, chromeMat, pegCount);
+    const dummy = new THREE.Object3D();
+    const slotRad = (Math.PI * 2) / this.SLOT_COUNT;
+    let idx = 0;
+
+    for (let k = 0; k < this.SLOT_COUNT; k++) {
+      const theta = k * slotRad;
+      const py = -Math.sin(theta) * (this.RADIUS + 0.11);
+      const pz = Math.cos(theta) * (this.RADIUS + 0.11);
+      [-1, 1].forEach(side => {
+        dummy.position.set(side * (this.WIDTH * 0.5 - 0.12), py, pz);
+        // Point peg radially outward along (0, -sin(theta), cos(theta))
+        dummy.rotation.set(Math.PI / 2 - theta, 0, 0);
+        dummy.updateMatrix();
+        pegInst.setMatrixAt(idx++, dummy.matrix);
+      });
+    }
+    pegInst.instanceMatrix.needsUpdate = true;
+    this.drumGroup.add(pegInst);
+
+    // 4. Stationary Left Gold Arrow Pointer & Right Spring-Loaded 3D Flipper Clapper
+    const ptrConeGeo = new THREE.ConeGeometry(0.18, 0.46, 4);
+
+    // Left pointer pointing inward (+X)
+    const leftPtr = new THREE.Mesh(ptrConeGeo, brassMat);
+    leftPtr.rotation.z = -Math.PI / 2;
+    leftPtr.position.set(-(this.WIDTH * 0.5 + 0.24), 0, this.RADIUS + 0.16);
+    this.scene.add(leftPtr);
+
+    // Right spring-loaded 3D flipper pivot (deflects physically as every chrome peg passes!)
+    this.flipperPivot = new THREE.Group();
+    this.flipperPivot.position.set(this.WIDTH * 0.5 + 0.40, 0, this.RADIUS + 0.14);
+    this.scene.add(this.flipperPivot);
+
+    const flipperArm = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.14, 0.10), redEnamelMat);
+    flipperArm.position.set(-0.22, 0, 0);
+    const flipperTip = new THREE.Mesh(ptrConeGeo, brassMat);
+    flipperTip.rotation.z = Math.PI / 2;
+    flipperTip.scale.set(0.75, 0.72, 0.75);
+    flipperTip.position.set(-0.52, 0, 0);
+    const flipperMount = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.18, 14), brassMat);
+    flipperMount.rotation.x = Math.PI / 2;
+    this.flipperPivot.add(flipperArm, flipperTip, flipperMount);
+  },
+
+  drawDrumSlots(slotNames) {
+    if (!this.drumCtx) return;
+    const ctx = this.drumCtx;
+    const CW = this.drumCanvas.width;  // 2560 (20 slots * 128px along u)
+    const CH = this.drumCanvas.height; // 512 (across wheel width v)
+    const slotW = CW / this.SLOT_COUNT; // 128px per slot along circumference
+
+    const palettes = [
+      { top: '#2563eb', mid: '#1d4ed8', bot: '#10286b', text: '#ffffff', shadow: 'rgba(0,0,0,0.85)' },
+      { top: '#16a34a', mid: '#15803d', bot: '#0a4320', text: '#ffffff', shadow: 'rgba(0,0,0,0.85)' },
+      { top: '#dc2626', mid: '#b91c1c', bot: '#690c12', text: '#ffffff', shadow: 'rgba(0,0,0,0.85)' },
+      { top: '#ffe082', mid: '#f5b301', bot: '#b27800', text: '#160902', shadow: 'rgba(255,255,255,0.55)' }
+    ];
+
+    for (let k = 0; k < this.SLOT_COUNT; k++) {
+      const pal = palettes[k % 4];
+      const sx = k * slotW;
+
+      // Panel gradient (runs top-to-bottom of slot = left-to-right on canvas X)
+      const grad = ctx.createLinearGradient(sx, 0, sx + slotW, 0);
+      grad.addColorStop(0, pal.top);
+      grad.addColorStop(0.5, pal.mid);
+      grad.addColorStop(1, pal.bot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(sx, 0, slotW, CH);
+
+      // Subtle glossy horizontal center sheen along the panel
+      ctx.fillStyle = 'rgba(255,255,255,0.10)';
+      ctx.fillRect(sx + 8, 14, slotW * 0.32, CH - 28);
+
+      // Crisp metallic gold divider seam between panels
+      ctx.fillStyle = '#ffd54f';
+      ctx.fillRect(sx, 0, 4, CH);
+      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      ctx.fillRect(sx + slotW - 3, 0, 3, CH);
+
+      // Subtle brass side margins matching the chrome pegs
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fillRect(sx, 0, slotW, 24);
+      ctx.fillRect(sx, CH - 24, slotW, 24);
+
+      // Draw contestant name rotated -90deg so it reads LEFT-TO-RIGHT & RIGHT-SIDE-UP on the 3D cylinder!
+      const rawName = (slotNames && slotNames[k]) ? String(slotNames[k]).toUpperCase() : 'WAITING FOR ENTRIES';
+      ctx.save();
+      ctx.translate(sx + slotW * 0.5, CH * 0.5);
+      ctx.rotate(-Math.PI / 2);
+
+      let fontSize = 54;
+      ctx.font = `700 ${fontSize}px Oswald, Impact, sans-serif`;
+      const maxTextW = CH - 84;
+      while (ctx.measureText(rawName).width > maxTextW && fontSize > 24) {
+        fontSize -= 2;
+        ctx.font = `700 ${fontSize}px Oswald, Impact, sans-serif`;
+      }
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      ctx.fillStyle = pal.shadow;
+      ctx.fillText(rawName, 3, 4);
+      ctx.fillStyle = pal.text;
+      ctx.fillText(rawName, 0, 0);
+      ctx.restore();
+    }
+
+    this.drumTex.needsUpdate = true;
+  },
+
+  populateFromPlayers(list) {
+    if (!this.initialized) this.init();
+    if (!list || list.length === 0) {
+      this.currentSlots = Array(this.SLOT_COUNT).fill('WAITING FOR ENTRIES...');
+      this.drawDrumSlots(this.currentSlots);
+      return;
+    }
+    const shuffled = list.slice().sort(() => Math.random() - 0.5);
+    const slots = [];
+    for (let i = 0; i < this.SLOT_COUNT; i++) {
+      slots.push(shuffled[i % shuffled.length].name);
+    }
+    this.currentSlots = slots;
+    this.drawDrumSlots(slots);
+  },
+
+  startBigSpin(winnerName, playerPool, onComplete) {
+    if (!this.initialized) this.init();
+
+    // Build 20 fresh slots placing the true random winner on a chosen winning slot
+    const winSlot = Math.floor(Math.random() * this.SLOT_COUNT);
+    const pool = (playerPool && playerPool.length > 0) ? playerPool.slice() : [{ name: winnerName }];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+
+    const slots = [];
+    let pIdx = 0;
+    for (let k = 0; k < this.SLOT_COUNT; k++) {
+      if (k === winSlot) {
+        slots.push(winnerName);
+      } else {
+        // Avoid identical adjacent names when multiple players exist
+        let cand = pool[pIdx % pool.length].name;
+        if (pool.length > 1 && cand === winnerName && (k === (winSlot + 1) % this.SLOT_COUNT || k === (winSlot + this.SLOT_COUNT - 1) % this.SLOT_COUNT)) {
+          pIdx++;
+          cand = pool[pIdx % pool.length].name;
+        }
+        slots.push(cand);
+        pIdx++;
+      }
+    }
+    this.currentSlots = slots;
+    this.drawDrumSlots(slots);
+
+    // Exact landing angle where winSlot is DEAD CENTER facing the camera (+Z):
+    // theta_k = 2*PI * (k + 0.5) / N  ==>  rotX = -theta_k (mod 2*PI)
+    const slotRad = (Math.PI * 2) / this.SLOT_COUNT;
+    const desiredMod = ((-((winSlot + 0.5) * slotRad)) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    const currentMod = ((this.rotX % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    let delta = desiredMod - currentMod;
+    if (delta <= 0) delta += Math.PI * 2;
+
+    const fullRevs = 5; // 5 dramatic Price Is Right revolutions
+    this.spinStartRot = this.rotX;
+    this.spinTargetRot = this.rotX + fullRevs * Math.PI * 2 + delta;
+    this.lastWinRot = this.spinTargetRot;
+    this.spinElapsed = 0;
+    this.spinDuration = 13.5;
+    this.spinOnDone = onComplete;
+    this.mode = 'spinning';
+    this.lastPegIndex = Math.floor(this.rotX / slotRad);
+  },
+
+  startVARRewind() {
+    const slotRad = (Math.PI * 2) / this.SLOT_COUNT;
+    this.spinStartRot = this.lastWinRot;
+    this.spinTargetRot = this.lastWinRot - slotRad * 4.5;
+    this.spinElapsed = 0;
+    this.spinDuration = 1.1;
+    this.mode = 'var_rewind';
+    this.lastPegIndex = Math.floor(this.rotX / slotRad);
+  },
+
+  startVARReplay(onComplete) {
+    const slotRad = (Math.PI * 2) / this.SLOT_COUNT;
+    this.spinStartRot = this.rotX;
+    this.spinTargetRot = this.lastWinRot;
+    this.spinElapsed = 0;
+    this.spinDuration = 5.0;
+    this.spinOnDone = onComplete;
+    this.mode = 'var_play';
+    this.lastPegIndex = Math.floor(this.rotX / slotRad);
+  },
+
+  resumeIdle() {
+    this.mode = 'idle';
+  },
+
+  startLoop() {
+    if (!this.initialized) this.init();
+    this.isActive = true;
+    if (!this.animFrameId) {
+      this.clock.start();
+      this.animate();
+    }
+  },
+
+  stopLoop() {
+    this.isActive = false;
+    if (this.animFrameId) {
+      cancelAnimationFrame(this.animFrameId);
+      this.animFrameId = null;
+    }
+  },
+
+  animate() {
+    if (!this.isActive) return;
+    this.animFrameId = requestAnimationFrame(() => this.animate());
+
+    const dt = Math.min(this.clock.getDelta(), 0.05);
+    const slotRad = (Math.PI * 2) / this.SLOT_COUNT;
+
+    // 1. Update wheel rotation by mode
+    if (this.mode === 'idle') {
+      this.rotX += dt * 0.22; // Smooth showcase idle turn
+      this._camPosTarget.set(0.0, 0.08, 8.45);
+      this._camLookTarget.set(0, 0, 0.4);
+    } else if (this.mode === 'spinning') {
+      this.spinElapsed += dt;
+      const p = Math.min(this.spinElapsed / this.spinDuration, 1);
+      // Heavy-wheel Price Is Right deceleration curve (nail-biting final clicks!)
+      const eased = 1 - Math.pow(1 - p, 4.15);
+      this.rotX = this.spinStartRot + (this.spinTargetRot - this.spinStartRot) * eased;
+
+      // Dynamic 3D broadcast camera: slight 3/4 showcase angle during speed, glides dead-center for finish!
+      if (p < 0.72) {
+        this._camPosTarget.set(0.68, 0.20, 7.85);
+        this._camLookTarget.set(0.05, 0, 0.45);
+      } else {
+        this._camPosTarget.set(0.0, 0.0, 7.35);
+        this._camLookTarget.set(0, 0, 0.55);
+      }
+
+      const pegIndex = Math.floor(this.rotX / slotRad);
+      if (pegIndex !== this.lastPegIndex) {
+        this.lastPegIndex = pegIndex;
+        this.flipperVel = -16.5;
+        playTick();
+      }
+
+      if (p >= 1) {
+        this.rotX = this.spinTargetRot;
+        this.mode = 'stopped';
+        const cb = this.spinOnDone;
+        this.spinOnDone = null;
+        if (cb) cb();
+      }
+    } else if (this.mode === 'var_rewind') {
+      this.spinElapsed += dt;
+      const p = Math.min(this.spinElapsed / this.spinDuration, 1);
+      const eased = 1 - Math.pow(1 - p, 2);
+      this.rotX = this.spinStartRot + (this.spinTargetRot - this.spinStartRot) * eased;
+      this._camPosTarget.set(0.4, 0.05, 6.65);
+      this._camLookTarget.set(0, 0, 0.5);
+      const pegIndex = Math.floor(this.rotX / slotRad);
+      if (pegIndex !== this.lastPegIndex) {
+        this.lastPegIndex = pegIndex;
+        this.flipperVel = 12.0;
+        playTick();
+      }
+    } else if (this.mode === 'var_play') {
+      this.spinElapsed += dt;
+      const p = Math.min(this.spinElapsed / this.spinDuration, 1);
+      const eased = 1 - Math.pow(1 - p, 3.2);
+      this.rotX = this.spinStartRot + (this.spinTargetRot - this.spinStartRot) * eased;
+      this._camPosTarget.set(0.0, 0.0, 6.35);
+      this._camLookTarget.set(0, 0, 0.65);
+      const pegIndex = Math.floor(this.rotX / slotRad);
+      if (pegIndex !== this.lastPegIndex) {
+        this.lastPegIndex = pegIndex;
+        this.flipperVel = -14.0;
+        playTick();
+      }
+      if (p >= 1) {
+        this.rotX = this.spinTargetRot;
+        this.mode = 'stopped';
+        const cb = this.spinOnDone;
+        this.spinOnDone = null;
+        if (cb) cb();
+      }
+    } else {
+      this._camPosTarget.set(0.0, 0.0, 6.55);
+      this._camLookTarget.set(0, 0, 0.6);
+    }
+
+    // Apply wheel drum rotation
+    this.drumGroup.rotation.x = this.rotX;
+
+    // 2. Spring-damper physics on the 3D flipper pointer!
+    const stiffness = 170;
+    const damping = 14;
+    const accel = -stiffness * this.flipperAngle - damping * this.flipperVel;
+    this.flipperVel += accel * dt;
+    this.flipperAngle += this.flipperVel * dt;
+    this.flipperAngle = Math.max(-0.58, Math.min(0.58, this.flipperAngle));
+    if (this.flipperPivot) this.flipperPivot.rotation.z = this.flipperAngle;
+
+    // 3. Smooth broadcast camera easing
+    const camLerp = 1 - Math.exp(-3.8 * dt);
+    this.camera.position.lerp(this._camPosTarget, camLerp);
+    this._camLookCur.lerp(this._camLookTarget, camLerp);
+    this.camera.lookAt(this._camLookCur);
+
+    this.renderer.render(this.scene, this.camera);
+  }
+};
+
 function renderStaticList(data) {
-  cancelAnimationFrame(idleSpinFrame);
-  const strip = document.getElementById('spinner-strip');
-  strip.style.transition = "none"; strip.innerHTML = "";
   const badge = document.getElementById('ticket-counter-badge');
-  if (badge) badge.innerText = `🎟️ ${data.length} TICKETS IN PLAY`;
-  if (data.length === 0) {
-    strip.innerHTML = "<div class='name-card card-red' style='height:500px'>WAITING FOR ENTRIES...</div>";
-    strip.style.top = "0px"; return;
-  }
-  let baseList = data.slice().sort(() => 0.5 - Math.random());
-  let fullPool = [];
-  for (let i = 0; i < 30; i++) fullPool = fullPool.concat(baseList);
-  let blankTop = document.createElement('div'); blankTop.className = 'blank-card'; strip.appendChild(blankTop);
-  fullPool.forEach((p, i) => {
-    let div = document.createElement('div');
-    div.className = `name-card ${COLORS.at(i % COLORS.length)}`;
-    div.innerText = p.name;
-    strip.appendChild(div);
-  });
-  let blankBottom = document.createElement('div'); blankBottom.className = 'blank-card'; strip.appendChild(blankBottom);
-  idleTop = -65; let singleCycleHeight = baseList.length * ROW_HEIGHT; let lastTime = performance.now();
-  function scrollLoop(time) {
-    if (isSpinning) return;
-    let dt = time - lastTime; lastTime = time; if (dt > 100) dt = 16;
-    idleTop -= (45 * (dt / 1000));
-    if (Math.abs(idleTop + 65) >= singleCycleHeight) idleTop += singleCycleHeight;
-    strip.style.top = idleTop + "px";
-    idleSpinFrame = requestAnimationFrame(scrollLoop);
-  }
-  idleSpinFrame = requestAnimationFrame(scrollLoop);
+  if (badge) badge.innerText = `🎟️ ${data ? data.length : 0} TICKETS IN PLAY`;
+  wheel3D.populateFromPlayers(data || []);
+  if (!isSpinning) wheel3D.resumeIdle();
 }
 
 function spinWheel() {
-  cancelAnimationFrame(idleSpinFrame);
   if (isSpinning) return;
   if (players.length === 0) return alert("No players entered yet!");
-  isSpinning = true; document.body.classList.add('is-spinning');
+  isSpinning = true;
+  document.body.classList.add('is-spinning');
   initAudio(); spinMusic.currentTime = 0; spinMusic.play().catch(() => {});
   document.body.classList.remove('winner-mode');
   document.getElementById('spin-btn').disabled = true;
 
-  let spinList = []; players.forEach(p => spinList.push(p));
-  for (let i = spinList.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    let temp = spinList.at(i); spinList.splice(i, 1, spinList.at(j)); spinList.splice(j, 1, temp);
-  }
-  const winnerIndex = Math.floor(Math.random() * spinList.length);
-  winningPlayer = spinList.at(winnerIndex);
-  const strip = document.getElementById('spinner-strip'); strip.innerHTML = "";
-  let buildList = [];
-  for (let i = 0; i < 2; i++) buildList.push({ type: 'blank' });
-  for (let i = 0; i < 40; i++) buildList = buildList.concat(spinList.map(p => ({ type: 'name', name: p.name })));
-  for (let i = 0; i < 2; i++) buildList.push({ type: 'blank' });
-  const initialBlanks = 2;
-  buildList.forEach((p, index) => {
-    let div = document.createElement('div');
-    if (p.type === 'blank') { div.className = 'blank-card'; }
-    else { div.className = `name-card ${COLORS.at((index - initialBlanks) % COLORS.length)}`; div.innerText = p.name; }
-    strip.appendChild(div);
+  // Fair random draw preserving multi-ticket probabilities
+  const winnerIndex = Math.floor(Math.random() * players.length);
+  winningPlayer = players.at(winnerIndex);
+
+  wheel3D.startBigSpin(winningPlayer.name, players, () => {
+    setTimeout(() => {
+      showWinner(winningPlayer);
+      isSpinning = false;
+    }, 450);
   });
-
-  const centerOffset = 250; const halfRow = ROW_HEIGHT / 2; const startRound = 35;
-  const startIndex = initialBlanks + (spinList.length * startRound);
-  const startScroll = (startIndex * ROW_HEIGHT) - centerOffset + halfRow;
-  const targetRound = 4;
-  const targetIndex = initialBlanks + (spinList.length * targetRound) + winnerIndex;
-  const targetScroll = (targetIndex * ROW_HEIGHT) - centerOffset + halfRow;
-  lastWinningScroll = targetScroll;
-
-  strip.style.transition = "none"; strip.style.top = `-${startScroll}px`; strip.offsetHeight;
-  setTimeout(() => {
-    strip.style.transition = "top 15s cubic-bezier(0.1, 0, 0.05, 1)";
-    strip.style.top = `-${targetScroll}px`;
-    if (tickerInterval) clearInterval(tickerInterval);
-    let lastRowIndex = -1;
-    tickerInterval = setInterval(() => {
-      const currentTop = parseFloat(window.getComputedStyle(strip).top);
-      const absTop = Math.abs(currentTop);
-      const currentRow = Math.floor((absTop + 250) / ROW_HEIGHT);
-      if (currentRow !== lastRowIndex && lastRowIndex !== -1) playTick();
-      lastRowIndex = currentRow;
-    }, 20);
-  }, 50);
-  setTimeout(() => { clearInterval(tickerInterval); showWinner(winningPlayer); isSpinning = false; }, 15500);
 }
 
 function triggerVAR() {
@@ -2600,25 +3088,50 @@ function triggerVAR() {
   varGraphic.innerHTML = `<div style="position:absolute; width:100%; height:100%; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.8), rgba(0,0,0,0.8) 2px, rgba(255,255,255,0.05) 2px, rgba(255,255,255,0.05) 4px); z-index:1;"></div><div style="position:absolute; top: 10%; width:100%; text-align:center; z-index: 2;"><h1 style="font-family: 'Oswald', sans-serif; font-size: 8vw; color: #fff; text-shadow: 4px 4px 0 #000; margin:0; letter-spacing: 5px; font-style: italic;">⏪ REPLAY</h1></div>`;
   document.body.appendChild(varGraphic);
 
-  const strip = document.getElementById('spinner-strip');
-  strip.style.transition = 'none';
-  strip.style.top = `-${lastWinningScroll - (ROW_HEIGHT * 8)}px`;
+  wheel3D.startVARRewind();
 
   setTimeout(() => {
     varGraphic.innerHTML = `<div style="background: #000; border-bottom: 8px solid #00ff00; padding: 20px; text-align: center; width:100%; position:absolute; top:0; z-index:10; box-shadow: 0 10px 30px rgba(0,0,0,0.9);"><h1 style="font-size: 4vw; color: #fff; margin:0; font-family: 'Oswald', sans-serif; letter-spacing: 4px; text-transform: uppercase;">VAR <span style="color:#00ff00;">REVIEW</span> IN PROGRESS</h1></div><div id="var-decision" style="position:absolute; bottom:15%; font-family: 'Oswald', sans-serif; font-size: 3.5vw; color: #000; background: #ffeb3b; padding:15px 40px; border-radius: 8px; border: 4px solid #000; font-weight: bold; z-index:10; text-transform: uppercase; box-shadow: 10px 10px 0px rgba(0,0,0,0.8); transition: background 0.3s, color 0.3s;">CHECKING FINAL TOUCH...</div>`;
-    strip.style.transition = 'top 5s cubic-bezier(0.1, 0, 0.2, 1)';
-    strip.style.top = `-${lastWinningScroll}px`;
-    setTimeout(() => {
+    wheel3D.startVARReplay(() => {
       const decisionBox = document.getElementById("var-decision");
-      decisionBox.innerHTML = "DECISION: WINNER STANDS";
-      decisionBox.style.background = "#00ff00"; decisionBox.style.color = "#000000";
+      if (decisionBox) {
+        decisionBox.innerHTML = "DECISION: WINNER STANDS";
+        decisionBox.style.background = "#00ff00"; decisionBox.style.color = "#000000";
+      }
       playSoundFX('celebrate');
       setTimeout(() => {
         if (document.getElementById('var-overlay')) document.body.removeChild(document.getElementById('var-overlay'));
         winnerOverlay.style.display = 'flex'; globalDimmer.style.display = 'block'; isSpinning = false;
-      }, 3000);
-    }, 5200);
+      }, 2800);
+    });
   }, 1200);
+}
+
+// ==========================================
+// TIDIED 3-TAB PRIZE ENTRY CONSOLE HELPERS
+// ==========================================
+function switchPrizeTab(tab) {
+  document.querySelectorAll('.prize-tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+  document.querySelectorAll('.prize-panel').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('prize-panel-' + tab);
+  if (target) target.classList.add('active');
+}
+function setCashQuick(val) { const el = document.getElementById('cashInput'); if (el) { el.value = val; el.focus(); } }
+function setPintQuick(val) { const el = document.getElementById('pintInput'); if (el) el.value = val; }
+function stepPint(delta) {
+  const el = document.getElementById('pintInput');
+  if (!el) return;
+  const next = Math.max(1, (parseInt(el.value, 10) || 1) + delta);
+  el.value = next;
+}
+function setCustomQuick(txt) { const el = document.getElementById('customInput'); if (el) { el.value = txt; el.focus(); } }
+function openBoxFromWinner() {
+  document.getElementById('global-dimmer').style.display = 'none';
+  document.getElementById('winner-overlay').style.display = 'none';
+  document.body.classList.remove('winner-mode');
+  document.getElementById('spin-btn').disabled = false;
+  proxyFirebaseWrite("boxes/activeWinner.json", 'DELETE');
+  setBoxStageOpen(true);
 }
 
 function showWinner(player) {
@@ -2629,6 +3142,7 @@ function showWinner(player) {
   document.getElementById('cashInput').value = "";
   document.getElementById('pintInput').value = "1";
   document.getElementById('customInput').value = "";
+  switchPrizeTab('cash');
   saveToCloud("activeWinner", player.name);
 }
 
@@ -2721,10 +3235,12 @@ function closeGameReset() {
   document.getElementById('global-dimmer').style.display = 'none';
   document.getElementById('winner-overlay').style.display = 'none';
   const btn = document.getElementById('spin-btn'); btn.disabled = true;
-  const strip = document.getElementById('spinner-strip'); strip.style.transition = "none";
+  wheel3D.resumeIdle();
   proxyFirebaseWrite("boxes/activeWinner.json", 'DELETE');
   google.script.run.withSuccessHandler(function(data) {
-    players = data; renderStaticList(players); btn.disabled = false;
+    if (Array.isArray(data)) players = data;
+    renderStaticList(players);
+    btn.disabled = false;
   }).getFridayNames();
   document.querySelectorAll('.control-btn, .action-btn').forEach(b => { b.disabled = false; b.innerText = b.getAttribute('data-txt') || b.innerText; });
   document.querySelectorAll('.control-btn').forEach(b => { b.disabled = false; });
