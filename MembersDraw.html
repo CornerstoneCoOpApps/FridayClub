@@ -578,12 +578,6 @@
               </div>
 
               <div class="md-prize-panel active" id="md-panel-cash">
-                <div class="md-chips">
-                  <button type="button" class="md-chip" onclick="setMdCash(currentPot)">Full Pot</button>
-                  <button type="button" class="md-chip" onclick="setMdCash(25)">£25</button>
-                  <button type="button" class="md-chip" onclick="setMdCash(50)">£50</button>
-                  <button type="button" class="md-chip" onclick="setMdCash(100)">£100</button>
-                </div>
                 <div class="md-input-row">
                   <div class="md-input-shell">
                     <span class="md-prefix">£</span>
@@ -611,11 +605,6 @@
               </div>
 
               <div class="md-prize-panel" id="md-panel-custom">
-                <div class="md-chips">
-                  <button type="button" class="md-chip" onclick="setMdCustom('Free Shot')">Free Shot</button>
-                  <button type="button" class="md-chip" onclick="setMdCustom('Bottle of Wine')">Bottle of Wine</button>
-                  <button type="button" class="md-chip" onclick="setMdCustom('Booby Prize')">Booby Prize</button>
-                </div>
                 <div class="md-input-row">
                   <div class="md-input-shell">
                     <input type="text" id="customInput" class="md-input text-mode" placeholder="e.g. Old Shoe">
@@ -969,6 +958,18 @@
                   if (cmd.action === 'refreshAudio') syncCustomAudio();
                   if (cmd.action === 'hydration') document.getElementById('hydration-break-overlay').classList.toggle('active');
                   if (cmd.action === 'generateReport') showReport();
+                  if (cmd.action === 'toggleMute') {
+                    spinMusic.muted = !spinMusic.muted;
+                    showToast(spinMusic.muted ? '🔇 SPIN MUSIC MUTED' : '🔊 SPIN MUSIC UNMUTED', true);
+                  }
+                  if (cmd.action.startsWith('setVolume|')) {
+                    const v = parseFloat(cmd.action.split('|')[1]);
+                    if (!isNaN(v)) {
+                      spinMusic.muted = (v <= 0);
+                      spinMusic.volume = Math.max(0, Math.min(1, v));
+                      showToast(`🔊 MUSIC VOLUME: ${Math.round(spinMusic.volume * 100)}%`, true);
+                    }
+                  }
                 }
                 else if (cmd.type === 'wheel') {
                   if (cmd.action === 'award') {

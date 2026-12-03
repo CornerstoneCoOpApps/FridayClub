@@ -140,6 +140,15 @@ body, html { margin: 0; padding: 0; background: linear-gradient(135deg, var(--bg
 </div>
 </div>
 </div>
+<!-- BANKER OFFER BAR -->
+<div style="background:#140305; border:1.5px solid #8a0e0e; border-radius:12px; padding:12px; margin-top:16px;">
+  <div style="color:var(--danger); font-size:0.9em; letter-spacing:2px; margin-bottom:8px; font-weight:bold;">☎️ BANKER OFFER</div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <input type="number" id="banker-offer-input" placeholder="£ Offer" style="flex:1.2; padding:10px; font-size:1.2em; font-family:'Oswald'; font-weight:bold; background:#fff; color:#000; border:2px solid #000; border-radius:8px; text-align:center;">
+    <button onclick="sendBankerOffer()" style="flex:1.2; background:var(--danger); color:#fff; border:none; border-radius:8px; padding:12px 8px; font-family:'Oswald'; font-weight:bold; font-size:1em; cursor:pointer;">SEND OFFER</button>
+    <button onclick="clearBankerOffer()" style="flex:0.8; background:#2a2a2a; color:#ddd; border:1px solid #555; border-radius:8px; padding:12px 6px; font-family:'Oswald'; font-weight:bold; font-size:0.95em; cursor:pointer;">CLEAR</button>
+  </div>
+</div>
 </div>
         <div style="padding: 15px; background: #000; border-top: 2px solid #333; padding-bottom: max(30px, env(safe-area-inset-bottom, 40px));">
        <div style="display: flex; gap: 10px;">
@@ -448,6 +457,25 @@ function deselectRemoteBox() {
     refreshRemoteBoxKeypad();
     document.getElementById('remote-prize-panel').style.display = 'none';
     fireCommand('box', 'deselect');
+}
+
+function sendBankerOffer() {
+    const val = document.getElementById('banker-offer-input').value.trim();
+    if (!val || isNaN(Number(val)) || Number(val) < 0) { showToast("ENTER AN OFFER AMOUNT"); return; }
+    if (navigator.vibrate) navigator.vibrate([40, 40, 40]);
+    fireCommand('box', 'offer|' + val);
+    showToast("☎️ BANKER OFFER £" + val + " SENT");
+}
+
+function clearBankerOffer() {
+    if (navigator.vibrate) navigator.vibrate(20);
+    fireCommand('box', 'clearOffer');
+    showToast("BANKER OFFER CLEARED");
+}
+
+function setRemoteMusicVolume(val) {
+    fireCommand('stage', 'setVolume|' + val);
+    showToast(val <= 0 ? "🔇 MUSIC MUTED" : "🔊 MUSIC " + Math.round(val * 100) + "%");
 }
 
 function autoRevealRemoteBox() {

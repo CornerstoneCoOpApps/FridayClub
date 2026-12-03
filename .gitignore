@@ -1,0 +1,7 @@
+# Never push Google Apps Script backend (contains live API credentials)
+Code.gs
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini

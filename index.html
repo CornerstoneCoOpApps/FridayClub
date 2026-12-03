@@ -81,11 +81,17 @@ body.box-stage-active .tracker-item.active-round::after {
   animation-play-state: paused !important;
 }
 body.box-stage-active #scaler,
+body.box-stage-active #wheel-3d-viewport,
+body.box-stage-active #entrants-ticker-bar,
 body.box-stage-active .dashboard-panel,
 body.box-stage-active .stage-tools,
 body.box-stage-active .game-selector,
 body.box-stage-active .btn-report {
   visibility: hidden !important;
+}
+body.box-stage-active .ticker-track,
+body.is-spinning .ticker-track {
+  animation-play-state: paused !important;
 }
 
 /* Custom subtle scrollbars */
@@ -268,8 +274,8 @@ h1.stage-title {
    SIDE GLASSMORPHIC PANELS
    ========================================== */
 .dashboard-panel {
-  position: fixed; top: 96px; bottom: 70px;
-  width: clamp(235px, 18.5vw, 315px);
+  position: fixed; top: 90px; bottom: 88px;
+  width: clamp(230px, 18vw, 305px);
   background: linear-gradient(160deg, rgba(24, 5, 8, 0.92), rgba(12, 2, 4, 0.96));
   border: 2px solid rgba(255, 213, 79, 0.45);
   border-radius: 18px;
@@ -346,48 +352,130 @@ body.is-spinning .dashboard-panel { opacity: 0.08; transform: scale(0.96); point
 }
 
 /* ==========================================
-   OPEN 3D STUDIO WHEEL STAGE (NO CRAMPED BOX!)
+   FULL-SCREEN UNCLIPPED 3D STUDIO WHEEL STAGE
    ========================================== */
-.game-elements {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  position: relative; width: 100%;
+#wheel-3d-viewport {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 8;
+  pointer-events: none;
+}
+#wheel-3d-viewport canvas { display: block; width: 100% !important; height: 100% !important; }
+
+#scaler {
+  position: fixed; inset: 0; z-index: 20;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 16px 0 46px 0;
+  pointer-events: none;
+  transition: transform 0.35s ease;
+}
+.stage-top-stack {
+  display: flex; flex-direction: column; align-items: center;
+  pointer-events: auto;
 }
 
 #ticket-counter-badge {
-  display: inline-flex; align-items: center; gap: 8px;
+  display: inline-flex; align-items: center; gap: 10px;
   background: linear-gradient(180deg, rgba(36, 12, 10, 0.94), rgba(14, 4, 5, 0.96));
   border: 1.5px solid rgba(255, 213, 79, 0.72);
   color: var(--accent-bright);
-  padding: 5px 24px; border-radius: 30px;
-  font-size: 1.0em; letter-spacing: 2.5px; z-index: 25;
-  margin-top: -6px; margin-bottom: 6px;
+  padding: 6px 24px; border-radius: 30px;
+  font-size: 0.98em; letter-spacing: 2.2px; z-index: 25;
+  margin-top: -8px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75), 0 0 18px rgba(255, 213, 79, 0.22);
   text-transform: uppercase; white-space: nowrap;
-  transition: opacity 0.45s ease, transform 0.35s ease;
+  cursor: pointer; pointer-events: auto;
+  transition: opacity 0.45s ease, transform 0.25s ease, border-color 0.2s;
+}
+#ticket-counter-badge:hover {
+  border-color: #fff; background: linear-gradient(180deg, #4a1216, #1f0507);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), 0 0 24px rgba(255, 213, 79, 0.42);
+}
+#ticket-counter-badge .badge-hint {
+  font-size: 0.75em; color: rgba(255, 213, 79, 0.75); letter-spacing: 1.2px;
+  border-left: 1px solid rgba(255, 213, 79, 0.35); padding-left: 10px;
 }
 #ticket-counter-badge.pulse-new {
   transform: scale(1.12);
   border-color: #fff;
   box-shadow: 0 0 32px rgba(255, 213, 79, 0.85);
 }
-body.is-spinning #ticket-counter-badge { opacity: 0.22; transform: translateY(-8px) scale(0.92); }
-
-#wheel-stage-wrap {
-  position: relative;
-  width: min(64vw, 900px);
-  height: min(65vh, 610px);
-  display: flex; align-items: center; justify-content: center;
-  transition: transform 0.6s ease;
-}
-#wheel-3d-viewport {
-  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6;
-}
-#wheel-3d-viewport canvas { display: block; width: 100% !important; height: 100% !important; }
+body.is-spinning #ticket-counter-badge { opacity: 0.22; transform: translateY(-8px) scale(0.92); pointer-events: none; }
 
 /* Tactile Studio Spin Button */
 .arcade-button-container {
-  margin-top: 0px; position: relative; width: 104px; height: 104px; z-index: 15;
+  position: relative; width: 102px; height: 102px; z-index: 22; pointer-events: auto;
   transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.35s ease !important;
+}
+
+/* BOTTOM LIVE ENTRANTS TICKER (BUILDS CUSTOMER CONFIDENCE!) */
+#entrants-ticker-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; height: 32px; z-index: 45;
+  background: linear-gradient(90deg, #140204 0%, #240508 50%, #140204 100%);
+  border-top: 1.5px solid rgba(255, 213, 79, 0.45);
+  display: flex; align-items: center; overflow: hidden;
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.7);
+  transition: opacity 0.4s ease;
+}
+body.is-spinning #entrants-ticker-bar { opacity: 0.2; }
+.ticker-label {
+  background: linear-gradient(180deg, #ffe082, #d99700);
+  color: #160902; font-weight: 700; font-size: 0.82em; letter-spacing: 2px;
+  padding: 0 14px; height: 100%; display: flex; align-items: center;
+  flex-shrink: 0; z-index: 2; text-transform: uppercase;
+  box-shadow: 4px 0 14px rgba(0, 0, 0, 0.65);
+}
+.ticker-viewport { flex: 1; overflow: hidden; position: relative; height: 100%; display: flex; align-items: center; }
+.ticker-track {
+  display: inline-flex; align-items: center; white-space: nowrap;
+  font-size: 0.92em; letter-spacing: 1.5px; color: rgba(255, 255, 255, 0.9);
+  will-change: transform;
+  animation: entrantsScroll 40s linear infinite;
+}
+.ticker-item { margin-right: 26px; display: inline-flex; align-items: center; gap: 6px; }
+.ticker-dot { color: var(--accent-primary); }
+.ticker-qty {
+  background: rgba(255, 213, 79, 0.18); color: var(--accent-primary);
+  border: 1px solid rgba(255, 213, 79, 0.45); border-radius: 10px;
+  padding: 0 7px; font-size: 0.82em; font-weight: 700;
+}
+@keyframes entrantsScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* VERIFIED TICKET ROSTER MODAL */
+.roster-box {
+  position: relative; z-index: 110;
+  background: linear-gradient(165deg, #240509 0%, #100204 100%);
+  border: 3px solid var(--accent-primary); width: 720px; max-width: 92vw; max-height: 82vh;
+  padding: 26px 32px; border-radius: 22px; color: #fff;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.95), 0 0 50px rgba(255, 213, 79, 0.25);
+  display: flex; flex-direction: column;
+}
+.roster-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border-bottom: 2px solid rgba(255, 213, 79, 0.35); padding-bottom: 12px; margin-bottom: 14px;
+}
+.roster-title { margin: 0; font-size: 1.9em; color: var(--accent-primary); letter-spacing: 3px; text-transform: uppercase; }
+.roster-summary { font-size: 1.05em; color: rgba(255, 255, 255, 0.78); letter-spacing: 1.5px; }
+.roster-search {
+  width: 100%; background: #090203; border: 2px solid rgba(255, 213, 79, 0.45);
+  border-radius: 12px; padding: 10px 16px; color: #fff; font-family: 'Oswald', sans-serif;
+  font-size: 1.2em; letter-spacing: 1px; outline: none; margin-bottom: 14px;
+}
+.roster-search:focus { border-color: var(--accent-primary); }
+.roster-grid {
+  flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 8px; padding-right: 4px;
+}
+.roster-card {
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 213, 79, 0.22);
+  border-radius: 10px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;
+  text-align: left; font-size: 1.05em; letter-spacing: 0.8px;
+}
+.roster-qty-pill {
+  background: linear-gradient(180deg, #ffe082, #d99700); color: #160902;
+  font-weight: 700; font-size: 0.88em; padding: 2px 9px; border-radius: 12px; flex-shrink: 0;
 }
 body.is-spinning .arcade-button-container { transform: translateY(220px) scale(0.5) !important; opacity: 0 !important; pointer-events: none !important; }
 .arcade-btn {
@@ -578,7 +666,7 @@ body.is-spinning .arcade-button-container { transform: translateY(220px) scale(0
 .winner-list { max-height: 155px; overflow-y: auto; background: rgba(0, 0, 0, 0.35); padding: 10px 14px; border-radius: 10px; margin-top: 6px; border: 1px solid rgba(255, 213, 79, 0.3); }
 .winner-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); font-size: 1.15em; }
 .btn-report {
-  position: fixed; bottom: 18px; right: 24px;
+  position: fixed; bottom: 42px; right: 24px;
   background: linear-gradient(180deg, #ffe082, #f5b301);
   border: 2px solid #fff8dc; color: #221004;
   font-family: 'Oswald', sans-serif; font-size: 0.9em; padding: 9px 20px;
@@ -804,21 +892,49 @@ body.is-spinning .arcade-button-container { transform: translateY(220px) scale(0
   </div>
 </div>
 
-<!-- MAIN CENTER STAGE -->
+<!-- FULL-SCREEN UNCLIPPED 3D WHEEL STAGE -->
+<div id="wheel-3d-viewport"></div>
+
+<!-- MAIN CENTER STAGE CHROME -->
 <div id="scaler">
-  <div class="header-box">
-    <div class="logo"></div>
-    <div class="header-title-wrap">
-      <span class="header-sub">THE GATE INN</span>
-      <h1 class="stage-title">FRIDAY CLUB</h1>
+  <div class="stage-top-stack">
+    <div class="header-box">
+      <div class="logo"></div>
+      <div class="header-title-wrap">
+        <span class="header-sub">THE GATE INN</span>
+        <h1 class="stage-title">FRIDAY CLUB</h1>
+      </div>
+    </div>
+    <button type="button" id="ticket-counter-badge" onclick="openTicketRoster()" title="Click to view all verified tickets">
+      <span id="ticket-count-text">🎟️ 0 TICKETS IN PLAY</span>
+      <span class="badge-hint">VIEW ALL</span>
+    </button>
+  </div>
+  <div class="arcade-button-container"><button id="spin-btn" class="arcade-btn" onclick="spinWheel()"></button></div>
+</div>
+
+<!-- BOTTOM LIVE ENTRANTS TICKER -->
+<div id="entrants-ticker-bar">
+  <div class="ticker-label">🎟️ IN TONIGHT'S DRAW</div>
+  <div class="ticker-viewport">
+    <div class="ticker-track" id="entrants-ticker-track">
+      <span class="ticker-item">WAITING FOR TICKETS...</span>
     </div>
   </div>
-  <div class="game-elements">
-    <div id="ticket-counter-badge">🎟️ 0 TICKETS IN PLAY</div>
-    <div id="wheel-stage-wrap">
-      <div id="wheel-3d-viewport"></div>
+</div>
+
+<!-- VERIFIED TICKET ROSTER MODAL -->
+<div id="roster-overlay" class="overlay">
+  <div class="roster-box">
+    <div class="roster-header">
+      <div>
+        <h2 class="roster-title">🎟️ VERIFIED TICKETS IN PLAY</h2>
+        <div class="roster-summary" id="roster-summary">0 Tickets • 0 Players</div>
+      </div>
+      <button class="btn-close" style="flex:0 0 auto; padding:8px 20px;" onclick="closeTicketRoster()">CLOSE</button>
     </div>
-    <div class="arcade-button-container"><button id="spin-btn" class="arcade-btn" onclick="spinWheel()"></button></div>
+    <input type="text" id="roster-search" class="roster-search" placeholder="🔍 Search customer name to verify tickets..." oninput="filterTicketRoster()">
+    <div class="roster-grid" id="roster-grid"></div>
   </div>
 </div>
 
@@ -838,13 +954,6 @@ body.is-spinning .arcade-button-container { transform: translateY(220px) scale(0
 
     <!-- CASH PANEL -->
     <div class="prize-panel active" id="prize-panel-cash">
-      <div class="quick-chips">
-        <button type="button" class="chip-btn" onclick="setCashQuick(10)">£10</button>
-        <button type="button" class="chip-btn" onclick="setCashQuick(20)">£20</button>
-        <button type="button" class="chip-btn" onclick="setCashQuick(25)">£25</button>
-        <button type="button" class="chip-btn" onclick="setCashQuick(50)">£50</button>
-        <button type="button" class="chip-btn" onclick="setCashQuick(100)">£100</button>
-      </div>
       <div class="prize-input-shell">
         <span class="prize-prefix">£</span>
         <input type="number" id="cashInput" class="prize-main-input" placeholder="0" min="0" step="1">
@@ -872,12 +981,6 @@ body.is-spinning .arcade-button-container { transform: translateY(220px) scale(0
 
     <!-- CUSTOM PANEL -->
     <div class="prize-panel" id="prize-panel-custom">
-      <div class="quick-chips">
-        <button type="button" class="chip-btn" onclick="setCustomQuick('Free Shot')">Free Shot</button>
-        <button type="button" class="chip-btn" onclick="setCustomQuick('Bottle of Wine')">Bottle of Wine</button>
-        <button type="button" class="chip-btn" onclick="setCustomQuick('Bar Tab')">Bar Tab</button>
-        <button type="button" class="chip-btn" onclick="setCustomQuick('Booby Prize')">Booby Prize</button>
-      </div>
       <div class="prize-input-shell">
         <input type="text" id="customInput" class="prize-main-input text-mode" placeholder="Enter custom prize (e.g. Old Shoe)">
       </div>
@@ -1171,6 +1274,18 @@ function startRemoteListener() {
             if (cmd.action === 'hydration') document.getElementById('hydration-break-overlay').classList.toggle('active');
             if (cmd.action === 'resetWheel') closeGameReset();
             if (cmd.action === 'refreshAudio') syncCustomAudio();
+            if (cmd.action === 'toggleMute') {
+              spinMusic.muted = !spinMusic.muted;
+              showToast(spinMusic.muted ? '🔇 SPIN MUSIC MUTED' : '🔊 SPIN MUSIC UNMUTED', true);
+            }
+            if (cmd.action.startsWith('setVolume|')) {
+              const v = parseFloat(cmd.action.split('|')[1]);
+              if (!isNaN(v)) {
+                spinMusic.muted = (v <= 0);
+                spinMusic.volume = Math.max(0, Math.min(1, v));
+                showToast(`🔊 MUSIC VOLUME: ${Math.round(spinMusic.volume * 100)}%`, true);
+              }
+            }
           }
           else if (cmd.type === 'box') {
             if (cmd.action.startsWith('select|')) {
@@ -1305,6 +1420,10 @@ const gate3D = {
   selectedNum: null,
   offerActive: false,
   sparks: [],
+  coinBursts: [],
+  _coinGeo: null,
+  _coinMat: null,
+  _coinDummy: new THREE.Object3D(),
   animFrameId: null,
   clock: null,
   // Shared glow frame textures (replaces 60 separate bezel boxes with 15 single-quad planes)
@@ -1946,6 +2065,7 @@ const gate3D = {
     } else {
       playDoorCreakSynth();
       this.spawnSparks(d.cfg.x, d.cfg.y, 0.55, isWin ? 0xffd54f : 0xff6b6b);
+      if (isWin) this.spawnCoinBurst(d.cfg.x, d.cfg.y, 0.55);
     }
   },
 
@@ -2012,6 +2132,27 @@ const gate3D = {
     const points = new THREE.Points(geom, mat);
     this.scene.add(points);
     this.sparks.push({ points, velocities, life: 1.0 });
+  },
+
+  // Lightweight 3D Gold Coin Fountain (1 InstancedMesh draw call -> 60fps on Chromebooks!)
+  spawnCoinBurst(x, y, z) {
+    if (!this._coinGeo) {
+      this._coinGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.028, 12);
+      this._coinMat = new THREE.MeshPhongMaterial({ color: 0xffd54f, specular: 0xffffff, shininess: 140 });
+    }
+    const count = 24;
+    const mesh = new THREE.InstancedMesh(this._coinGeo, this._coinMat, count);
+    const coins = [];
+    for (let i = 0; i < count; i++) {
+      coins.push({
+        pos: new THREE.Vector3(x + (Math.random() - 0.5) * 0.35, y + (Math.random() - 0.5) * 0.25, z),
+        vel: new THREE.Vector3((Math.random() - 0.5) * 4.4, Math.random() * 3.8 + 1.4, Math.random() * 2.8 + 1.2),
+        rot: new THREE.Vector3(Math.random() * 6, Math.random() * 6, Math.random() * 6),
+        vrot: new THREE.Vector3((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14)
+      });
+    }
+    this.scene.add(mesh);
+    this.coinBursts.push({ mesh, coins, life: 2.2 });
   },
 
   startLoop() {
@@ -2130,6 +2271,29 @@ const gate3D = {
         s.points.geometry.dispose();
         s.points.material.dispose();
         this.sparks.splice(i, 1);
+      }
+    }
+
+    // 5. Update 3D Gold Coin Fountains
+    for (let i = this.coinBursts.length - 1; i >= 0; i--) {
+      const b = this.coinBursts[i];
+      b.life -= dt;
+      const scale = Math.min(1, Math.max(0.01, b.life * 1.4));
+      for (let j = 0; j < b.coins.length; j++) {
+        const c = b.coins[j];
+        c.vel.y -= 7.8 * dt;
+        c.pos.addScaledVector(c.vel, dt);
+        c.rot.addScaledVector(c.vrot, dt);
+        this._coinDummy.position.copy(c.pos);
+        this._coinDummy.rotation.set(c.rot.x, c.rot.y, c.rot.z);
+        this._coinDummy.scale.setScalar(scale);
+        this._coinDummy.updateMatrix();
+        b.mesh.setMatrixAt(j, this._coinDummy.matrix);
+      }
+      b.mesh.instanceMatrix.needsUpdate = true;
+      if (b.life <= 0) {
+        this.scene.remove(b.mesh);
+        this.coinBursts.splice(i, 1);
       }
     }
 
@@ -2479,8 +2643,9 @@ function startFirebaseSyncLoop() {
               }
               setTimeout(() => { notif.classList.remove('show'); }, 4000);
             }
-            let matchesExisting = players.some(p => p.name === newPlayer.name);
-            if (!matchesExisting) { players.push({ id: newPlayer.id || Date.now(), name: newPlayer.name }); feedUpdated = true; }
+            // Allow up to 4 live tickets per customer (matches Code.gs cap so 2nd/3rd/4th live tickets appear immediately!)
+            let countForPlayer = players.filter(p => p.name === newPlayer.name).length;
+            if (countForPlayer < 4) { players.push({ id: newPlayer.id || Date.now(), name: newPlayer.name }); feedUpdated = true; }
           }
         }
       });
@@ -2507,12 +2672,12 @@ function triggerSpinAction() {
 }
 
 // ==========================================
-// OPEN-STAGE 3D PRICE IS RIGHT BIG WHEEL (60FPS CHROMEBOOK-TUNED)
+// FULL-SCREEN 3D PRICE IS RIGHT BIG WHEEL + STREAMING 66-TICKET ENGINE
 // ==========================================
 const wheel3D = {
   SLOT_COUNT: 20,
-  RADIUS: 3.12,
-  WIDTH: 4.48,
+  RADIUS: 3.42,
+  WIDTH: 4.86,
   initialized: false,
   isActive: false,
   scene: null,
@@ -2526,10 +2691,24 @@ const wheel3D = {
   bulbOddMat: null,
   bulbEvenMat: null,
   winRailMat: null,
+  hemiLight: null,
+  keyLight: null,
   clickFlash: 0,
+  winnerSpotFlash: 0,
   idleKick: 0,
   animFrameId: null,
   clock: null,
+
+  // Streaming ticket queue so ALL 66+ tickets roll visibly past the crowd!
+  streamQueue: [],
+  streamCursor: 0,
+  lastStreamPeg: 0,
+  spinQueue: [],
+  spinCursor: 0,
+  spinWinSlot: -1,
+  spinWinName: '',
+  spinTotalSteps: 0,
+  spinStartPeg: 0,
 
   // Physics & animation state
   mode: 'idle', // 'idle' | 'spinning' | 'stopped' | 'var_rewind' | 'var_play'
@@ -2537,27 +2716,27 @@ const wheel3D = {
   spinStartRot: 0,
   spinTargetRot: 0,
   spinElapsed: 0,
-  spinDuration: 8.4,
+  spinDuration: 12.5,
   spinOnDone: null,
   lastWinRot: 0,
   lastPegIndex: 0,
   flipperAngle: 0,
   flipperVel: 0,
   currentSlots: [],
-  _camPosTarget: new THREE.Vector3(0, 0.14, 11.55),
-  _camLookTarget: new THREE.Vector3(0, -0.34, 0.0),
-  _camLookCur: new THREE.Vector3(0, -0.34, 0.0),
+  _camPosTarget: new THREE.Vector3(0, 0.28, 13.5),
+  _camLookTarget: new THREE.Vector3(0, -0.18, 0.0),
+  _camLookCur: new THREE.Vector3(0, -0.18, 0.0),
 
   init() {
     if (this.initialized) return;
     const container = document.getElementById('wheel-3d-viewport');
     if (!container || typeof THREE === 'undefined') return;
 
-    const W = container.clientWidth || 840;
-    const H = container.clientHeight || 560;
+    const W = window.innerWidth;
+    const H = window.innerHeight;
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 60);
+    this.camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 70);
     this.camera.position.copy(this._camPosTarget);
     this.camera.lookAt(this._camLookTarget);
 
@@ -2568,7 +2747,9 @@ const wheel3D = {
       stencil: false
     });
     this.renderer.setSize(W, H);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    // Chromebook-tuned pixel ratio cap (keeps 1080p full-screen silky fast!)
+    const maxDpr = W > 1280 ? 1.05 : 1.2;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     this.renderer.shadowMap.enabled = false;
 
     container.innerHTML = '';
@@ -2576,29 +2757,27 @@ const wheel3D = {
     this.clock = new THREE.Clock();
 
     // 3 lightweight studio lights (60fps on Chromebooks!)
-    const hemi = new THREE.HemisphereLight(0xfff5e0, 0x3b080e, 0.96);
-    this.scene.add(hemi);
+    this.hemiLight = new THREE.HemisphereLight(0xfff5e0, 0x3b080e, 0.96);
+    this.scene.add(this.hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffe8b8, 0.92);
-    keyLight.position.set(3.5, 6.5, 10);
-    this.scene.add(keyLight);
+    this.keyLight = new THREE.DirectionalLight(0xffe8b8, 0.94);
+    this.keyLight.position.set(3.5, 6.5, 11);
+    this.scene.add(this.keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x66aaff, 0.45);
+    const rimLight = new THREE.DirectionalLight(0x66aaff, 0.44);
     rimLight.position.set(-7, -1, 4);
     this.scene.add(rimLight);
 
     this.buildStageStandAndWheel();
-    this.drawDrumSlots([]);
+    this.drawAllDrumSlots([]);
     window.addEventListener('resize', () => this.onResize());
     this.initialized = true;
   },
 
   onResize() {
     if (!this.renderer || !this.camera) return;
-    const container = document.getElementById('wheel-3d-viewport');
-    if (!container) return;
-    const W = container.clientWidth || 840;
-    const H = container.clientHeight || 560;
+    const W = window.innerWidth;
+    const H = window.innerHeight;
     this.camera.aspect = W / H;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(W, H);
@@ -2606,110 +2785,167 @@ const wheel3D = {
 
   buildStageStandAndWheel() {
     const brassMat = new THREE.MeshPhongMaterial({ color: 0xf4c430, specular: 0xfff8d6, shininess: 115 });
-    const darkGoldMat = new THREE.MeshPhongMaterial({ color: 0xb8860b, specular: 0xffe082, shininess: 70 });
-    const crimsonStandMat = new THREE.MeshPhongMaterial({ color: 0x7a0d14, specular: 0x441214, shininess: 40 });
-    const sideCapMat = new THREE.MeshPhongMaterial({ color: 0x5c090e, specular: 0x331111, shininess: 28 });
+    const darkGoldMat = new THREE.MeshPhongMaterial({ color: 0xb8860b, specular: 0xffe082, shininess: 75 });
+    const crimsonStandMat = new THREE.MeshPhongMaterial({ color: 0x6b0b12, specular: 0x441214, shininess: 42 });
+    const darkSocketMat = new THREE.MeshPhongMaterial({ color: 0x1a0808, specular: 0x443322, shininess: 40 });
+    const sideCapMat = new THREE.MeshPhongMaterial({ color: 0x4d070c, specular: 0x331111, shininess: 28 });
     const chromeMat = new THREE.MeshPhongMaterial({ color: 0xf1f5f9, specular: 0xffffff, shininess: 130 });
     const redEnamelMat = new THREE.MeshPhongMaterial({ color: 0xe11d2a, specular: 0xffaaaa, shininess: 85 });
 
     // --------------------------------------------------
-    // A. OPEN STUDIO STAGE PEDESTAL & SIDE STANCHIONS
+    // A. FULL UNCLIPPED CIRCULAR STUDIO PEDESTAL
     // --------------------------------------------------
+    const floorY = -3.76;
     const floorCanvas = document.createElement('canvas');
     floorCanvas.width = 512; floorCanvas.height = 512;
     const fctx = floorCanvas.getContext('2d');
-    const fg = fctx.createRadialGradient(256, 256, 18, 256, 256, 250);
-    fg.addColorStop(0, 'rgba(255, 200, 60, 0.30)');
-    fg.addColorStop(0.5, 'rgba(120, 12, 18, 0.35)');
-    fg.addColorStop(0.85, 'rgba(18, 2, 4, 0.12)');
+    const fg = fctx.createRadialGradient(256, 256, 20, 256, 256, 252);
+    fg.addColorStop(0, 'rgba(255, 200, 60, 0.34)');
+    fg.addColorStop(0.55, 'rgba(120, 12, 18, 0.32)');
+    fg.addColorStop(0.85, 'rgba(18, 2, 4, 0.10)');
     fg.addColorStop(1, 'rgba(0, 0, 0, 0)');
     fctx.fillStyle = fg;
     fctx.fillRect(0, 0, 512, 512);
-    fctx.strokeStyle = 'rgba(255, 213, 79, 0.55)';
+    fctx.strokeStyle = 'rgba(255, 213, 79, 0.62)';
     fctx.lineWidth = 6;
     fctx.beginPath();
-    fctx.arc(256, 256, 185, 0, Math.PI * 2);
+    fctx.arc(256, 256, 198, 0, Math.PI * 2);
     fctx.stroke();
 
     const floorMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(11.5, 11.5),
+      new THREE.PlaneGeometry(11.6, 11.6),
       new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(floorCanvas), transparent: true, depthWrite: false })
     );
     floorMesh.rotation.x = -Math.PI / 2;
-    floorMesh.position.y = -3.48;
+    floorMesh.position.y = floorY;
     this.scene.add(floorMesh);
 
-    // Sleek circular podium rim right under the wheel
-    const baseDisc = new THREE.Mesh(new THREE.CylinderGeometry(3.25, 3.55, 0.24, 36), crimsonStandMat);
-    baseDisc.position.set(0, -3.38, 0);
-    const baseRing = new THREE.Mesh(new THREE.TorusGeometry(3.38, 0.06, 8, 42), brassMat);
+    const baseDisc = new THREE.Mesh(new THREE.CylinderGeometry(3.48, 3.78, 0.26, 42), crimsonStandMat);
+    baseDisc.position.set(0, floorY + 0.13, 0);
+    const baseRing = new THREE.Mesh(new THREE.TorusGeometry(3.58, 0.065, 8, 46), brassMat);
     baseRing.rotation.x = Math.PI / 2;
-    baseRing.position.set(0, -3.26, 0);
+    baseRing.position.set(0, floorY + 0.26, 0);
     this.scene.add(baseDisc, baseRing);
 
-    // Twin sculpted left & right Price Is Right support stanchions
-    const postGeo = new THREE.BoxGeometry(0.32, 3.65, 0.62);
-    const hubGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.44, 20);
+    // --------------------------------------------------
+    // B. SOLID SCULPTED 3D SIDE WING HOUSINGS (NO FLOATING BULBS!)
+    // --------------------------------------------------
+    // Build a sleek Price Is Right curved architectural fender in the YZ plane, extruded along X!
+    const outerR = this.RADIUS + 0.42; // 3.84
+    const innerR = this.RADIUS + 0.08;
+    const arcHalf = Math.PI * 0.39;    // +-70 deg covering full front face cleanly
+    const cheekShape = new THREE.Shape();
+    // Shape uses (x = Z, y = Y), then rotated +90 deg around Y so local X -> world -Z (wait: rotateY(-PI/2) maps local +X -> world +Z!)
+    // Let's trace rotateY(-PI/2): (x, y, z) -> (-z, y, x). So shape X becomes world +Z, shape Y stays world +Y!
+    const topZ = Math.cos(arcHalf) * outerR;
+    const topY = Math.sin(arcHalf) * outerR;
+    cheekShape.moveTo(-1.35, floorY + 0.22); // back-bottom foot
+    cheekShape.lineTo(topZ + 0.35, floorY + 0.22); // front-bottom foot
+    // Sweep front outer arc from bottom (-arcHalf) up to top (+arcHalf)
+    const steps = 22;
+    for (let i = 0; i <= steps; i++) {
+      const a = -arcHalf + (i / steps) * (arcHalf * 2);
+      cheekShape.lineTo(Math.cos(a) * outerR, Math.sin(a) * outerR);
+    }
+    cheekShape.lineTo(-0.35, topY * 0.92); // sleek angled crown top
+    cheekShape.lineTo(-1.55, 0.35);        // back housing slope
+    cheekShape.closePath();
+
+    const cheekDepth = 0.44;
+    const cheekGeo = new THREE.ExtrudeGeometry(cheekShape, {
+      depth: cheekDepth,
+      bevelEnabled: true,
+      bevelThickness: 0.045,
+      bevelSize: 0.045,
+      bevelSegments: 2
+    });
+    cheekGeo.translate(0, 0, -cheekDepth * 0.5);
+    cheekGeo.rotateY(-Math.PI / 2); // Maps shape +X -> world +Z, shape +Y -> world +Y, depth along world X!
+
+    // Gold front trim strip hugging the exact curved front face of each solid side cheek!
+    const trimShape = new THREE.Shape();
+    for (let i = 0; i <= steps; i++) {
+      const a = -arcHalf + (i / steps) * (arcHalf * 2);
+      const px = Math.cos(a) * (outerR + 0.05);
+      const py = Math.sin(a) * (outerR + 0.05);
+      if (i === 0) trimShape.moveTo(px, py);
+      else trimShape.lineTo(px, py);
+    }
+    for (let i = steps; i >= 0; i--) {
+      const a = -arcHalf + (i / steps) * (arcHalf * 2);
+      trimShape.lineTo(Math.cos(a) * (outerR - 0.34), Math.sin(a) * (outerR - 0.34));
+    }
+    trimShape.closePath();
+    const trimGeo = new THREE.ExtrudeGeometry(trimShape, { depth: cheekDepth + 0.08, bevelEnabled: false });
+    trimGeo.translate(0, 0, -(cheekDepth + 0.08) * 0.5);
+    trimGeo.rotateY(-Math.PI / 2);
+
+    const hubGeo = new THREE.CylinderGeometry(0.50, 0.50, 0.58, 20);
     hubGeo.rotateZ(Math.PI / 2);
-    const hubCapGeo = new THREE.CylinderGeometry(0.24, 0.28, 0.52, 16);
+    const hubCapGeo = new THREE.CylinderGeometry(0.24, 0.28, 0.66, 16);
     hubCapGeo.rotateZ(Math.PI / 2);
 
-    // Curved front gold chaser arcs along both stanchions (holds 3D marquee bulbs!)
-    const arcGeo = new THREE.TorusGeometry(this.RADIUS + 0.28, 0.075, 8, 32, Math.PI * 0.72);
-    arcGeo.rotateY(Math.PI / 2);
-
+    const sideX = this.WIDTH * 0.5 + 0.34; // 2.77
     [-1, 1].forEach(side => {
-      const sx = side * (this.WIDTH * 0.5 + 0.34);
+      const sx = side * sideX;
+      const cheek = new THREE.Mesh(cheekGeo, crimsonStandMat);
+      cheek.position.set(sx, 0, 0);
+      this.scene.add(cheek);
 
-      const post = new THREE.Mesh(postGeo, crimsonStandMat);
-      post.position.set(sx, -1.65, 0);
-      this.scene.add(post);
-
-      const goldTrim = new THREE.Mesh(new THREE.BoxGeometry(0.36, 3.62, 0.14), darkGoldMat);
-      goldTrim.position.set(sx, -1.65, 0.30);
-      this.scene.add(goldTrim);
+      const trim = new THREE.Mesh(trimGeo, darkGoldMat);
+      trim.position.set(sx, 0, 0);
+      this.scene.add(trim);
 
       const hub = new THREE.Mesh(hubGeo, brassMat);
       hub.position.set(sx, 0, 0);
       const hubCap = new THREE.Mesh(hubCapGeo, chromeMat);
       hubCap.position.set(sx, 0, 0);
       this.scene.add(hub, hubCap);
-
-      // Decorative showbiz curved brass side rail framing the front half of the wheel
-      const arc = new THREE.Mesh(arcGeo, darkGoldMat);
-      arc.position.set(sx, 0, 0);
-      arc.rotation.x = -Math.PI * 0.36;
-      this.scene.add(arc);
     });
 
-    // 3D Glowing Chaser Bulbs along the left & right side arcs (2 InstancedMeshes = 2 draw calls!)
-    const bulbGeo = new THREE.SphereGeometry(0.088, 10, 8);
-    this.bulbOddMat = new THREE.MeshBasicMaterial({ color: 0xfff5c0 });
-    this.bulbEvenMat = new THREE.MeshBasicMaterial({ color: 0xd99b18 });
+    // 24 3D Chaser Bulbs PHYSICALLY SEATED IN RECESSED SOCKETS ON THE SOLID SIDE HOUSINGS!
     const bulbsPerSide = 12;
+    const bulbGeo = new THREE.SphereGeometry(0.082, 10, 8);
+    const socketGeo = new THREE.CylinderGeometry(0.115, 0.125, 0.09, 12);
+    this.bulbOddMat = new THREE.MeshBasicMaterial({ color: 0xfff8cc });
+    this.bulbEvenMat = new THREE.MeshBasicMaterial({ color: 0xb37810 });
+
+    const socketInst = new THREE.InstancedMesh(socketGeo, darkSocketMat, bulbsPerSide * 2);
     const oddInst = new THREE.InstancedMesh(bulbGeo, this.bulbOddMat, bulbsPerSide);
     const evenInst = new THREE.InstancedMesh(bulbGeo, this.bulbEvenMat, bulbsPerSide);
     const bDummy = new THREE.Object3D();
-    let oIdx = 0, eIdx = 0;
-    const arcR = this.RADIUS + 0.28;
+    let sIdx = 0, oIdx = 0, eIdx = 0;
+    const bulbR = outerR + 0.05;
 
     [-1, 1].forEach(side => {
-      const bx = side * (this.WIDTH * 0.5 + 0.34);
+      const bx = side * sideX;
       for (let i = 0; i < bulbsPerSide; i++) {
         const frac = i / (bulbsPerSide - 1);
-        const ang = (frac - 0.5) * Math.PI * 0.68;
-        bDummy.position.set(bx, -Math.sin(ang) * arcR, Math.cos(ang) * arcR + 0.04);
+        const ang = (frac - 0.5) * (arcHalf * 1.82);
+        const by = Math.sin(ang) * bulbR;
+        const bz = Math.cos(ang) * bulbR;
+
+        // Dark socket ring flush against the curved gold trim face
+        bDummy.position.set(bx, by, bz);
+        bDummy.rotation.set(Math.PI / 2 - ang, 0, 0);
+        bDummy.updateMatrix();
+        socketInst.setMatrixAt(sIdx++, bDummy.matrix);
+
+        // Glowing glass bulb protruding slightly from the socket
+        bDummy.position.set(bx, Math.sin(ang) * (bulbR + 0.065), Math.cos(ang) * (bulbR + 0.065));
+        bDummy.rotation.set(0, 0, 0);
         bDummy.updateMatrix();
         if (i % 2 === 0) oddInst.setMatrixAt(oIdx++, bDummy.matrix);
         else evenInst.setMatrixAt(eIdx++, bDummy.matrix);
       }
     });
+    socketInst.instanceMatrix.needsUpdate = true;
     oddInst.instanceMatrix.needsUpdate = true;
     evenInst.instanceMatrix.needsUpdate = true;
-    this.scene.add(oddInst, evenInst);
+    this.scene.add(socketInst, oddInst, evenInst);
 
     // --------------------------------------------------
-    // B. SPINNING 3D DRUM & 40 CHROME SIDE PEGS
+    // C. BIGGER SPINNING 3D DRUM & 40 CHROME SIDE PEGS
     // --------------------------------------------------
     this.drumGroup = new THREE.Group();
     this.scene.add(this.drumGroup);
@@ -2730,7 +2966,7 @@ const wheel3D = {
     });
     this.drumGroup.add(new THREE.Mesh(cylGeo, drumMat));
 
-    const rimGeo = new THREE.TorusGeometry(this.RADIUS + 0.02, 0.085, 10, 48);
+    const rimGeo = new THREE.TorusGeometry(this.RADIUS + 0.02, 0.09, 10, 48);
     rimGeo.rotateY(Math.PI / 2);
     const capGeo = new THREE.CylinderGeometry(this.RADIUS - 0.02, this.RADIUS - 0.02, 0.08, 36);
     capGeo.rotateZ(Math.PI / 2);
@@ -2745,8 +2981,7 @@ const wheel3D = {
       this.drumGroup.add(cap);
     });
 
-    // 40 3D Chrome Side Pegs (InstancedMesh -> 1 single draw call)
-    const pegGeo = new THREE.CylinderGeometry(0.048, 0.058, 0.28, 10);
+    const pegGeo = new THREE.CylinderGeometry(0.052, 0.062, 0.30, 10);
     const pegInst = new THREE.InstancedMesh(pegGeo, chromeMat, this.SLOT_COUNT * 2);
     const dummy = new THREE.Object3D();
     const slotRad = (Math.PI * 2) / this.SLOT_COUNT;
@@ -2754,8 +2989,8 @@ const wheel3D = {
 
     for (let k = 0; k < this.SLOT_COUNT; k++) {
       const theta = k * slotRad;
-      const py = -Math.sin(theta) * (this.RADIUS + 0.11);
-      const pz = Math.cos(theta) * (this.RADIUS + 0.11);
+      const py = -Math.sin(theta) * (this.RADIUS + 0.12);
+      const pz = Math.cos(theta) * (this.RADIUS + 0.12);
       [-1, 1].forEach(side => {
         dummy.position.set(side * (this.WIDTH * 0.5 - 0.12), py, pz);
         dummy.rotation.set(Math.PI / 2 - theta, 0, 0);
@@ -2767,49 +3002,50 @@ const wheel3D = {
     this.drumGroup.add(pegInst);
 
     // --------------------------------------------------
-    // C. REAL 3D SELECTOR POINTERS, FLIPPER & 3D WIN RAILS
+    // D. TWIN 3D SELECTOR POINTERS MOUNTED DIRECTLY TO THE SIDE HOUSINGS
     // --------------------------------------------------
-    const ptrConeGeo = new THREE.ConeGeometry(0.20, 0.52, 4);
+    const ptrConeGeo = new THREE.ConeGeometry(0.22, 0.56, 4);
+    const tipMat = new THREE.MeshPhongMaterial({ color: 0xf4c430, specular: 0xffffff, shininess: 130 });
+    this.winRailMat = tipMat;
 
-    // Left mounted gold & crimson pointer pointing cleanly inward at the winning slot
+    // Left mounted gold & crimson pointer
     const leftBracket = new THREE.Group();
-    leftBracket.position.set(-(this.WIDTH * 0.5 + 0.34), 0, this.RADIUS + 0.24);
-    const leftMount = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.22, 14), brassMat);
+    leftBracket.position.set(-sideX, 0, outerR + 0.04);
+    const leftMount = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.22, 0.24, 14), brassMat);
     leftMount.rotation.x = Math.PI / 2;
     const leftArrow = new THREE.Mesh(ptrConeGeo, redEnamelMat);
     leftArrow.rotation.z = -Math.PI / 2;
-    leftArrow.position.set(0.32, 0, 0);
-    const leftTip = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 4), brassMat);
+    leftArrow.position.set(0.34, 0, -0.14);
+    const leftTip = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.26, 4), tipMat);
     leftTip.rotation.z = -Math.PI / 2;
-    leftTip.position.set(0.50, 0, 0);
+    leftTip.position.set(0.54, 0, -0.14);
     leftBracket.add(leftMount, leftArrow, leftTip);
     this.scene.add(leftBracket);
 
-    // Right spring-loaded 3D flipper clapper (physically bends DOWNWARD when every chrome peg strikes it!)
+    // Right spring-loaded 3D flipper clapper mounted cleanly to the right side wing
     this.flipperPivot = new THREE.Group();
-    this.flipperPivot.position.set(this.WIDTH * 0.5 + 0.34, 0, this.RADIUS + 0.24);
+    this.flipperPivot.position.set(sideX, 0, outerR + 0.04);
     this.scene.add(this.flipperPivot);
 
-    const flipperMount = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.20, 0.22, 14), brassMat);
+    const flipperMount = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.22, 0.24, 14), brassMat);
     flipperMount.rotation.x = Math.PI / 2;
-    const flipperArm = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.10), redEnamelMat);
-    flipperArm.position.set(-0.22, 0, 0);
-    const flipperTip = new THREE.Mesh(ptrConeGeo, brassMat);
+    const flipperArm = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.17, 0.11), redEnamelMat);
+    flipperArm.position.set(-0.24, 0, -0.14);
+    const flipperTip = new THREE.Mesh(ptrConeGeo, tipMat);
     flipperTip.rotation.z = Math.PI / 2;
-    flipperTip.scale.set(0.82, 0.72, 0.82);
-    flipperTip.position.set(-0.50, 0, 0);
+    flipperTip.scale.set(0.84, 0.74, 0.84);
+    flipperTip.position.set(-0.54, 0, -0.14);
     this.flipperPivot.add(flipperMount, flipperArm, flipperTip);
-
-    // 3D pointer accent highlight material (flashes bright white/gold on every peg click without obstructing names!)
-    this.winRailMat = flipperTip.material;
   },
 
-  drawDrumSlots(slotNames) {
+  // Fast single-slot painter (<0.08ms) so ALL 66+ tickets stream seamlessly onto hidden back panels!
+  drawSingleSlot(k, nameStr, highlight = false) {
     if (!this.drumCtx) return;
     const ctx = this.drumCtx;
     const CW = this.drumCanvas.width;
     const CH = this.drumCanvas.height;
     const slotW = CW / this.SLOT_COUNT;
+    const sx = k * slotW;
 
     const palettes = [
       { top: '#2563eb', mid: '#1d4ed8', bot: '#10286b', text: '#ffffff', shadow: 'rgba(0,0,0,0.85)' },
@@ -2817,122 +3053,175 @@ const wheel3D = {
       { top: '#dc2626', mid: '#b91c1c', bot: '#690c12', text: '#ffffff', shadow: 'rgba(0,0,0,0.85)' },
       { top: '#ffe082', mid: '#f5b301', bot: '#b27800', text: '#160902', shadow: 'rgba(255,255,255,0.55)' }
     ];
+    const pal = highlight
+      ? { top: '#fffbeb', mid: '#ffd54f', bot: '#e69500', text: '#160902', shadow: 'rgba(255,255,255,0.85)' }
+      : palettes[k % 4];
 
-    for (let k = 0; k < this.SLOT_COUNT; k++) {
-      const pal = palettes[k % 4];
-      const sx = k * slotW;
+    const grad = ctx.createLinearGradient(sx, 0, sx + slotW, 0);
+    grad.addColorStop(0, pal.top);
+    grad.addColorStop(0.5, pal.mid);
+    grad.addColorStop(1, pal.bot);
+    ctx.fillStyle = grad;
+    ctx.fillRect(sx, 0, slotW, CH);
 
-      const grad = ctx.createLinearGradient(sx, 0, sx + slotW, 0);
-      grad.addColorStop(0, pal.top);
-      grad.addColorStop(0.5, pal.mid);
-      grad.addColorStop(1, pal.bot);
-      ctx.fillStyle = grad;
-      ctx.fillRect(sx, 0, slotW, CH);
+    ctx.fillStyle = highlight ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.08)';
+    ctx.fillRect(sx + 8, 14, slotW * 0.30, CH - 28);
 
-      ctx.fillStyle = 'rgba(255,255,255,0.08)';
-      ctx.fillRect(sx + 8, 14, slotW * 0.30, CH - 28);
+    ctx.fillStyle = '#ffd54f';
+    ctx.fillRect(sx, 0, 4, CH);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(sx + slotW - 3, 0, 3, CH);
 
-      ctx.fillStyle = '#ffd54f';
-      ctx.fillRect(sx, 0, 4, CH);
-      ctx.fillStyle = 'rgba(0,0,0,0.55)';
-      ctx.fillRect(sx + slotW - 3, 0, 3, CH);
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.fillRect(sx, 0, slotW, 24);
+    ctx.fillRect(sx, CH - 24, slotW, 24);
 
-      ctx.fillStyle = 'rgba(0,0,0,0.28)';
-      ctx.fillRect(sx, 0, slotW, 24);
-      ctx.fillRect(sx, CH - 24, slotW, 24);
+    const rawName = nameStr ? String(nameStr).toUpperCase() : 'WAITING FOR ENTRIES';
+    ctx.save();
+    ctx.translate(sx + slotW * 0.5, CH * 0.5);
+    ctx.rotate(-Math.PI / 2);
 
-      const rawName = (slotNames && slotNames[k]) ? String(slotNames[k]).toUpperCase() : 'WAITING FOR ENTRIES';
-      ctx.save();
-      ctx.translate(sx + slotW * 0.5, CH * 0.5);
-      ctx.rotate(-Math.PI / 2);
-
-      let fontSize = 54;
+    let fontSize = 56;
+    ctx.font = `700 ${fontSize}px Oswald, Impact, sans-serif`;
+    const maxTextW = CH - 82;
+    while (ctx.measureText(rawName).width > maxTextW && fontSize > 24) {
+      fontSize -= 2;
       ctx.font = `700 ${fontSize}px Oswald, Impact, sans-serif`;
-      const maxTextW = CH - 84;
-      while (ctx.measureText(rawName).width > maxTextW && fontSize > 24) {
-        fontSize -= 2;
-        ctx.font = `700 ${fontSize}px Oswald, Impact, sans-serif`;
-      }
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      ctx.fillStyle = pal.shadow;
-      ctx.fillText(rawName, 3, 4);
-      ctx.fillStyle = pal.text;
-      ctx.fillText(rawName, 0, 0);
-      ctx.restore();
     }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
 
+    ctx.fillStyle = pal.shadow;
+    ctx.fillText(rawName, 3, 4);
+    ctx.fillStyle = pal.text;
+    ctx.fillText(rawName, 0, 0);
+    ctx.restore();
+
+    this.currentSlots[k] = rawName;
     this.drumTex.needsUpdate = true;
   },
 
-  // Guarantees zero back-to-back duplicate names on the 20 display panels (even when players buy multiple tickets!)
-  buildBalancedSlots(list, forcedWinName = null, forcedWinSlot = -1) {
-    if (!list || list.length === 0) return Array(this.SLOT_COUNT).fill('WAITING FOR ENTRIES...');
-    // Extract unique names shuffled for visual variety on the 20 visible wheel slots
-    const uniqueNames = Array.from(new Set(list.map(p => p.name).filter(Boolean)));
-    if (uniqueNames.length === 0) return Array(this.SLOT_COUNT).fill('WAITING FOR ENTRIES...');
-
-    for (let i = uniqueNames.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const tmp = uniqueNames[i]; uniqueNames[i] = uniqueNames[j]; uniqueNames[j] = tmp;
-    }
-
-    const slots = new Array(this.SLOT_COUNT);
-    if (forcedWinName && forcedWinSlot >= 0) slots[forcedWinSlot] = forcedWinName;
-
-    let idx = 0;
+  drawAllDrumSlots(slotNames) {
     for (let k = 0; k < this.SLOT_COUNT; k++) {
-      if (k === forcedWinSlot) continue;
-      const prev = slots[(k + this.SLOT_COUNT - 1) % this.SLOT_COUNT];
-      const next = slots[(k + 1) % this.SLOT_COUNT];
-      let chosen = uniqueNames[idx % uniqueNames.length];
-      if (uniqueNames.length > 2) {
-        for (let tries = 0; tries < uniqueNames.length; tries++) {
-          const cand = uniqueNames[(idx + tries) % uniqueNames.length];
-          if (cand !== prev && cand !== next) {
-            chosen = cand;
-            idx = idx + tries + 1;
+      this.drawSingleSlot(k, (slotNames && slotNames[k]) ? slotNames[k] : 'WAITING FOR ENTRIES');
+    }
+  },
+
+  // Shuffles EVERY ticket in play while minimizing back-to-back identical names!
+  buildFullTicketQueue(list) {
+    if (!list || list.length === 0) return ['WAITING FOR ENTRIES...'];
+    const pool = list.map(p => p.name).filter(Boolean);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+    // Separate adjacent duplicates when possible while keeping EVERY single ticket in the queue!
+    for (let i = 1; i < pool.length; i++) {
+      if (pool[i] === pool[i - 1]) {
+        for (let j = i + 1; j < pool.length; j++) {
+          if (pool[j] !== pool[i - 1] && pool[j] !== pool[i]) {
+            const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
             break;
           }
         }
-      } else {
-        idx++;
       }
-      slots[k] = chosen;
     }
-    return slots;
+    return pool;
   },
 
   populateFromPlayers(list) {
     if (!this.initialized) this.init();
-    this.currentSlots = this.buildBalancedSlots(list);
-    this.drawDrumSlots(this.currentSlots);
+    this.streamQueue = this.buildFullTicketQueue(list);
+    this.streamCursor = 0;
+    const initSlots = [];
+    for (let k = 0; k < this.SLOT_COUNT; k++) {
+      initSlots.push(this.streamQueue[this.streamCursor % this.streamQueue.length]);
+      this.streamCursor = (this.streamCursor + 1) % this.streamQueue.length;
+    }
+    this.drawAllDrumSlots(initSlots);
+    const slotRad = (Math.PI * 2) / this.SLOT_COUNT;
+    this.lastStreamPeg = Math.floor(this.rotX / slotRad);
+  },
+
+  // Called whenever the drum moves forward by 1 slot -> swaps ONLY the 1 hidden back panel!
+  feedHiddenBackSlot(pegIdx, isSpinMode) {
+    const N = this.SLOT_COUNT;
+    // Hidden dead-back slot (10 slots opposite front center, completely invisible behind drum!)
+    const backSlot = (((-pegIdx + 10) % N) + N) % N;
+
+    if (isSpinMode) {
+      const stepsDone = pegIdx - this.spinStartPeg;
+      const stepsLeft = this.spinTotalSteps - stepsDone;
+      // Don't overwrite the winning slot or its immediate neighbors once within the final 15 steps!
+      if (stepsLeft <= 15) {
+        if (backSlot === this.spinWinSlot) {
+          this.drawSingleSlot(backSlot, this.spinWinName);
+          return;
+        }
+        const prevWin = (this.spinWinSlot + N - 1) % N;
+        const nextWin = (this.spinWinSlot + 1) % N;
+        if (backSlot === prevWin || backSlot === nextWin) {
+          let cand = this.spinQueue[this.spinCursor % this.spinQueue.length];
+          this.spinCursor = (this.spinCursor + 1) % this.spinQueue.length;
+          if (this.spinQueue.length > 1 && cand === this.spinWinName) {
+            cand = this.spinQueue[this.spinCursor % this.spinQueue.length];
+            this.spinCursor = (this.spinCursor + 1) % this.spinQueue.length;
+          }
+          this.drawSingleSlot(backSlot, cand);
+          return;
+        }
+      }
+      if (this.spinQueue.length > 0) {
+        let nextName = this.spinQueue[this.spinCursor % this.spinQueue.length];
+        this.spinCursor = (this.spinCursor + 1) % this.spinQueue.length;
+        const adj = this.currentSlots[(backSlot + 1) % N];
+        if (this.spinQueue.length > 2 && nextName === adj) {
+          nextName = this.spinQueue[this.spinCursor % this.spinQueue.length];
+          this.spinCursor = (this.spinCursor + 1) % this.spinQueue.length;
+        }
+        this.drawSingleSlot(backSlot, nextName);
+      }
+    } else if (this.streamQueue.length > 0) {
+      let nextName = this.streamQueue[this.streamCursor % this.streamQueue.length];
+      this.streamCursor = (this.streamCursor + 1) % this.streamQueue.length;
+      const adj = this.currentSlots[(backSlot + 1) % N];
+      if (this.streamQueue.length > 2 && nextName === adj) {
+        nextName = this.streamQueue[this.streamCursor % this.streamQueue.length];
+        this.streamCursor = (this.streamCursor + 1) % this.streamQueue.length;
+      }
+      this.drawSingleSlot(backSlot, nextName);
+    }
   },
 
   startBigSpin(winnerName, playerPool, onComplete) {
     if (!this.initialized) this.init();
 
-    const winSlot = Math.floor(Math.random() * this.SLOT_COUNT);
-    this.currentSlots = this.buildBalancedSlots(playerPool, winnerName, winSlot);
-    this.drawDrumSlots(this.currentSlots);
+    // Fresh shuffled queue of ALL 66+ tickets so every ticket streams past during the 12.5s spin!
+    this.spinQueue = this.buildFullTicketQueue(playerPool);
+    this.spinCursor = 0;
+    this.spinWinSlot = Math.floor(Math.random() * this.SLOT_COUNT);
+    this.spinWinName = winnerName;
 
-    // Exact landing angle where winSlot is DEAD CENTER facing the camera (+Z)
     const slotRad = (Math.PI * 2) / this.SLOT_COUNT;
-    const desiredMod = ((-((winSlot + 0.5) * slotRad)) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    const desiredMod = ((-((this.spinWinSlot + 0.5) * slotRad)) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
     const currentMod = ((this.rotX % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
     let delta = desiredMod - currentMod;
     if (delta <= 0) delta += Math.PI * 2;
 
-    const fullRevs = 4; // 4 crisp, exhilarating Price Is Right revolutions
+    // 6 full revolutions = ~120 panels rolling past -> cycles through ALL 66+ tickets!
+    const fullRevs = 6;
     this.spinStartRot = this.rotX;
     this.spinTargetRot = this.rotX + fullRevs * Math.PI * 2 + delta;
     this.lastWinRot = this.spinTargetRot;
     this.spinElapsed = 0;
-    this.spinDuration = 8.4; // Punchy, suspenseful pacing with ZERO dead waiting!
+    this.spinDuration = 12.5; // Longer, dramatic spin with smooth deceleration (no dead frozen tail!)
     this.spinOnDone = onComplete;
     this.mode = 'spinning';
-    this.lastPegIndex = Math.floor(this.rotX / slotRad);
+    this.winnerSpotFlash = 0;
+    this.spinStartPeg = Math.floor(this.rotX / slotRad);
+    this.spinTotalSteps = Math.floor(this.spinTargetRot / slotRad) - this.spinStartPeg;
+    this.lastPegIndex = this.spinStartPeg;
+    this.lastStreamPeg = this.spinStartPeg;
   },
 
   startVARRewind() {
@@ -2958,6 +3247,9 @@ const wheel3D = {
 
   resumeIdle() {
     this.mode = 'idle';
+    this.winnerSpotFlash = 0;
+    const slotRad = (Math.PI * 2) / this.SLOT_COUNT;
+    this.lastStreamPeg = Math.floor(this.rotX / slotRad);
   },
 
   startLoop() {
@@ -2986,33 +3278,43 @@ const wheel3D = {
     const t = this.clock.elapsedTime;
     const slotRad = (Math.PI * 2) / this.SLOT_COUNT;
 
-    // 1. Update wheel rotation & cinematic camera by mode
+    // 1. Update wheel rotation & cinematic full-screen camera
     if (this.mode === 'idle') {
       if (this.idleKick > 0) this.idleKick = Math.max(0, this.idleKick - dt * 1.8);
-      this.rotX += dt * (0.24 + this.idleKick);
-      this._camPosTarget.set(0.0, 0.14, 11.55);
-      this._camLookTarget.set(0, -0.34, 0.0);
+      this.rotX += dt * (0.34 + this.idleKick);
+      this._camPosTarget.set(0.0, 0.28, 13.5);
+      this._camLookTarget.set(0, -0.18, 0.0);
+
+      // Stream EVERY ticket in play across the drum during idle!
+      const curPeg = Math.floor(this.rotX / slotRad);
+      while (this.lastStreamPeg < curPeg) {
+        this.lastStreamPeg++;
+        this.feedHiddenBackSlot(this.lastStreamPeg, false);
+      }
     } else if (this.mode === 'spinning') {
       this.spinElapsed += dt;
       const p = Math.min(this.spinElapsed / this.spinDuration, 1);
-      // Punchy Price Is Right friction curve: rhythmic clicks all the way to the finish!
-      const eased = 1 - Math.pow(1 - p, 2.75);
+      // Smooth 2.35 power deceleration: dramatic speed -> rhythmic peg clicks ALL the way to the landing!
+      const eased = 1 - Math.pow(1 - p, 2.35);
       this.rotX = this.spinStartRot + (this.spinTargetRot - this.spinStartRot) * eased;
 
-      // Dynamic 3D broadcast camera (slight exciting 3/4 view mid-spin -> centered close-up for finish)
-      if (p < 0.68) {
-        this._camPosTarget.set(1.25, 0.28, 9.75);
-        this._camLookTarget.set(0.05, -0.12, 0.25);
+      // Dynamic 3D broadcast camera: zooms closer & tilts to show off the big wheel, then centers tightly!
+      if (p < 0.72) {
+        this._camPosTarget.set(1.55, 0.35, 11.4);
+        this._camLookTarget.set(0.05, -0.05, 0.25);
       } else {
-        this._camPosTarget.set(0.0, 0.0, 9.25);
-        this._camLookTarget.set(0, -0.06, 0.35);
+        this._camPosTarget.set(0.0, 0.06, 10.6);
+        this._camLookTarget.set(0, 0.0, 0.35);
       }
 
       const pegIndex = Math.floor(this.rotX / slotRad);
+      while (this.lastStreamPeg < pegIndex) {
+        this.lastStreamPeg++;
+        this.feedHiddenBackSlot(this.lastStreamPeg, true);
+      }
       if (pegIndex !== this.lastPegIndex) {
         this.lastPegIndex = pegIndex;
-        // POSITIVE Z rotation bends the left-pointing right flipper DOWNWARD as pegs sweep down!
-        this.flipperVel = 18.5;
+        this.flipperVel = 19.0;
         this.clickFlash = 1.0;
         playTick();
       }
@@ -3021,6 +3323,9 @@ const wheel3D = {
         this.rotX = this.spinTargetRot;
         this.mode = 'stopped';
         this.clickFlash = 1.0;
+        this.winnerSpotFlash = 1.0;
+        // Spotlight-flash the exact winning slot on the 3D drum!
+        if (this.spinWinSlot >= 0) this.drawSingleSlot(this.spinWinSlot, this.spinWinName, true);
         const cb = this.spinOnDone;
         this.spinOnDone = null;
         if (cb) cb();
@@ -3030,8 +3335,8 @@ const wheel3D = {
       const p = Math.min(this.spinElapsed / this.spinDuration, 1);
       const eased = 1 - Math.pow(1 - p, 2);
       this.rotX = this.spinStartRot + (this.spinTargetRot - this.spinStartRot) * eased;
-      this._camPosTarget.set(0.45, 0.05, 7.85);
-      this._camLookTarget.set(0, 0, 0.45);
+      this._camPosTarget.set(0.55, 0.08, 10.5);
+      this._camLookTarget.set(0, 0, 0.35);
       const pegIndex = Math.floor(this.rotX / slotRad);
       if (pegIndex !== this.lastPegIndex) {
         this.lastPegIndex = pegIndex;
@@ -3041,33 +3346,39 @@ const wheel3D = {
     } else if (this.mode === 'var_play') {
       this.spinElapsed += dt;
       const p = Math.min(this.spinElapsed / this.spinDuration, 1);
-      const eased = 1 - Math.pow(1 - p, 2.5);
+      const eased = 1 - Math.pow(1 - p, 2.3);
       this.rotX = this.spinStartRot + (this.spinTargetRot - this.spinStartRot) * eased;
-      this._camPosTarget.set(0.0, 0.0, 7.55);
-      this._camLookTarget.set(0, 0, 0.50);
+      this._camPosTarget.set(0.0, 0.04, 10.2);
+      this._camLookTarget.set(0, 0, 0.40);
       const pegIndex = Math.floor(this.rotX / slotRad);
       if (pegIndex !== this.lastPegIndex) {
         this.lastPegIndex = pegIndex;
-        this.flipperVel = 16.0;
+        this.flipperVel = 16.5;
         this.clickFlash = 1.0;
         playTick();
       }
       if (p >= 1) {
         this.rotX = this.spinTargetRot;
         this.mode = 'stopped';
+        this.winnerSpotFlash = 1.0;
         const cb = this.spinOnDone;
         this.spinOnDone = null;
         if (cb) cb();
       }
     } else {
-      this._camPosTarget.set(0.0, 0.04, 9.65);
-      this._camLookTarget.set(0, -0.10, 0.25);
+      this._camPosTarget.set(0.0, 0.08, 10.8);
+      this._camLookTarget.set(0, -0.02, 0.30);
     }
 
-    // Apply drum rotation
     this.drumGroup.rotation.x = this.rotX;
 
-    // 2. Spring-damper physics on the 3D right flipper clapper
+    // 2. Live Winner Tension Spotlight lighting modulation
+    const targetHemi = this.mode === 'stopped' ? 0.62 : (this.mode === 'spinning' ? 0.85 : 0.96);
+    const targetKey = this.mode === 'stopped' ? (1.28 + Math.sin(t * 9) * 0.14) : 0.94;
+    if (this.hemiLight) this.hemiLight.intensity += (targetHemi - this.hemiLight.intensity) * 0.1;
+    if (this.keyLight) this.keyLight.intensity += (targetKey - this.keyLight.intensity) * 0.1;
+
+    // 3. Spring-damper physics on the right 3D flipper clapper
     const stiffness = 195;
     const damping = 15;
     const accel = -stiffness * this.flipperAngle - damping * this.flipperVel;
@@ -3076,8 +3387,8 @@ const wheel3D = {
     this.flipperAngle = Math.max(-0.55, Math.min(0.62, this.flipperAngle));
     if (this.flipperPivot) this.flipperPivot.rotation.z = this.flipperAngle;
 
-    // 3. 3D Chaser Bulb alternation & win-rail click flash (zero DOM cost!)
-    const chaseSpeed = (this.mode === 'spinning' || this.mode === 'var_play') ? 14 : (this.mode === 'stopped' ? 10 : 2.6);
+    // 4. 3D Chaser Bulb alternation & pointer flash
+    const chaseSpeed = (this.mode === 'spinning' || this.mode === 'var_play') ? 15 : (this.mode === 'stopped' ? 11 : 2.8);
     const phase = Math.sin(t * chaseSpeed) >= 0;
     if (this.bulbOddMat && this.bulbEvenMat) {
       this.bulbOddMat.color.setHex(phase ? 0xfff8cc : 0xb37810);
@@ -3088,7 +3399,7 @@ const wheel3D = {
       this.winRailMat.color.setHex(this.clickFlash > 0.35 ? 0xffffff : 0xf4c430);
     }
 
-    // 4. Smooth broadcast camera easing
+    // 5. Smooth broadcast camera easing
     const camLerp = 1 - Math.exp(-4.2 * dt);
     this.camera.position.lerp(this._camPosTarget, camLerp);
     this._camLookCur.lerp(this._camLookTarget, camLerp);
@@ -3098,9 +3409,75 @@ const wheel3D = {
   }
 };
 
+// ==========================================
+// CUSTOMER CONFIDENCE: LIVE TICKER & VERIFIED TICKET ROSTER
+// ==========================================
+function getGroupedTicketCounts(list) {
+  const map = {};
+  (list || []).forEach(p => {
+    if (!p || !p.name) return;
+    const key = String(p.name).trim().toUpperCase();
+    map[key] = (map[key] || 0) + 1;
+  });
+  return Object.entries(map)
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function updateEntrantsTicker(list) {
+  const track = document.getElementById('entrants-ticker-track');
+  if (!track) return;
+  const grouped = getGroupedTicketCounts(list);
+  if (grouped.length === 0) {
+    track.innerHTML = `<span class="ticker-item">WAITING FOR TICKETS...</span>`;
+    track.style.animation = 'none';
+    return;
+  }
+  const singlePass = grouped.map(g =>
+    `<span class="ticker-item"><span class="ticker-dot">★</span><span>${g.name}</span><span class="ticker-qty">×${g.count}</span></span>`
+  ).join('');
+  // Duplicate once for seamless infinite marquee loop
+  track.innerHTML = singlePass + singlePass;
+  const durationSec = Math.max(18, Math.min(110, grouped.length * 2.4));
+  track.style.animation = `entrantsScroll ${durationSec}s linear infinite`;
+}
+
+function openTicketRoster() {
+  const overlay = document.getElementById('roster-overlay');
+  const dimmer = document.getElementById('global-dimmer');
+  if (!overlay) return;
+  document.getElementById('roster-search').value = '';
+  filterTicketRoster();
+  dimmer.style.display = 'block';
+  overlay.style.display = 'flex';
+}
+
+function filterTicketRoster() {
+  const grid = document.getElementById('roster-grid');
+  const summary = document.getElementById('roster-summary');
+  const q = (document.getElementById('roster-search').value || '').trim().toUpperCase();
+  const grouped = getGroupedTicketCounts(players);
+  summary.innerText = `${players.length} Total Tickets • ${grouped.length} Players Verified`;
+
+  const filtered = q ? grouped.filter(g => g.name.includes(q)) : grouped;
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1; color:rgba(255,255,255,0.5); padding:30px; text-align:center;">No matching tickets found.</div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map(g =>
+    `<div class="roster-card"><span>${g.name}</span><span class="roster-qty-pill">×${g.count}</span></div>`
+  ).join('');
+}
+
+function closeTicketRoster() {
+  document.getElementById('roster-overlay').style.display = 'none';
+  document.getElementById('global-dimmer').style.display = 'none';
+}
+
 function renderStaticList(data) {
-  const badge = document.getElementById('ticket-counter-badge');
-  if (badge) badge.innerText = `🎟️ ${data ? data.length : 0} TICKETS IN PLAY`;
+  const countText = document.getElementById('ticket-count-text');
+  if (countText) countText.innerText = `🎟️ ${data ? data.length : 0} TICKETS IN PLAY`;
+  updateEntrantsTicker(data || []);
   wheel3D.populateFromPlayers(data || []);
   if (!isSpinning) wheel3D.resumeIdle();
 }
@@ -3122,7 +3499,7 @@ function spinWheel() {
     setTimeout(() => {
       showWinner(winningPlayer);
       isSpinning = false;
-    }, 550);
+    }, 650);
   });
 }
 
