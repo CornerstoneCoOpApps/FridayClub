@@ -817,10 +817,10 @@ button.game-action-btn:disabled { filter: grayscale(0.8); opacity: 0.55; cursor:
 
 <div id="live-notification">🎟️ TICKET SECURED 🎟️</div>
 
-<!-- AUDIO ELEMENTS -->
-<audio id="intro-music" preload="none" src="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Loping%20Sting.mp3"></audio>
-<audio id="bg-music" loop preload="none" src="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Bit%20Quest.mp3"></audio>
-<audio id="music-jackpot" loop preload="none" src="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Nano%20Hoedown.mp3"></audio>
+<!-- AUDIO ELEMENTS (Self-hosted on GitHub Pages CDN + preload="auto" for instant playback!) -->
+<audio id="intro-music" preload="auto" src="assets/audio/loping-sting.mp3"></audio>
+<audio id="bg-music" loop preload="auto" src="assets/audio/bit-quest.mp3"></audio>
+<audio id="music-jackpot" loop preload="auto" src="assets/audio/nano-hoedown.mp3"></audio>
 
 <!-- ==========================================
      PHASE 1: TICKET DRAW STAGE
@@ -1103,15 +1103,29 @@ function initAudio() {
 }
 
 const audioMap = {
-  'drumroll': new Audio('https://cdn.pixabay.com/audio/2022/03/15/audio_18d09bdeaf.mp3'),
-  'heartbeat': new Audio('https://www.myinstants.com/media/sounds/heartbeat.mp3'),
-  'sad': new Audio('https://www.myinstants.com/media/sounds/sad-trombone-gaming-sound-effect-hd.mp3'),
-  'celebrate': new Audio('https://cdn.pixabay.com/audio/2026/07/29/audio_6b3b29cb40.mp3'),
-  'ooh': new Audio('https://www.myinstants.com/media/sounds/sitcom-crowd-ooh_sRDaL7d.mp3'),
-  'whistle': new Audio('https://www.myinstants.com/media/sounds/referee-whistle.mp3'),
-  'buzzer': new Audio('https://www.myinstants.com/media/sounds/family-feud-wrong-answer-buzzer.mp3'),
-  'rewind': new Audio('https://www.myinstants.com/media/sounds/dj-record-rewind-sound-effect.mp3')
+  'drumroll': new Audio('assets/audio/drumroll.mp3'),
+  'heartbeat': new Audio('assets/audio/heartbeat.mp3'),
+  'sad': new Audio('assets/audio/sad.mp3'),
+  'celebrate': new Audio('assets/audio/celebrate.mp3'),
+  'ooh': new Audio('assets/audio/ooh.mp3'),
+  'whistle': new Audio('assets/audio/whistle.mp3'),
+  'buzzer': new Audio('assets/audio/buzzer.mp3'),
+  'rewind': new Audio('assets/audio/rewind.mp3')
 };
+Object.values(audioMap).forEach(a => { try { a.preload = 'auto'; a.load(); } catch (e) {} });
+
+let mymAudioPrimed = false;
+function primeMymAudio() {
+  if (mymAudioPrimed) return;
+  mymAudioPrimed = true;
+  initAudio();
+  ['intro-music', 'bg-music', 'music-jackpot'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    try { el.load(); } catch (e) {}
+  });
+}
+['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, primeMymAudio, { once: true, passive: true }));
 
 function playSoundFX(type) {
   if (audioMap[type]) {

@@ -1188,16 +1188,16 @@ const FB_BASE_URL = "https://friday-club-ticker-default-rtdb.europe-west1.fireba
 let projectorSessionPin = null;
 let sessionToken = null;
 
-// AUDIO SYNC ENGINE
+// AUDIO SYNC ENGINE (Self-hosted on GitHub Pages Fastly CDN for 0ms instant playback!)
 const audioMap = {
-  'drumroll': new Audio('https://cdn.pixabay.com/audio/2022/03/15/audio_18d09bdeaf.mp3'),
-  'heartbeat': new Audio('https://www.myinstants.com/media/sounds/heartbeat.mp3'),
-  'sad': new Audio('https://www.myinstants.com/media/sounds/sad-trombone-gaming-sound-effect-hd.mp3'),
-  'celebrate': new Audio('https://cdn.pixabay.com/audio/2026/07/29/audio_6b3b29cb40.mp3'),
-  'ooh': new Audio('https://www.myinstants.com/media/sounds/sitcom-crowd-ooh_sRDaL7d.mp3'),
-  'whistle': new Audio('https://www.myinstants.com/media/sounds/referee-whistle.mp3'),
-  'buzzer': new Audio('https://www.myinstants.com/media/sounds/family-feud-wrong-answer-buzzer.mp3'),
-  'rewind': new Audio('https://www.myinstants.com/media/sounds/dj-record-rewind-sound-effect.mp3')
+  'drumroll': new Audio('assets/audio/drumroll.mp3'),
+  'heartbeat': new Audio('assets/audio/heartbeat.mp3'),
+  'sad': new Audio('assets/audio/sad.mp3'),
+  'celebrate': new Audio('assets/audio/celebrate.mp3'),
+  'ooh': new Audio('assets/audio/ooh.mp3'),
+  'whistle': new Audio('assets/audio/whistle.mp3'),
+  'buzzer': new Audio('assets/audio/buzzer.mp3'),
+  'rewind': new Audio('assets/audio/rewind.mp3')
 };
 
 function playBoxIntroSynth() {
@@ -1310,12 +1310,12 @@ const google = {
   }
 };
 
-let spinMusic = new Audio('https://incompetech.com/music/royalty-free/mp3-royaltyfree/Happy%20Happy%20Game%20Show.mp3?v=2');
+let spinMusic = new Audio('assets/audio/happy-game-show.mp3');
 spinMusic.preload = 'auto';
 spinMusic.loop = true;
 spinMusic.volume = 0.3;
 try { spinMusic.load(); } catch (e) {}
-Object.values(audioMap).forEach(a => { try { a.preload = 'auto'; } catch (e) {} });
+Object.values(audioMap).forEach(a => { try { a.preload = 'auto'; a.load(); } catch (e) {} });
 
 const MAX_TICKETS_PER_PLAYER = 5;
 let spinAudioPrimed = false;

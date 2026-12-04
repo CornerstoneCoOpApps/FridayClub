@@ -660,14 +660,15 @@
       let confettiLoop = null;
 
       const audioMap = {
-        'drumroll': new Audio('https://cdn.pixabay.com/audio/2022/03/15/audio_18d09bdeaf.mp3'),
-        'sad': new Audio('https://www.myinstants.com/media/sounds/sad-trombone-gaming-sound-effect-hd.mp3'),
-        'celebrate': new Audio('https://cdn.pixabay.com/audio/2026/07/29/audio_6b3b29cb40.mp3'),
-        'ooh': new Audio('https://www.myinstants.com/media/sounds/sitcom-crowd-ooh_sRDaL7d.mp3'),
-        'whistle': new Audio('https://www.myinstants.com/media/sounds/referee-whistle.mp3'),
-        'buzzer': new Audio('https://www.myinstants.com/media/sounds/family-feud-wrong-answer-buzzer.mp3'),
-        'rewind': new Audio('https://www.myinstants.com/media/sounds/dj-record-rewind-sound-effect.mp3')
+        'drumroll': new Audio('assets/audio/drumroll.mp3'),
+        'sad': new Audio('assets/audio/sad.mp3'),
+        'celebrate': new Audio('assets/audio/celebrate.mp3'),
+        'ooh': new Audio('assets/audio/ooh.mp3'),
+        'whistle': new Audio('assets/audio/whistle.mp3'),
+        'buzzer': new Audio('assets/audio/buzzer.mp3'),
+        'rewind': new Audio('assets/audio/rewind.mp3')
       };
+      Object.values(audioMap).forEach(a => { try { a.preload = 'auto'; a.load(); } catch (e) {} });
 
       function playSoundFX(type) { if (audioMap[type]) { audioMap[type].currentTime = 0; audioMap[type].play().catch(() => {}); } }
 
@@ -851,8 +852,22 @@
         google.script.run.updateRolloverPot(currentPot);
       }
 
-      let spinMusic = new Audio('https://incompetech.com/music/royalty-free/mp3-royaltyfree/Welcome%20to%20the%20Show.mp3');
-      spinMusic.loop = true; spinMusic.volume = 0.3;
+      let spinMusic = new Audio('assets/audio/welcome-to-the-show.mp3');
+      spinMusic.preload = 'auto'; spinMusic.loop = true; spinMusic.volume = 0.3;
+      try { spinMusic.load(); } catch (e) {}
+      let mdAudioPrimed = false;
+      function primeMembersAudio() {
+        if (mdAudioPrimed) return;
+        mdAudioPrimed = true;
+        try {
+          const prevMuted = spinMusic.muted;
+          spinMusic.muted = true;
+          const p = spinMusic.play();
+          if (p && p.then) p.then(() => { spinMusic.pause(); spinMusic.currentTime = 0; spinMusic.muted = prevMuted; }).catch(() => { spinMusic.muted = prevMuted; mdAudioPrimed = false; });
+          else spinMusic.muted = prevMuted;
+        } catch (e) { mdAudioPrimed = false; }
+      }
+      ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, primeMembersAudio, { once: true, passive: true }));
 
       function playTone(freq, type, duration, vol) {
         const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
