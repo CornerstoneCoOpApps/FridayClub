@@ -754,10 +754,7 @@ function sendRemoteBoxPrize(type) {
     if (navigator.vibrate) navigator.vibrate(50);
 
     let finalType = type;
-    if (type === 'CASH') {
-        if (activeGameContext === 'md') finalType = 'MEMBERS_CASH';
-        else finalType = 'PHYSICAL_CASH';
-    }
+    if (type === 'CASH') finalType = 'PHYSICAL_CASH';
 
     const revealedBox = activeRemoteBox;
     openedCache[revealedBox] = desc;
@@ -1094,15 +1091,9 @@ function confirmAndSendPrize() {
         if (navigator.vibrate) navigator.vibrate(50);
         showToast("🚀 " + displayStr.toUpperCase() + " LOGGED!", true);
 
-        // 🔥 THE FIX: Cash maps EXACTLY to the Projector's native buttons depending on game context!
+        // Cash is ALWAYS Physical Cash (no Epos Now credit); Pints send £5/pint API credit!
         let finalPrizeType = currentPrizeType;
-        if (currentPrizeType === 'CASH') {
-             if (activeGameContext === 'md') {
-                  finalPrizeType = 'MEMBERS_CASH';
-             } else {
-                  finalPrizeType = 'CASH'; // Matches exactly what Friday Club native expects to skip the till
-             }
-        }
+        if (currentPrizeType === 'CASH') finalPrizeType = 'PHYSICAL_CASH';
 
         fireCommand('wheel', 'award', { 
             prizeType: finalPrizeType, 

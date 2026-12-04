@@ -583,7 +583,7 @@
                     <span class="md-prefix">£</span>
                     <input type="number" id="cashInput" class="md-input" value="" min="0">
                   </div>
-                  <button class="control-btn btn-cash" id="btnCash" onclick="sendPrize('MEMBERS_CASH')">LOG CASH</button>
+                  <button class="control-btn btn-cash" id="btnCash" onclick="sendPrize('PHYSICAL_CASH')">LOG PHYSICAL CASH</button>
                 </div>
               </div>
 
@@ -700,39 +700,50 @@
         fetch(API_URL, { method: 'POST', body: JSON.stringify(body) }).catch(() => {});
       }
 
-      const google = {
-        script: {
-          run: {
-            withSuccessHandler: function(onSuccess) { this._onSuccess = onSuccess; return this; },
-            withFailureHandler: function(onFailure) { this._onFailure = onFailure; return this; },
-            _callApi: function(action, params) {
-              let url = API_URL + "?action=" + action;
-              if (params) { for (let key in params) url += "&" + key + "=" + encodeURIComponent(params[key]); }
-              let successCb = this._onSuccess; let failureCb = this._onFailure;
-
-              fetch(url).then(res => res.json()).then(data => {
-                if (data.error && failureCb) failureCb(data.error);
-                else if (successCb) {
-                  if (data.result !== undefined) successCb(data.result);
-                  else successCb(data);
-                }
-              }).catch(err => { if (failureCb) failureCb(err); });
-              this._onSuccess = null; this._onFailure = null;
-            },
-            getFridayNames: function() { this._callApi('getFridayNames'); },
-            getNamesFromSheet: function() { this._callApi('getNamesFromSheet'); },
-            getTodayActivePlayers: function() { this._callApi('getTodayActive'); },
-            getReportData: function() { this._callApi('getReportData'); },
-            updateRolloverPot: function(amount) { this._callApi('updatePot', { amount: amount }); },
-            getRolloverPot: function() { this._callApi('getPot'); },
-            processFridayPrize: function(name, id, type, amount, pin) { this._callApi('processPrize', { name: name, id: (id || ''), type: type, amount: amount, pin: (pin || '') }); },
-            processAbsentPlayer: function(name, id) { this._callApi('processAbsent', { name: name, id: (id || '') }); },
-            webApplyCorrection: function(rowNum, cid, oldCredit, newType, newAmount) { this._callApi('applyCorrection', { rowNum: rowNum, cid: cid, oldCredit: oldCredit, newType: newType, newAmount: newAmount }); },
-            webRecoverTickets: function() { this._callApi('recoverTickets'); },
-            getTodayWinnersForRemote: function() { this._callApi('requestWinners'); }
-          }
+      function createGasRunner(onSuccess, onFailure) {
+        function callApi(action, params) {
+          let url = API_URL + "?action=" + encodeURIComponent(action);
+          if (params) { for (let key in params) url += "&" + encodeURIComponent(key) + "=" + encodeURIComponent(params[key]); }
+          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = controller ? setTimeout(() => controller.abort(), 18000) : null;
+          fetch(url, controller ? { signal: controller.signal } : undefined)
+            .then(res => {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              return res.text();
+            })
+            .then(txt => {
+              let data;
+              try { data = JSON.parse(txt); } catch (e) { throw new Error("Invalid server response"); }
+              if (data && data.error) {
+                if (onFailure) onFailure(data.error);
+              } else if (onSuccess) {
+                if (data && data.result !== undefined) onSuccess(data.result);
+                else onSuccess(data);
+              }
+            })
+            .catch(err => {
+              const msg = (err && err.name === 'AbortError') ? 'Request timed out — please retry' : (err && err.message ? err.message : String(err));
+              if (onFailure) onFailure(msg);
+            })
+            .finally(() => { if (timer) clearTimeout(timer); });
         }
-      };
+        return {
+          withSuccessHandler: function(fn) { return createGasRunner(fn, onFailure); },
+          withFailureHandler: function(fn) { return createGasRunner(onSuccess, fn); },
+          getFridayNames: function() { callApi('getFridayNames'); },
+          getNamesFromSheet: function() { callApi('getNamesFromSheet'); },
+          getTodayActivePlayers: function() { callApi('getTodayActive'); },
+          getReportData: function() { callApi('getReportData'); },
+          updateRolloverPot: function(amount) { callApi('updatePot', { amount: amount }); },
+          getRolloverPot: function() { callApi('getPot'); },
+          processFridayPrize: function(name, id, type, amount, pin) { callApi('processPrize', { name: name, id: (id || ''), type: type, amount: amount, pin: (pin || '') }); },
+          processAbsentPlayer: function(name, id) { callApi('processAbsent', { name: name, id: (id || '') }); },
+          webApplyCorrection: function(rowNum, cid, oldCredit, newType, newAmount) { callApi('applyCorrection', { rowNum: rowNum, cid: cid, oldCredit: oldCredit, newType: newType, newAmount: newAmount }); },
+          webRecoverTickets: function() { callApi('recoverTickets'); },
+          getTodayWinnersForRemote: function() { callApi('requestWinners'); }
+        };
+      }
+      const google = { script: { run: createGasRunner(null, null) } };
 
       const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       var drawMode = 'ALL';
@@ -1192,12 +1203,28 @@
         setTimeout(function() { x.className = x.className.replace("show", ""); }, 4000);
       }
 
+      let isSendingMdPrize = false;
+
+      function restoreMdPrizeButtons() {
+        isSendingMdPrize = false;
+        document.querySelectorAll('.control-btn, .action-btn').forEach(b => {
+          b.disabled = false;
+          if (b.dataset.origTxt) b.innerText = b.dataset.origTxt;
+        });
+      }
+
       function sendPrize(type, pinOverride) {
-        let activePin = pinOverride;
+        if (isSendingMdPrize) return;
+
+        // Members Draw cash is ALWAYS Physical Cash (no Epos Now credit); Pints send £5/pint credit!
+        const normalizedType = (type === 'CASH' || type === 'MEMBERS_CASH' || type === 'PHYSICAL_CASH') ? 'PHYSICAL_CASH' : type;
+
+        let activePin = (pinOverride && String(pinOverride) !== 'undefined' && String(pinOverride) !== 'null') ? pinOverride : null;
         if (!activePin) {
-          if (!projectorSessionPin) {
+          if (!projectorSessionPin || projectorSessionPin === 'undefined' || projectorSessionPin === 'null') {
             projectorSessionPin = prompt("🔒 SECURE SESSION: Enter Staff PIN once to unlock the till for this game:");
             if (!projectorSessionPin) return;
+            sessionStorage.setItem('hostPin', projectorSessionPin);
           }
           activePin = projectorSessionPin;
         }
@@ -1205,51 +1232,54 @@
         var winnerName = document.getElementById("winner-name-big").innerText;
         var amount = 0;
 
-        if (type === 'CASH' || type === 'MEMBERS_CASH' || type === 'PHYSICAL_CASH') {
+        if (normalizedType === 'PHYSICAL_CASH') {
           amount = document.getElementById("cashInput").value;
-          if (amount === "" || amount <= 0) { alert("Enter Cash Amount!"); return; }
+          if (amount === "" || Number(amount) <= 0) { alert("Enter Cash Amount!"); return; }
           currentPot = 25; document.getElementById('rollover-amount').innerText = '£' + currentPot;
           google.script.run.updateRolloverPot(currentPot);
-        } else if (type === 'PINT') {
+        } else if (normalizedType === 'PINT') {
           amount = document.getElementById("pintInput").value;
-          if (amount === "" || amount <= 0) { alert("Enter Number of Pints!"); return; }
-        } else if (type === 'CUSTOM') {
+          if (amount === "" || Number(amount) <= 0) { alert("Enter Number of Pints!"); return; }
+        } else if (normalizedType === 'CUSTOM') {
           amount = document.getElementById("customInput").value;
           if (amount === "") { alert("Enter Prize Name!"); return; }
         }
 
-        document.querySelectorAll('.control-btn, .action-btn').forEach(b => { b.setAttribute('data-txt', b.innerText); b.disabled = true; b.innerText = "..."; });
+        isSendingMdPrize = true;
+        document.querySelectorAll('.control-btn, .action-btn').forEach(b => {
+          if (!b.dataset.origTxt) b.dataset.origTxt = b.innerText;
+          b.disabled = true;
+          b.innerText = "...";
+        });
 
-        var playerId = 0;
+        var playerId = "";
         if (allNames && allNames.length > 0) {
-          let winnerObj = allNames.find(function(p) { return p.name.toUpperCase().replace(/\s/g, '') === winnerName.replace(/\s/g, ''); });
+          let winnerObj = allNames.find(function(p) { return p.name.toUpperCase().replace(/\s/g, '') === winnerName.toUpperCase().replace(/\s/g, ''); });
           if (winnerObj && winnerObj.id) playerId = winnerObj.id;
         }
 
-        if (!playerId) {
-          showToast("Could not locate Customer ID for " + winnerName, false);
-          document.querySelectorAll('.control-btn, .action-btn').forEach(b => { b.disabled = false; b.innerText = b.getAttribute('data-txt') || b.innerText; });
-          return;
-        }
-
         google.script.run.withSuccessHandler(function(res) {
-          if (res.includes("UNAUTHORIZED")) {
-            showToast(res, false);
+          const resStr = String(res || '');
+          if (resStr.includes("UNAUTHORIZED")) {
+            showToast(resStr, false);
             projectorSessionPin = null;
-            document.querySelectorAll('.control-btn, .action-btn').forEach(b => { b.disabled = false; b.innerText = b.getAttribute('data-txt'); });
+            sessionStorage.removeItem('hostPin');
+            restoreMdPrizeButtons();
             return;
           }
 
-          showToast(res, true);
-          if (res.includes("SUCCESS") || res.includes("Logged")) {
-            setTimeout(startIdleMode, 2000);
+          const creditFailed = resStr.includes("Credit Failed");
+          showToast(resStr || "Prize logged!", !creditFailed);
+          if (resStr.includes("SUCCESS") || resStr.includes("Logged") || resStr.includes("Credited")) {
+            restoreMdPrizeButtons();
+            setTimeout(startIdleMode, 1400);
           } else {
-            document.querySelectorAll('.control-btn, .action-btn').forEach(b => { b.disabled = false; b.innerText = b.getAttribute('data-txt'); });
+            restoreMdPrizeButtons();
           }
         }).withFailureHandler(function(err) {
-          showToast("Error: " + err, false);
-          document.querySelectorAll('.control-btn, .action-btn').forEach(b => { b.disabled = false; b.innerText = b.getAttribute('data-txt'); });
-        }).processFridayPrize(winnerName, playerId, type, amount, activePin);
+          showToast("Error sending prize: " + err, false);
+          restoreMdPrizeButtons();
+        }).processFridayPrize(winnerName, playerId, normalizedType, amount, activePin);
       }
 
       function markAbsent() {
