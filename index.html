@@ -458,6 +458,14 @@ body.is-spinning #entrants-ticker-bar { opacity: 0.2; }
   flex-shrink: 0; z-index: 2; text-transform: uppercase;
   box-shadow: 4px 0 14px rgba(0, 0, 0, 0.65);
 }
+.ticker-promo {
+  background: linear-gradient(180deg, #3b0a10, #1c0306);
+  border-left: 1.5px solid rgba(255, 213, 79, 0.65);
+  color: #ffe082; font-weight: 700; font-size: 0.82em; letter-spacing: 1.8px;
+  padding: 0 16px; height: 100%; display: flex; align-items: center; gap: 6px;
+  flex-shrink: 0; z-index: 2; text-transform: uppercase;
+  box-shadow: -4px 0 14px rgba(0, 0, 0, 0.65);
+}
 .ticker-viewport { flex: 1; overflow: hidden; position: relative; height: 100%; display: flex; align-items: center; }
 .ticker-track {
   display: inline-flex; align-items: center; white-space: nowrap;
@@ -840,12 +848,41 @@ body.is-spinning .arcade-button-container { transform: translateY(220px) scale(0
 #box-reveal-banner.is-win .rev-prize-val { color: #86efac; }
 
 .box-stage-controls {
-  position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
-  z-index: 15; display: flex; gap: 12px; align-items: center;
+  position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+  z-index: 25; display: flex; flex-direction: column; gap: 10px; align-items: center;
+  max-width: 92vw;
 }
+.box-ctrl-row {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center;
+}
+.box-host-dock {
+  display: none; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+  background: linear-gradient(160deg, rgba(28, 5, 8, 0.94), rgba(10, 2, 4, 0.96));
+  border: 1.5px solid rgba(255, 213, 79, 0.65); border-radius: 16px;
+  padding: 9px 14px; box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85), 0 0 24px rgba(255, 213, 79, 0.16);
+}
+.box-host-dock.show { display: flex; }
+.box-dock-input {
+  width: 175px; padding: 7px 12px; border-radius: 9px; border: 1.5px solid rgba(255, 213, 79, 0.55);
+  background: rgba(255, 255, 255, 0.96); color: #160902; font-family: 'Oswald', sans-serif;
+  font-size: 0.98rem; font-weight: 700; outline: none; text-align: center;
+}
+.box-dock-btn {
+  padding: 7px 14px; border-radius: 9px; border: 1.5px solid transparent; cursor: pointer;
+  font-family: 'Oswald', sans-serif; font-size: 0.92rem; font-weight: 700; letter-spacing: 1.2px;
+  text-transform: uppercase; transition: transform 0.1s, filter 0.15s;
+}
+.box-dock-btn:hover { filter: brightness(1.08); }
+.box-dock-btn:active { transform: translateY(1px); }
+.box-dock-vault { background: linear-gradient(180deg, #ffe082, #e6a100); color: #160902; border-color: #fff3b0; }
+.box-dock-cash { background: linear-gradient(180deg, #2ecc71, #15803d); color: #fff; border-color: #86efac; }
+.box-dock-pint { background: linear-gradient(180deg, #f59e0b, #c2410c); color: #fff; border-color: #fde68a; }
+.box-dock-joke { background: linear-gradient(180deg, #ef4444, #991b1b); color: #fff; border-color: #fecaca; }
+.box-dock-sep { width: 1px; height: 24px; background: rgba(255, 213, 79, 0.28); margin: 0 2px; }
+
 .box-ctrl-btn {
   background: rgba(15, 4, 6, 0.9);
-  color: rgba(255, 255, 255, 0.92); padding: 9px 24px;
+  color: rgba(255, 255, 255, 0.92); padding: 9px 22px;
   border: 1.5px solid rgba(255, 213, 79, 0.5); border-radius: 30px;
   cursor: pointer; font-family: 'Oswald', sans-serif; font-size: 0.95rem;
   letter-spacing: 2px; text-transform: uppercase; transition: all 0.2s;
@@ -858,7 +895,7 @@ body.is-spinning .arcade-button-container { transform: translateY(220px) scale(0
 #offer-panel {
   position: fixed; top: 0; right: -52vw; width: 44vw; height: 100vh;
   background: linear-gradient(270deg, rgba(6, 0, 0, 0.98) 0%, rgba(36, 3, 6, 0.96) 100%);
-  box-shadow: -20px 0 60px rgba(0, 0, 0, 0.9); z-index: 99999;
+  box-shadow: -20px 0 60px rgba(0, 0, 0, 0.9); z-index: 14;
   display: flex; flex-direction: column; justify-content: center; align-items: center;
   transition: right 0.75s cubic-bezier(0.25, 1, 0.5, 1);
   border-left: 4px solid #ff2a2a;
@@ -986,6 +1023,7 @@ body.is-spinning .arcade-button-container { transform: translateY(220px) scale(0
       <span class="ticker-item">WAITING FOR TICKETS...</span>
     </div>
   </div>
+  <div class="ticker-promo">🍺 BUY A TICKET AT THE BAR TO PLAY • £5 A TICKET!</div>
 </div>
 
 <!-- VERIFIED TICKET ROSTER MODAL -->
@@ -1094,16 +1132,38 @@ body.is-spinning .arcade-button-container { transform: translateY(220px) scale(0
     <div class="rev-prize-val" id="rev-prize-val">£50 CASH</div>
   </div>
   <div class="box-stage-controls">
-    <button id="btn-zoom-out" class="box-ctrl-btn hidden" onclick="deselectBox()">↩️ ZOOM OUT (ESC)</button>
-    <button class="box-ctrl-btn" onclick="toggleBoxStage()">CLOSE SCREEN (B)</button>
-  </div>
-</div>
+    <!-- Laptop Backup Reveal Dock (appears cleanly when a box is selected!) -->
+    <div id="box-manual-dock" class="box-host-dock">
+      <button type="button" id="btn-dock-vault" class="box-dock-btn box-dock-vault" onclick="attemptReveal()">✨ REVEAL VAULT</button>
+      <div class="box-dock-sep"></div>
+      <input type="text" id="local-box-prize-input" class="box-dock-input" placeholder="Manual prize (e.g. £50)" onkeydown="if(event.key==='Enter') revealLocalBoxPrize('CASH')">
+      <button type="button" class="box-dock-btn box-dock-cash" onclick="revealLocalBoxPrize('CASH')">CASH</button>
+      <button type="button" class="box-dock-btn box-dock-pint" onclick="revealLocalBoxPrize('PINT')">PINT</button>
+      <button type="button" class="box-dock-btn box-dock-joke" onclick="revealLocalBoxPrize('JOKE')">JOKE</button>
+    </div>
 
-<!-- SLIDE-IN BOX OFFER -->
-<div id="offer-panel">
-  <div style="font-size:1.15vw; letter-spacing:5px; color:rgba(255,213,79,0.8); text-transform:uppercase; border:1px solid rgba(255,213,79,0.45); padding:6px 22px; border-radius:999px; margin-bottom:14px; background:rgba(0,0,0,0.45);">HOST OFFER</div>
-  <h1 style="color:#ffd54f; font-size:3.8vw; font-family:'Oswald', sans-serif; letter-spacing:8px; margin:0; text-shadow: 0 3px 12px #000; text-align:center;">THE BOX OFFER</h1>
-  <div id="offer-amount" style="font-size:11vw; color:#fff; font-family:'Oswald', sans-serif; font-weight:700; animation: pulseHeartbeat 1.2s infinite; margin-top:-6px;">£0</div>
+    <!-- Laptop Backup Box Offer Drawer (toggled via BOX OFFER pill!) -->
+    <div id="box-offer-dock" class="box-host-dock">
+      <span style="color:#ffd54f; font-size:0.9rem; letter-spacing:1.8px; font-weight:700;">🎁 OFFER £</span>
+      <input type="number" id="local-box-offer-input" class="box-dock-input" style="width:105px;" placeholder="Amount" min="0" onkeydown="if(event.key==='Enter') showLocalBoxOffer()">
+      <button type="button" class="box-dock-btn box-dock-joke" onclick="showLocalBoxOffer()">SHOW OFFER</button>
+      <button type="button" class="box-dock-btn" style="background:#2a2a2a; color:#eee; border-color:#666;" onclick="clearLocalBoxOffer()">HIDE</button>
+    </div>
+
+    <div class="box-ctrl-row">
+      <button id="btn-zoom-out" class="box-ctrl-btn hidden" onclick="deselectBox()">↩️ ZOOM OUT (ESC)</button>
+      <button class="box-ctrl-btn" onclick="toggleLocalOfferDock()">🎁 BOX OFFER</button>
+      <button class="box-ctrl-btn" onclick="toggleBoxStage()">CLOSE SCREEN (B)</button>
+    </div>
+  </div>
+
+  <!-- SLIDE-IN BOX OFFER (sits cleanly beneath bottom host controls so buttons are never blocked!) -->
+  <div id="offer-panel">
+    <div style="font-size:1.15vw; letter-spacing:5px; color:rgba(255,213,79,0.8); text-transform:uppercase; border:1px solid rgba(255,213,79,0.45); padding:6px 22px; border-radius:999px; margin-bottom:14px; background:rgba(0,0,0,0.45);">HOST OFFER</div>
+    <h1 style="color:#ffd54f; font-size:3.8vw; font-family:'Oswald', sans-serif; letter-spacing:8px; margin:0; text-shadow: 0 3px 12px #000; text-align:center;">THE BOX OFFER</h1>
+    <div id="offer-amount" style="font-size:11vw; color:#fff; font-family:'Oswald', sans-serif; font-weight:700; animation: pulseHeartbeat 1.2s infinite; margin-top:-6px;">£0</div>
+    <button type="button" onclick="clearLocalBoxOffer()" style="margin-top:18px; background:rgba(0,0,0,0.5); color:rgba(255,255,255,0.75); border:1px solid rgba(255,255,255,0.3); border-radius:999px; padding:7px 22px; font-family:'Oswald', sans-serif; font-size:0.95rem; letter-spacing:2px; cursor:pointer; text-transform:uppercase;">✕ HIDE OFFER</button>
+  </div>
 </div>
 
 <!-- THREE.JS ENGINE -->
@@ -1414,7 +1474,6 @@ function unlockProjectorGate(pin, name) {
   }
   showToast("WELCOME, " + (name || "HOST").toUpperCase(), true);
   primeSpinAudio();
-  playSoundFX('celebrate');
 }
 
 // ==========================================
@@ -1505,6 +1564,11 @@ function startRemoteListener() {
             else if (cmd.action === 'clearBoard') {
               openedBoxes = {};
               currentOpenBox = null;
+  const dock = document.getElementById('box-manual-dock');
+  if (dock) dock.classList.remove('show');
+  const offerDock = document.getElementById('box-offer-dock');
+  if (offerDock) offerDock.classList.remove('show');
+  clearLocalBoxOffer();
               proxyFirebaseWrite("boxes/opened.json", 'DELETE');
               gate3D.resetAllDoors();
               deselectBox();
@@ -1742,10 +1806,9 @@ const gate3D = {
     this.scene.add(floor);
   },
 
-  // Custom blocky geometric stencil digit renderer matching GateWheel.png exactly
+  // Sharp, solid connected geometric numerals (no stencil cuts!)
   drawGateDigit(ctx, digit, x, y, w, h) {
-    const t = Math.max(w * 0.30, 12);
-    const g = Math.max(w * 0.055, 3);
+    const t = Math.max(w * 0.29, 12);
     const midY = y + (h - t) * 0.5;
     const r = (rx, ry, rw, rh) => ctx.fillRect(Math.round(rx), Math.round(ry), Math.round(rw), Math.round(rh));
 
@@ -1758,68 +1821,68 @@ const gate3D = {
       case '0': {
         r(x, y, t, h);
         r(x + w - t, y, t, h);
-        r(x + t + g, y, w - 2 * t - 2 * g, t);
-        r(x + t + g, y + h - t, w - 2 * t - 2 * g, t);
+        r(x, y, w, t);
+        r(x, y + h - t, w, t);
         break;
       }
       case '2': {
         r(x, y, w, t);
-        r(x + w - t, y + t + g, t, midY - (y + t + g) + t);
-        r(x, midY, w - t - g, t);
-        r(x, midY + t + g, t, (y + h - t) - (midY + t + g));
+        r(x + w - t, y, t, midY + t - y);
+        r(x, midY, w, t);
+        r(x, midY, t, y + h - midY);
         r(x, y + h - t, w, t);
         break;
       }
       case '3': {
-        r(x, y, w - t - g, t);
-        r(x + w * 0.16, midY, w - w * 0.16 - t - g, t);
-        r(x, y + h - t, w - t - g, t);
+        r(x, y, w, t);
+        r(x + w * 0.14, midY, w - w * 0.14, t);
+        r(x, y + h - t, w, t);
         r(x + w - t, y, t, h);
         break;
       }
       case '4': {
         const barY = y + h * 0.54 - t * 0.5;
         r(x, y, t, barY + t - y);
-        r(x, barY, w - t - g, t);
+        r(x, barY, w, t);
         r(x + w - t, y, t, h);
         break;
       }
       case '5': {
         r(x, y, w, t);
-        r(x, y + t + g, t, midY - (y + t + g) + t);
-        r(x + t + g, midY, w - t - g, t);
-        r(x + w - t, midY + t + g, t, (y + h - t) - (midY + t + g));
+        r(x, y, t, midY + t - y);
+        r(x, midY, w, t);
+        r(x + w - t, midY, t, y + h - midY);
         r(x, y + h - t, w, t);
         break;
       }
       case '6': {
         r(x, y, t, h);
-        r(x + t + g, y, w - t - g, t);
-        r(x + t + g, midY, w - t - g, t);
+        r(x, y, w, t);
+        r(x, midY, w, t);
         r(x + w - t, midY, t, y + h - midY);
-        r(x + t + g, y + h - t, w - 2 * t - g, t);
+        r(x, y + h - t, w, t);
         break;
       }
       case '7': {
         r(x, y, w, t);
-        r(x, y + t, t * 0.85, t * 0.45);
-        r(x + w - t, y + t + g, t, h - t - g);
+        r(x, y, t * 0.85, t * 1.38);
+        r(x + w - t, y, t, h);
         break;
       }
       case '8': {
         r(x, y, t, h);
         r(x + w - t, y, t, h);
-        r(x + t + g, y, w - 2 * t - 2 * g, t);
-        r(x + t + g, midY, w - 2 * t - 2 * g, t);
-        r(x + t + g, y + h - t, w - 2 * t - 2 * g, t);
+        r(x, y, w, t);
+        r(x, midY, w, t);
+        r(x, y + h - t, w, t);
         break;
       }
       case '9': {
         r(x, y, t, midY + t - y);
-        r(x, y, w - t - g, t);
-        r(x, midY, w - t - g, t);
+        r(x, y, w, t);
+        r(x, midY, w, t);
         r(x + w - t, y, t, h);
-        r(x, y + h - t, w - t - g, t);
+        r(x, y + h - t, w, t);
         break;
       }
     }
@@ -2385,18 +2448,20 @@ const gate3D = {
     const t = this.clock.elapsedTime;
     const lerpSpeed = 1 - Math.exp(-6.2 * dt);
 
-    // 1. Subtle idle sway (settles straight when zoomed or Banker Offer active)
+    // 1. Subtle idle sway (settles straight when zoomed or Box Offer active)
     const targetRotY = (this.selectedNum === null && !this.offerActive) ? Math.sin(t * 0.55) * 0.06 : 0;
-    const targetPosX = this.offerActive ? -2.9 : 0;
+    const targetPosX = (this.offerActive && this.selectedNum === null) ? -2.9 : 0;
     this.gateGroup.rotation.y += (targetRotY - this.gateGroup.rotation.y) * lerpSpeed;
     this.gateGroup.position.x += (targetPosX - this.gateGroup.position.x) * lerpSpeed;
 
-    // 2. Zero-allocation smooth camera fly-in / zoom-out
+    // 2. Zero-allocation smooth camera fly-in / zoom-out (slides zoomed box LEFT cleanly beside THE BOX OFFER!)
     this._tmpCamPos.copy(this.camTargetPos);
     this._tmpLook.copy(this.camTargetLook);
     if (this.offerActive && this.selectedNum !== null) {
-      this._tmpCamPos.x += targetPosX;
-      this._tmpLook.x += targetPosX;
+      // Shift camera RIGHT relative to the zoomed door (+1.28) & pull slightly back (+0.85) so box frames in left 56%!
+      this._tmpCamPos.x += 1.28;
+      this._tmpLook.x += 1.28;
+      this._tmpCamPos.z += 0.85;
     }
     this.camera.position.lerp(this._tmpCamPos, lerpSpeed);
     this.currentLook.lerp(this._tmpLook, lerpSpeed);
@@ -2526,6 +2591,11 @@ function toggleBoxStage(onReady) {
     if (typeof wheel3D !== 'undefined') wheel3D.stopLoop();
     if (revealPullbackTimer) { clearTimeout(revealPullbackTimer); revealPullbackTimer = null; }
     currentOpenBox = null;
+  const dock = document.getElementById('box-manual-dock');
+  if (dock) dock.classList.remove('show');
+  const offerDock = document.getElementById('box-offer-dock');
+  if (offerDock) offerDock.classList.remove('show');
+  clearLocalBoxOffer();
     document.getElementById('box-reveal-banner').classList.remove('show', 'is-win');
     document.getElementById('btn-zoom-out').classList.add('hidden');
     setBoxStatus(winningPlayer ? `${winningPlayer.name.toUpperCase()} — PICK A BOX` : 'SELECT A BOX TO PLAY');
@@ -2552,6 +2622,11 @@ function toggleBoxStage(onReady) {
     document.body.classList.remove('box-stage-active');
     if (revealPullbackTimer) { clearTimeout(revealPullbackTimer); revealPullbackTimer = null; }
     currentOpenBox = null;
+  const dock = document.getElementById('box-manual-dock');
+  if (dock) dock.classList.remove('show');
+  const offerDock = document.getElementById('box-offer-dock');
+  if (offerDock) offerDock.classList.remove('show');
+  clearLocalBoxOffer();
     gate3D.zoomOutToOverview();
     gate3D.offerActive = false;
     document.getElementById('offer-panel').classList.remove('show-offer');
@@ -2584,11 +2659,59 @@ function openPrizeBox(i) {
   const who = winningPlayer ? `${winningPlayer.name.toUpperCase()} — ` : '';
   setBoxStatus(`${who}BOX ${i} LOCKED IN!`, 'highlight');
   document.getElementById('btn-zoom-out').classList.remove('hidden');
+
+  // Show clean laptop backup reveal dock (in case phones run out of battery!)
+  const dock = document.getElementById('box-manual-dock');
+  if (dock) {
+    dock.classList.add('show');
+    const vaultBtn = document.getElementById('btn-dock-vault');
+    if (vaultBtn) {
+      const hasVault = Boolean(prefilledBoxes && prefilledBoxes[i]);
+      vaultBtn.innerText = hasVault ? '✨ REVEAL VAULT' : '✨ VAULT (EMPTY)';
+      vaultBtn.style.opacity = hasVault ? '1' : '0.55';
+    }
+    const inp = document.getElementById('local-box-prize-input');
+    if (inp) inp.value = '';
+  }
+}
+
+function toggleLocalOfferDock() {
+  const dock = document.getElementById('box-offer-dock');
+  if (dock) dock.classList.toggle('show');
+}
+
+function showLocalBoxOffer() {
+  const inp = document.getElementById('local-box-offer-input');
+  const val = inp ? inp.value.trim() : '';
+  if (!val || isNaN(Number(val)) || Number(val) < 0) { showToast('Enter a Box Offer £ amount', false); return; }
+  document.getElementById('offer-amount').innerText = '£' + val;
+  document.getElementById('offer-panel').classList.add('show-offer');
+  gate3D.offerActive = true;
+  if (audioMap['heartbeat']) { audioMap['heartbeat'].loop = true; audioMap['heartbeat'].play().catch(() => {}); }
+}
+
+function clearLocalBoxOffer() {
+  document.getElementById('offer-panel').classList.remove('show-offer');
+  gate3D.offerActive = false;
+  if (audioMap['heartbeat']) { audioMap['heartbeat'].pause(); audioMap['heartbeat'].currentTime = 0; }
+}
+
+function revealLocalBoxPrize(kind) {
+  if (!currentOpenBox) return;
+  const inp = document.getElementById('local-box-prize-input');
+  const desc = inp ? inp.value.trim() : '';
+  if (!desc) { showToast('Type a prize first (e.g. £50 Cash)', false); if (inp) inp.focus(); return; }
+  executeReveal(desc, kind === 'CASH', kind === 'PINT', null, null);
 }
 
 function deselectBox() {
   if (revealPullbackTimer) { clearTimeout(revealPullbackTimer); revealPullbackTimer = null; }
   currentOpenBox = null;
+  const dock = document.getElementById('box-manual-dock');
+  if (dock) dock.classList.remove('show');
+  const offerDock = document.getElementById('box-offer-dock');
+  if (offerDock) offerDock.classList.remove('show');
+  clearLocalBoxOffer();
   gate3D.zoomOutToOverview();
   document.getElementById('box-reveal-banner').classList.remove('show', 'is-win');
   document.getElementById('btn-zoom-out').classList.add('hidden');
@@ -2669,6 +2792,11 @@ function executeReveal(desc, isCash, isPint, pinOverride, customSound) {
   }
 
   currentOpenBox = null;
+  const dock = document.getElementById('box-manual-dock');
+  if (dock) dock.classList.remove('show');
+  const offerDock = document.getElementById('box-offer-dock');
+  if (offerDock) offerDock.classList.remove('show');
+  clearLocalBoxOffer();
 
   // Hold the close-up reveal dramatically, then smoothly glide back to the full 3D Gate!
   if (revealPullbackTimer) clearTimeout(revealPullbackTimer);
@@ -2771,7 +2899,13 @@ window.onload = function() {
         renderStaticList([]);
       }
       document.getElementById('spin-btn').disabled = false;
-    }).catch(() => { renderStaticList([]); document.getElementById('spin-btn').disabled = false; });
+      // Quietly reconcile against Google Sheet source of truth so recovered/sheet-only tickets appear immediately!
+      reconcilePlayersFromSheet(false);
+    }).catch(() => {
+      renderStaticList([]);
+      document.getElementById('spin-btn').disabled = false;
+      reconcilePlayersFromSheet(false);
+    });
 
   startFirebaseSyncLoop();
   syncTrackerUI(false);
@@ -3495,13 +3629,13 @@ const wheel3D = {
     let delta = desiredMod - currentMod;
     if (delta <= 0) delta += Math.PI * 2;
 
-    // 6 full revolutions = ~120 panels rolling past -> cycles through ALL 66+ tickets!
-    const fullRevs = 6;
+    // 8 full revolutions = ~160 panels rolling visibly past -> clearly cycles through EVERY ticket in the draw!
+    const fullRevs = 8;
     this.spinStartRot = this.rotX;
     this.spinTargetRot = this.rotX + fullRevs * Math.PI * 2 + delta;
     this.lastWinRot = this.spinTargetRot;
     this.spinElapsed = 0;
-    this.spinDuration = 12.5; // Longer, dramatic spin with smooth deceleration (no dead frozen tail!)
+    this.spinDuration = 15.0; // Dramatic 15s spin with rich rhythmic deceleration all the way to the landing!
     this.spinOnDone = onComplete;
     this.mode = 'spinning';
     this.winnerSpotFlash = 0;
@@ -3581,8 +3715,8 @@ const wheel3D = {
     } else if (this.mode === 'spinning') {
       this.spinElapsed += dt;
       const p = Math.min(this.spinElapsed / this.spinDuration, 1);
-      // Smooth 2.35 power deceleration: dramatic speed -> rhythmic peg clicks ALL the way to the landing!
-      const eased = 1 - Math.pow(1 - p, 2.35);
+      // Smooth 2.45 power deceleration: high-speed rush -> rhythmic peg clicks ALL the way to the landing!
+      const eased = 1 - Math.pow(1 - p, 2.45);
       this.rotX = this.spinStartRot + (this.spinTargetRot - this.spinStartRot) * eased;
 
       // Dynamic 3D broadcast camera: dramatic zoom without crowding header or cutting off pedestal!
@@ -3851,6 +3985,53 @@ function openBoxFromWinner() {
   setBoxStageOpen(true);
 }
 
+let prefetchedSheetPlayers = null;
+
+function mergeWithCap(baseList, incomingList) {
+  // Keeps every ticket from both lists up to MAX_TICKETS_PER_PLAYER per customer (never drops a 5th ticket!)
+  const byName = new Map();
+  const countMap = (arr) => {
+    const m = new Map();
+    (arr || []).forEach(p => {
+      if (!p || !p.name) return;
+      const key = String(p.name).trim().toUpperCase();
+      if (!m.has(key)) m.set(key, { name: String(p.name).trim(), id: p.id || '', count: 0 });
+      const entry = m.get(key);
+      if (!entry.id && p.id) entry.id = p.id;
+      entry.count++;
+    });
+    return m;
+  };
+  const a = countMap(baseList);
+  const b = countMap(incomingList);
+  const allKeys = new Set([...a.keys(), ...b.keys()]);
+  const merged = [];
+  allKeys.forEach(key => {
+    const ea = a.get(key);
+    const eb = b.get(key);
+    const bestName = (eb && eb.name) || (ea && ea.name);
+    const bestId = (eb && eb.id) || (ea && ea.id) || Date.now();
+    const targetCount = Math.min(MAX_TICKETS_PER_PLAYER, Math.max(ea ? ea.count : 0, eb ? eb.count : 0));
+    for (let i = 0; i < targetCount; i++) merged.push({ id: bestId, name: bestName });
+  });
+  return merged;
+}
+
+function reconcilePlayersFromSheet(storeOnly = false) {
+  google.script.run.withSuccessHandler(function(data) {
+    if (!Array.isArray(data) || data.length === 0) return;
+    const merged = mergeWithCap(players, data);
+    if (storeOnly) {
+      prefetchedSheetPlayers = merged;
+      return;
+    }
+    if (merged.length !== players.length && !isSpinning) {
+      players = merged;
+      renderStaticList(players);
+    }
+  }).getFridayNames();
+}
+
 function showWinner(player) {
   stopSpinAudio(); document.body.classList.remove('is-spinning'); document.body.classList.add('winner-mode');
   playWinSound(); document.getElementById('global-dimmer').style.display = 'block'; startConfetti();
@@ -3861,6 +4042,10 @@ function showWinner(player) {
   document.getElementById('customInput').value = "";
   switchPrizeTab('cash');
   saveToCloud("activeWinner", player.name);
+
+  // Seamlessly prefetch fresh ticket list behind the scenes while host enters the prize -> ZERO wait on reset!
+  prefetchedSheetPlayers = null;
+  reconcilePlayersFromSheet(true);
 }
 
 function showToast(msg, isSuccess) {
@@ -3937,7 +4122,7 @@ function sendPrize(type, pinOverride) {
         winBox.insertBefore(winRow, winBox.firstChild);
       }
       autoStepTrackerAfterWin();
-      setTimeout(() => { closeGameReset(); }, 2000);
+      setTimeout(() => { closeGameReset(); }, 650);
     } else {
       document.querySelectorAll('.control-btn, .action-btn').forEach(b => { b.disabled = false; b.innerText = b.getAttribute('data-txt'); });
     }
@@ -3951,16 +4136,22 @@ function closeGameReset() {
   stopSpinAudio(); document.body.classList.remove('winner-mode');
   document.getElementById('global-dimmer').style.display = 'none';
   document.getElementById('winner-overlay').style.display = 'none';
-  const btn = document.getElementById('spin-btn'); btn.disabled = true;
-  wheel3D.resumeIdle();
   proxyFirebaseWrite("boxes/activeWinner.json", 'DELETE');
-  google.script.run.withSuccessHandler(function(data) {
-    if (Array.isArray(data)) players = data;
-    renderStaticList(players);
-    btn.disabled = false;
-  }).getFridayNames();
+
+  // Instant zero-wait reset: apply prefetched list & reshuffle wheel IMMEDIATELY!
+  if (Array.isArray(prefetchedSheetPlayers) && prefetchedSheetPlayers.length > 0) {
+    players = prefetchedSheetPlayers;
+    prefetchedSheetPlayers = null;
+  }
+  renderStaticList(players);
+  const btn = document.getElementById('spin-btn');
+  if (btn) btn.disabled = false;
+
   document.querySelectorAll('.control-btn, .action-btn').forEach(b => { b.disabled = false; b.innerText = b.getAttribute('data-txt') || b.innerText; });
   document.querySelectorAll('.control-btn').forEach(b => { b.disabled = false; });
+
+  // Quietly check sheet in background without ever blocking the SPIN button!
+  reconcilePlayersFromSheet(false);
 }
 
 function showReport() {
