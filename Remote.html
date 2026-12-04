@@ -1091,9 +1091,11 @@ function confirmAndSendPrize() {
         if (navigator.vibrate) navigator.vibrate(50);
         showToast("🚀 " + displayStr.toUpperCase() + " LOGGED!", true);
 
-        // Cash is ALWAYS Physical Cash (no Epos Now credit); Pints send £5/pint API credit!
+        // Members Draw Cash = Epos Now Digital Credit (MEMBERS_CASH); Friday Club Cash = Physical Cash (£0 API credit); Pints = £5/pint credit!
         let finalPrizeType = currentPrizeType;
-        if (currentPrizeType === 'CASH') finalPrizeType = 'PHYSICAL_CASH';
+        if (currentPrizeType === 'CASH') {
+            finalPrizeType = (activeGameContext === 'md') ? 'MEMBERS_CASH' : 'PHYSICAL_CASH';
+        }
 
         fireCommand('wheel', 'award', { 
             prizeType: finalPrizeType, 

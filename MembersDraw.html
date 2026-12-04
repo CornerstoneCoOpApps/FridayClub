@@ -583,7 +583,7 @@
                     <span class="md-prefix">£</span>
                     <input type="number" id="cashInput" class="md-input" value="" min="0">
                   </div>
-                  <button class="control-btn btn-cash" id="btnCash" onclick="sendPrize('PHYSICAL_CASH')">LOG PHYSICAL CASH</button>
+                  <button class="control-btn btn-cash" id="btnCash" onclick="sendPrize('MEMBERS_CASH')">SEND DIGITAL CREDIT</button>
                 </div>
               </div>
 
@@ -1216,8 +1216,8 @@
       function sendPrize(type, pinOverride) {
         if (isSendingMdPrize) return;
 
-        // Members Draw cash is ALWAYS Physical Cash (no Epos Now credit); Pints send £5/pint credit!
-        const normalizedType = (type === 'CASH' || type === 'MEMBERS_CASH' || type === 'PHYSICAL_CASH') ? 'PHYSICAL_CASH' : type;
+        // Members Draw cash sends Epos Now Digital Credit (MEMBERS_CASH); Pints send £5/pint credit!
+        const normalizedType = (type === 'CASH' || type === 'MEMBERS_CASH' || type === 'PHYSICAL_CASH') ? 'MEMBERS_CASH' : type;
 
         let activePin = (pinOverride && String(pinOverride) !== 'undefined' && String(pinOverride) !== 'null') ? pinOverride : null;
         if (!activePin) {
@@ -1232,7 +1232,7 @@
         var winnerName = document.getElementById("winner-name-big").innerText;
         var amount = 0;
 
-        if (normalizedType === 'PHYSICAL_CASH') {
+        if (normalizedType === 'MEMBERS_CASH') {
           amount = document.getElementById("cashInput").value;
           if (amount === "" || Number(amount) <= 0) { alert("Enter Cash Amount!"); return; }
           currentPot = 25; document.getElementById('rollover-amount').innerText = '£' + currentPot;
