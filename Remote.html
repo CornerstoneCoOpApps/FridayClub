@@ -275,6 +275,23 @@ body, html { margin: 0; padding: 0; background: linear-gradient(155deg, var(--bg
 </div>
 </div>
 
+<!-- SECRET 3D TOMBOLA HOST TICKET PEEK (SHOWN WHILE TICKET BACK IS TURNED ON TV!) -->
+<div id="tombola-peek-overlay" class="full-overlay">
+  <div class="overlay-card game-theme-card" style="border-color:#ffd54f;">
+    <div class="aw-top-row">
+      <span class="aw-kicker">🎰 SECRET TICKET PEEK</span>
+      <span class="aw-round-tag" id="tp-ticket-no">NO. FC-0000</span>
+    </div>
+    <div style="color:rgba(255,255,255,0.72); font-size:0.86em; letter-spacing:1.4px; margin:6px 0 4px 0; text-transform:uppercase;">Back is turned on the TV — tease the crowd!</div>
+    <div style="background:linear-gradient(160deg,#fffdf2,#ffe082); border:3px solid #c58f17; border-radius:14px; padding:18px 12px; margin:10px 0 14px 0; box-shadow:0 10px 26px rgba(0,0,0,0.65);">
+      <div style="color:#8e111a; font-size:0.82em; letter-spacing:3px; font-weight:700;">★ DRAWN RAFFLE TICKET ★</div>
+      <div id="tp-winner-name" style="color:#160902; font-size:2.2em; font-weight:700; line-height:1.08; margin-top:4px; text-transform:uppercase;">WINNER NAME</div>
+    </div>
+    <button class="aw-send-cta" onclick="flipTombolaFromRemote()">🔄 TURN TICKET AROUND ON TV</button>
+    <button onclick="dismissTombolaPeek()" class="aw-dismiss-link">Hide Peek</button>
+  </div>
+</div>
+
 <div id="audio-upload-modal" class="full-overlay">
     <div class="overlay-card" style="border-color:#00f2fe; padding:20px;">
         <h2 style="color:#00f2fe; margin:0 0 15px 0;">UPLOAD SOUND CLIP</h2>
@@ -992,6 +1009,19 @@ function startRemoteSync() {
             }
             if (document.getElementById('mini-sound-bar')) document.getElementById('mini-sound-bar').innerHTML = miniSoundHtml;
 
+            let pendingTombola = (cloud.boxes && cloud.boxes.tombolaPending) ? cloud.boxes.tombolaPending : null;
+            if (pendingTombola && pendingTombola.name && pendingTombola.ts !== lastSeenTombolaTs) {
+                lastSeenTombolaTs = pendingTombola.ts;
+                document.getElementById('tp-winner-name').innerText = pendingTombola.name;
+                document.getElementById('tp-ticket-no').innerText = 'NO. ' + (pendingTombola.ticketNo || 'FC-0000');
+                document.getElementById('tombola-peek-overlay').style.display = 'flex';
+                if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
+            }
+            else if (!pendingTombola && lastSeenTombolaTs) {
+                lastSeenTombolaTs = null;
+                document.getElementById('tombola-peek-overlay').style.display = 'none';
+            }
+
             let currentWinner = cloud.boxes ? cloud.boxes.activeWinner : null;
             if (currentWinner && currentWinner !== lastSeenWinner) {
                 lastSeenWinner = currentWinner;
@@ -1010,6 +1040,17 @@ function startRemoteSync() {
             }
         }).catch(e => console.log("Sync error...", e));
     }, 500); // ⚡ 500ms POLLING 
+}
+
+let lastSeenTombolaTs = null;
+function flipTombolaFromRemote() {
+    if (navigator.vibrate) navigator.vibrate([50, 30, 80]);
+    document.getElementById('tombola-peek-overlay').style.display = 'none';
+    fireCommand('stage', 'flipTombolaTicket');
+    showToast("🔄 FLIPPING TICKET ON TV!");
+}
+function dismissTombolaPeek() {
+    document.getElementById('tombola-peek-overlay').style.display = 'none';
 }
 
 function dismissWheelWinner() { document.getElementById('adaptive-winner-overlay').style.display = 'none'; fireCommand('stage', 'resetWheel'); }

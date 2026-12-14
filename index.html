@@ -916,6 +916,204 @@ body.is-spinning .arcade-button-container { transform: translateY(220px) scale(0
 @media screen and (max-height: 760px) { #scaler { transform: scale(0.70); } }
 @media screen and (max-height: 800px) { .winner-box { transform: scale(0.88); } }
 @media screen and (max-height: 650px) { .winner-box { transform: scale(0.74); } }
+
+/* ==========================================
+   PRE-SPIN REVEAL SELECTOR (` KEY) + ALT REVEALS + HIDDEN 3D TOMBOLA
+   ========================================== */
+#reveal-mode-pill {
+  display: none; align-items: center; gap: 6px;
+  background: linear-gradient(180deg, rgba(46, 12, 16, 0.92), rgba(18, 4, 6, 0.95));
+  border: 1.5px solid rgba(255, 213, 79, 0.72); color: #ffe082;
+  padding: 7px 14px; border-radius: 30px; cursor: pointer;
+  font-family: 'Oswald', sans-serif; font-size: 0.85em; letter-spacing: 1.6px;
+  text-transform: uppercase; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+  transition: all 0.2s;
+}
+#reveal-mode-pill.show { display: inline-flex; }
+#reveal-mode-pill:hover { background: var(--accent-primary); color: #160902; }
+
+#reveal-mode-overlay {
+  display: none; position: fixed; inset: 0; z-index: 40000;
+  background: rgba(6, 1, 2, 0.84); backdrop-filter: blur(8px);
+  align-items: center; justify-content: center;
+}
+#reveal-mode-overlay.open { display: flex; }
+.reveal-picker-card {
+  width: min(680px, 92vw);
+  background: linear-gradient(165deg, #2b060a 0%, #100204 100%);
+  border: 2.5px solid var(--accent-primary); border-radius: 22px;
+  padding: 26px 28px 22px 28px; color: #fff; text-align: center;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.92), 0 0 40px rgba(255, 213, 79, 0.22);
+}
+.reveal-picker-title {
+  margin: 0 0 4px 0; font-size: 1.9rem; letter-spacing: 4px; color: var(--accent-primary);
+  text-transform: uppercase;
+}
+.reveal-picker-sub {
+  color: rgba(255, 255, 255, 0.65); font-size: 0.95rem; letter-spacing: 1.6px;
+  margin-bottom: 18px; text-transform: uppercase;
+}
+.reveal-mode-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px; margin-bottom: 16px;
+}
+.reveal-mode-card {
+  background: rgba(255, 255, 255, 0.04); border: 2px solid rgba(255, 213, 79, 0.28);
+  border-radius: 16px; padding: 18px 14px; cursor: pointer; color: #fff;
+  font-family: 'Oswald', sans-serif; text-align: center;
+  transition: transform 0.14s, border-color 0.16s, background 0.16s;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.reveal-mode-card:hover { transform: translateY(-3px); border-color: var(--accent-primary); background: rgba(255, 213, 79, 0.12); }
+.reveal-mode-card.active {
+  background: linear-gradient(180deg, rgba(255, 213, 79, 0.24), rgba(180, 120, 15, 0.14));
+  border-color: #fff3b0; box-shadow: 0 0 24px rgba(255, 213, 79, 0.35);
+}
+.reveal-mode-card.secret-card { border-color: rgba(255, 90, 90, 0.65); background: linear-gradient(180deg, rgba(160, 18, 28, 0.25), rgba(20, 4, 6, 0.6)); }
+.reveal-mode-card.secret-card.locked { display: none; }
+.reveal-mode-icon { font-size: 2.3rem; line-height: 1; }
+.reveal-mode-name { font-size: 1.2rem; font-weight: 700; letter-spacing: 2px; color: var(--accent-bright); text-transform: uppercase; }
+.reveal-mode-desc { font-size: 0.82rem; color: rgba(255, 255, 255, 0.72); letter-spacing: 0.7px; line-height: 1.3; }
+
+/* LETTER SCRAMBLE REVEAL STAGE */
+#scramble-stage-overlay {
+  display: none; position: fixed; inset: 0; z-index: 35;
+  flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px; pointer-events: none;
+  background: radial-gradient(ellipse 75% 65% at 50% 50%, rgba(110, 14, 22, 0.55) 0%, rgba(10, 1, 3, 0.92) 78%);
+}
+#scramble-stage-overlay.active { display: flex; }
+.scramble-kicker {
+  color: var(--accent-primary); font-size: clamp(1rem, 1.8vw, 1.5rem); letter-spacing: 6px;
+  text-transform: uppercase; margin-bottom: 18px; padding: 6px 26px;
+  border: 1.5px solid rgba(255, 213, 79, 0.55); border-radius: 999px;
+  background: rgba(16, 3, 5, 0.85); box-shadow: 0 0 28px rgba(255, 213, 79, 0.25);
+}
+.scramble-board {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  gap: 10px 8px; max-width: 88vw; padding: 26px 30px;
+  background: linear-gradient(180deg, rgba(28, 6, 9, 0.94), rgba(10, 2, 4, 0.96));
+  border: 3px solid var(--accent-primary); border-radius: 24px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.92), 0 0 55px rgba(255, 213, 79, 0.22);
+}
+.scramble-word { display: inline-flex; gap: 7px; margin: 4px 14px; }
+.scramble-tile {
+  width: clamp(42px, 5.2vw, 76px); height: clamp(60px, 7.6vw, 108px);
+  background: linear-gradient(180deg, #1b0609 0%, #2c0b10 49%, #120305 51%, #20070b 100%);
+  border: 2px solid rgba(255, 213, 79, 0.35); border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: clamp(2rem, 4.4vw, 4.2rem); font-weight: 700; color: rgba(255, 213, 79, 0.72);
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.9); position: relative;
+  box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.75), 0 6px 16px rgba(0, 0, 0, 0.65);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, background 0.2s, color 0.2s;
+}
+.scramble-tile::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px;
+  background: rgba(0, 0, 0, 0.58); pointer-events: none;
+}
+.scramble-tile.locked {
+  background: linear-gradient(180deg, #fff3b0 0%, #ffd54f 48%, #d49617 52%, #f5b301 100%);
+  color: #160902; border-color: #fff; transform: scale(1.08);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  box-shadow: 0 0 28px rgba(255, 213, 79, 0.8), 0 10px 24px rgba(0, 0, 0, 0.75);
+}
+.scramble-status {
+  margin-top: 20px; color: rgba(255, 255, 255, 0.78); font-size: 1.1rem;
+  letter-spacing: 3px; text-transform: uppercase;
+}
+
+/* GOLDEN ENVELOPE REVEAL STAGE */
+#envelope-stage-overlay {
+  display: none; position: fixed; inset: 0; z-index: 35;
+  flex-direction: column; align-items: center; justify-content: center;
+  pointer-events: none;
+  background: radial-gradient(ellipse 70% 65% at 50% 50%, rgba(110, 14, 22, 0.52) 0%, rgba(10, 1, 3, 0.9) 78%);
+}
+#envelope-stage-overlay.active { display: flex; }
+.env-scene { perspective: 1200px; position: relative; width: 480px; max-width: 84vw; height: 300px; }
+.env-body {
+  position: relative; width: 100%; height: 100%; border-radius: 16px;
+  background: linear-gradient(145deg, #8b111a, #4a060b);
+  border: 3px solid #ffd54f; box-shadow: 0 28px 75px rgba(0, 0, 0, 0.9), 0 0 40px rgba(255, 213, 79, 0.25);
+  overflow: visible;
+}
+.env-scene.shaking .env-body { animation: envShake 0.14s ease-in-out infinite alternate; }
+@keyframes envShake { from { transform: rotate(-2.2deg) scale(1.01); } to { transform: rotate(2.2deg) scale(1.03); } }
+.env-flap {
+  position: absolute; top: 0; left: 0; width: 100%; height: 55%;
+  background: linear-gradient(180deg, #a61620, #680910);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center; z-index: 4;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  border-top: 2px solid #ffe082;
+}
+.env-scene.opened .env-flap { transform: rotateX(175deg); z-index: 1; }
+.env-seal {
+  position: absolute; top: 48%; left: 50%; transform: translate(-50%, -50%);
+  width: 78px; height: 78px; border-radius: 50%; z-index: 5;
+  background: radial-gradient(circle at 35% 30%, #fff3b0, #e6a100 58%, #8d5c00 100%);
+  border: 3px solid #fff8dc; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.9rem; color: #160902; font-weight: 700;
+  transition: transform 0.4s ease, opacity 0.4s ease;
+}
+.env-scene.opened .env-seal { transform: translate(-50%, -95%) scale(0.3); opacity: 0; }
+.env-card {
+  position: absolute; left: 7%; right: 7%; top: 14%; bottom: 14%; z-index: 2;
+  background: linear-gradient(160deg, #fffbeb, #ffe082);
+  border: 3px solid #c58f17; border-radius: 12px; color: #160902;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 16px; box-shadow: 0 18px 45px rgba(0, 0, 0, 0.7);
+  transform: translateY(0) scale(0.92); opacity: 0;
+  transition: transform 0.85s cubic-bezier(0.175, 0.885, 0.32, 1.15), opacity 0.45s ease;
+}
+.env-scene.opened .env-card { transform: translateY(-95px) scale(1.12); opacity: 1; z-index: 6; }
+.env-card-kicker { font-size: 0.95rem; letter-spacing: 4px; color: #8c5e08; font-weight: 700; text-transform: uppercase; }
+.env-card-name { font-size: clamp(2rem, 3.6vw, 3.1rem); font-weight: 700; color: #160902; letter-spacing: 2px; line-height: 1.05; margin-top: 6px; text-transform: uppercase; }
+
+/* HIDDEN 3D TOMBOLA VIEWPORT & HUD */
+#tombola-3d-viewport {
+  display: none; position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9;
+  pointer-events: none;
+}
+body.tombola-mode #tombola-3d-viewport { display: block; }
+body.tombola-mode #wheel-3d-viewport { display: none; }
+body.box-stage-active #tombola-3d-viewport { visibility: hidden !important; }
+#tombola-3d-viewport canvas { display: block; width: 100% !important; height: 100% !important; }
+
+#tombola-status-pill {
+  display: none; position: fixed; bottom: 158px; left: 50%; transform: translateX(-50%);
+  z-index: 26; background: rgba(12, 2, 4, 0.9); border: 1.5px solid rgba(255, 213, 79, 0.65);
+  color: #fff3b0; padding: 6px 24px; border-radius: 999px; font-size: 0.95rem;
+  letter-spacing: 2.5px; text-transform: uppercase; white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+}
+body.tombola-mode #tombola-status-pill { display: block; }
+body.box-stage-active #tombola-status-pill { display: none !important; }
+
+#btn-flip-ticket {
+  display: none; position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%);
+  z-index: 42; padding: 14px 36px; border-radius: 999px;
+  background: linear-gradient(180deg, #ffe082, #e6a100);
+  border: 2.5px solid #fff8dc; color: #160902;
+  font-family: 'Oswald', sans-serif; font-size: 1.35rem; font-weight: 700;
+  letter-spacing: 3px; text-transform: uppercase; cursor: pointer;
+  box-shadow: 0 6px 0 #8d6100, 0 18px 40px rgba(0, 0, 0, 0.85), 0 0 36px rgba(255, 213, 79, 0.55);
+  animation: pulseFlipCta 1.3s ease-in-out infinite alternate;
+}
+#btn-flip-ticket.show { display: inline-flex; align-items: center; gap: 10px; }
+#btn-flip-ticket:hover { filter: brightness(1.08); }
+@keyframes pulseFlipCta { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.06); } }
+
+body.tombola-mode .arcade-btn::after {
+  content: "HOLD"; font-size: 1.55em; letter-spacing: 2.5px;
+}
+body.tombola-holding .arcade-btn {
+  transform: scale(0.92) translateY(3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.9), 0 0 50px rgba(255, 213, 79, 0.85);
+}
+body.tombola-holding .dashboard-panel { opacity: 0.14; }
+body.tombola-holding .header-box, body.tombola-holding #ticket-counter-badge { opacity: 0.25; }
 </style>
 </head>
 <body class="intro-mode">
@@ -936,6 +1134,7 @@ body.is-spinning .arcade-button-container { transform: translateY(220px) scale(0
 
 <div class="stage-tools">
   <button class="tool-pill" onclick="toggleBoxStage()" title="Shortcut: Press B">🎁 OPEN THE BOX (B)</button>
+  <button id="reveal-mode-pill" onclick="toggleRevealModeSelector()" title="Press ` to switch reveal mode">🎡 MODE: WHEEL (`)</button>
 </div>
 
 <div class="game-selector">
@@ -996,6 +1195,63 @@ body.is-spinning .arcade-button-container { transform: translateY(220px) scale(0
 
 <!-- FULL-SCREEN UNCLIPPED 3D WHEEL STAGE -->
 <div id="wheel-3d-viewport"></div>
+
+<!-- HIDDEN 3D TOMBOLA STAGE (KONAMI CODE UNLOCK) -->
+<div id="tombola-3d-viewport"></div>
+<div id="tombola-status-pill">🎰 HOLD SPIN BUTTON OR SPACEBAR TO TUMBLE!</div>
+<button id="btn-flip-ticket" onclick="flipTombolaTicketNow()">🔄 FLIP TICKET TO REVEAL (SPACE)</button>
+
+<!-- LETTER SCRAMBLE REVEAL STAGE -->
+<div id="scramble-stage-overlay">
+  <div class="scramble-kicker">🔤 DECODING TONIGHT'S WINNER</div>
+  <div id="scramble-board" class="scramble-board"></div>
+  <div id="scramble-status" class="scramble-status">SCRAMBLING TICKETS...</div>
+</div>
+
+<!-- GOLDEN ENVELOPE REVEAL STAGE -->
+<div id="envelope-stage-overlay">
+  <div id="env-scene" class="env-scene">
+    <div class="env-body">
+      <div class="env-flap"></div>
+      <div class="env-seal">★</div>
+      <div class="env-card">
+        <div class="env-card-kicker">★ OFFICIAL DRAW WINNER ★</div>
+        <div id="env-card-name" class="env-card-name">...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECRET PRE-SPIN REVEAL MODE SELECTOR (PRESS ` KEY) -->
+<div id="reveal-mode-overlay" onclick="if(event.target===this) toggleRevealModeSelector(false)">
+  <div class="reveal-picker-card">
+    <h2 class="reveal-picker-title">🎬 SELECT REVEAL STYLE</h2>
+    <div class="reveal-picker-sub">Press ` anytime before spinning to switch draw reveal</div>
+    <div class="reveal-mode-grid">
+      <button type="button" class="reveal-mode-card active" data-mode="wheel" onclick="setRevealMode('wheel')">
+        <span class="reveal-mode-icon">🎡</span>
+        <span class="reveal-mode-name">3D Big Wheel</span>
+        <span class="reveal-mode-desc">Classic Price Is Right spinning drum with twin clickers</span>
+      </button>
+      <button type="button" class="reveal-mode-card" data-mode="scramble" onclick="setRevealMode('scramble')">
+        <span class="reveal-mode-icon">🔤</span>
+        <span class="reveal-mode-name">Letter Scramble</span>
+        <span class="reveal-mode-desc">Split-flap cipher letters lock in one-by-one for suspense</span>
+      </button>
+      <button type="button" class="reveal-mode-card" data-mode="envelope" onclick="setRevealMode('envelope')">
+        <span class="reveal-mode-icon">✉️</span>
+        <span class="reveal-mode-name">Golden Envelope</span>
+        <span class="reveal-mode-desc">Wax-sealed VIP envelope cracks open to slide out the winner</span>
+      </button>
+      <button type="button" id="card-mode-tombola" class="reveal-mode-card secret-card locked" data-mode="tombola" onclick="setRevealMode('tombola')">
+        <span class="reveal-mode-icon">🎰</span>
+        <span class="reveal-mode-name">3D Tombola</span>
+        <span class="reveal-mode-desc">Hold-to-spin hexagonal drum, hand pull &amp; host ticket flip</span>
+      </button>
+    </div>
+    <button type="button" class="btn-close" style="padding:8px 26px;" onclick="toggleRevealModeSelector(false)">DONE (ESC / `)</button>
+  </div>
+</div>
 
 <!-- MAIN CENTER STAGE CHROME -->
 <div id="scaler">
@@ -1530,6 +1786,12 @@ function startRemoteListener() {
             if (cmd.action === 'noPrizeNext') noPrizeNextRound();
             if (cmd.action === 'stepTrackerNext') stepTracker(1);
             if (cmd.action === 'stepTrackerPrev') stepTracker(-1);
+            if (cmd.action === 'flipTombolaTicket') flipTombolaTicketNow();
+            if (cmd.action.startsWith('setRevealMode|')) {
+              const reqMode = cmd.action.split('|')[1];
+              if (reqMode === 'tombola') unlockSecretTombola(true);
+              else setRevealMode(reqMode);
+            }
             if (cmd.action === 'refreshAudio') syncCustomAudio();
             if (cmd.action === 'toggleMute') {
               spinMusic.muted = !spinMusic.muted;
@@ -1611,11 +1873,44 @@ function startRemoteListener() {
 }
 
 // ==========================================
-// KEYBOARD SHORTCUTS
+// KEYBOARD SHORTCUTS, REVEAL SELECTOR (`) & KONAMI CODE
 // ==========================================
+const KONAMI_SEQ = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a','Enter'];
+let konamiIdx = 0;
+let spaceHoldingTombola = false;
+
 document.addEventListener('keydown', function(event) {
   var target = event.target || event.srcElement;
-  if (target.tagName.toUpperCase() === 'INPUT') return;
+  if (target && target.tagName && target.tagName.toUpperCase() === 'INPUT') return;
+
+  // 1. Konami Code tracker (Up, Up, Down, Down, Left, Right, Left, Right, B, A, Enter)
+  const kNorm = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+  const expected = KONAMI_SEQ[konamiIdx];
+  const wasInKonamiTail = konamiIdx >= 8;
+  if (kNorm === expected) {
+    konamiIdx++;
+    if (konamiIdx === KONAMI_SEQ.length) {
+      konamiIdx = 0;
+      event.preventDefault();
+      unlockSecretTombola(false);
+      return;
+    }
+    // Prevent 'B' from opening Open The Box while finishing the Konami sequence!
+    if (wasInKonamiTail && kNorm === 'b') return;
+  } else {
+    konamiIdx = (kNorm === KONAMI_SEQ[0]) ? 1 : 0;
+  }
+
+  // 2. Backtick (`) pre-spin Reveal Mode Selector
+  if (event.code === 'Backquote' || event.key === '`') {
+    event.preventDefault();
+    const gate = document.getElementById('tv-intro-gate');
+    const boxActive = document.getElementById('open-box-overlay').classList.contains('active');
+    if ((!gate || gate.style.display === 'none') && !boxActive && !isSpinning) {
+      toggleRevealModeSelector();
+    }
+    return;
+  }
 
   if (event.key === 'H' || event.key === 'h') { document.getElementById('hydration-break-overlay').classList.toggle('active'); return; }
   if (event.key === 'B' || event.key === 'b') { toggleBoxStage(); return; }
@@ -1625,6 +1920,8 @@ document.addEventListener('keydown', function(event) {
     if (winOv && winOv.style.display === 'flex') { noPrizeNextRound(); return; }
   }
   if (event.key === 'Escape') {
+    const revOv = document.getElementById('reveal-mode-overlay');
+    if (revOv && revOv.classList.contains('open')) { toggleRevealModeSelector(false); return; }
     if (document.getElementById('open-box-overlay').classList.contains('active')) {
       if (currentOpenBox !== null) deselectBox();
       else setBoxStageOpen(false);
@@ -1635,10 +1932,29 @@ document.addEventListener('keydown', function(event) {
   if (event.code === 'Space' || event.code === 'Enter') {
     let gate = document.getElementById('tv-intro-gate');
     let boxActive = document.getElementById('open-box-overlay').classList.contains('active');
-    if ((!gate || gate.style.display === 'none') && !boxActive) {
+    let pickerOpen = document.getElementById('reveal-mode-overlay').classList.contains('open');
+    if ((!gate || gate.style.display === 'none') && !boxActive && !pickerOpen) {
       event.preventDefault();
+      if (currentRevealMode === 'tombola') {
+        if (tombola3D.phase === 'ticket_back') {
+          flipTombolaTicketNow();
+        } else if (event.code === 'Space' && !event.repeat && tombola3D.phase === 'idle') {
+          spaceHoldingTombola = true;
+          startTombolaHold();
+        } else if (event.code === 'Enter' && tombola3D.phase === 'idle') {
+          startTombolaAutoSpin();
+        }
+        return;
+      }
       triggerSpinAction();
     }
+  }
+});
+
+document.addEventListener('keyup', function(event) {
+  if (event.code === 'Space' && spaceHoldingTombola) {
+    spaceHoldingTombola = false;
+    releaseTombolaHold();
   }
 });
 
@@ -2601,6 +2917,7 @@ function toggleBoxStage(onReady) {
     document.body.classList.add('box-stage-active');
     if (idleSpinFrame) { cancelAnimationFrame(idleSpinFrame); idleSpinFrame = null; }
     if (typeof wheel3D !== 'undefined') wheel3D.stopLoop();
+    if (typeof tombola3D !== 'undefined') tombola3D.stopLoop();
     if (revealPullbackTimer) { clearTimeout(revealPullbackTimer); revealPullbackTimer = null; }
     currentOpenBox = null;
   const dock = document.getElementById('box-manual-dock');
@@ -2650,7 +2967,8 @@ function toggleBoxStage(onReady) {
       const curActive = document.querySelector('.tracker-item.active-round');
       if (curActive && curActive.classList.contains('box-game')) autoStepTrackerAfterWin();
     }
-    if (typeof wheel3D !== 'undefined') wheel3D.startLoop();
+    if (currentRevealMode === 'tombola' && typeof tombola3D !== 'undefined') tombola3D.startLoop();
+    else if (typeof wheel3D !== 'undefined') wheel3D.startLoop();
     setTimeout(() => {
       if (!boxOverlay.classList.contains('active')) gate3D.stopLoop();
     }, 460);
@@ -3927,7 +4245,995 @@ function renderStaticList(data) {
   if (!isSpinning) wheel3D.resumeIdle();
 }
 
+// ==========================================
+// REVEAL MODE MANAGER + LETTER SCRAMBLE + GOLDEN ENVELOPE + HIDDEN 3D TOMBOLA
+// ==========================================
+let currentRevealMode = 'wheel'; // 'wheel' | 'scramble' | 'envelope' | 'tombola'
+let tombolaUnlocked = false;
+let tombolaTicketCounter = 1;
+let scrambleTimers = [];
+let envelopeTimers = [];
+let pointerHoldingTombola = false;
+let ignoreNextSpinClick = false;
+
+function playSecretUnlockChime() {
+  try {
+    initAudio();
+    if (!audioCtx) return;
+    const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+    notes.forEach((f, idx) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'square';
+      const t = audioCtx.currentTime + idx * 0.065;
+      osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.08, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + 0.24);
+    });
+  } catch (e) {}
+}
+
+function playScrambleClick(isLock) {
+  try {
+    initAudio();
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    const now = audioCtx.currentTime;
+    osc.type = isLock ? 'triangle' : 'square';
+    osc.frequency.setValueAtTime(isLock ? 980 : 320 + Math.random() * 240, now);
+    if (isLock) osc.frequency.exponentialRampToValueAtTime(1480, now + 0.09);
+    g.gain.setValueAtTime(isLock ? 0.14 : 0.045, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + (isLock ? 0.16 : 0.035));
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + (isLock ? 0.17 : 0.04));
+  } catch (e) {}
+}
+
+function playTombolaRattleTick(speedNorm) {
+  try {
+    initAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(160 + Math.random() * 190 + speedNorm * 140, now);
+    osc.frequency.exponentialRampToValueAtTime(75, now + 0.04);
+    g.gain.setValueAtTime(Math.min(0.11, 0.03 + speedNorm * 0.08), now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + 0.05);
+  } catch (e) {}
+}
+
+function toggleRevealModeSelector(forceOpen) {
+  const ov = document.getElementById('reveal-mode-overlay');
+  if (!ov) return;
+  const shouldOpen = (forceOpen !== undefined) ? Boolean(forceOpen) : !ov.classList.contains('open');
+  ov.classList.toggle('open', shouldOpen);
+}
+
+function unlockSecretTombola(silent) {
+  tombolaUnlocked = true;
+  const card = document.getElementById('card-mode-tombola');
+  if (card) card.classList.remove('locked');
+  if (!silent) {
+    playSecretUnlockChime();
+    showToast('🔓 SECRET UNLOCKED: 3D TOMBOLA!', true);
+  }
+  setRevealMode('tombola');
+}
+
+function setRevealMode(mode) {
+  if (isSpinning) return;
+  if (mode === 'tombola' && !tombolaUnlocked) return;
+  currentRevealMode = mode;
+
+  document.querySelectorAll('.reveal-mode-card').forEach(c => {
+    c.classList.toggle('active', c.dataset.mode === mode);
+  });
+
+  const pill = document.getElementById('reveal-mode-pill');
+  const labels = {
+    wheel: '🎡 MODE: WHEEL (`)',
+    scramble: '🔤 MODE: SCRAMBLE (`)',
+    envelope: '✉️ MODE: ENVELOPE (`)',
+    tombola: '🎰 MODE: TOMBOLA (`)'
+  };
+  if (pill) {
+    pill.innerText = labels[mode] || labels.wheel;
+    pill.classList.toggle('show', mode !== 'wheel');
+  }
+
+  const isTombola = (mode === 'tombola');
+  document.body.classList.toggle('tombola-mode', isTombola);
+  if (isTombola) {
+    wheel3D.stopLoop();
+    tombola3D.init();
+    tombola3D.resetToIdle();
+    tombola3D.startLoop();
+  } else {
+    tombola3D.stopLoop();
+    document.getElementById('btn-flip-ticket').classList.remove('show');
+    if (!document.getElementById('open-box-overlay').classList.contains('active')) {
+      wheel3D.startLoop();
+    }
+  }
+  toggleRevealModeSelector(false);
+}
+
+function clearAltRevealStages() {
+  scrambleTimers.forEach(id => clearTimeout(id));
+  scrambleTimers = [];
+  envelopeTimers.forEach(id => clearTimeout(id));
+  envelopeTimers = [];
+  const sc = document.getElementById('scramble-stage-overlay');
+  if (sc) sc.classList.remove('active');
+  const env = document.getElementById('envelope-stage-overlay');
+  if (env) env.classList.remove('active');
+  const envScene = document.getElementById('env-scene');
+  if (envScene) envScene.classList.remove('shaking', 'opened');
+  const flipBtn = document.getElementById('btn-flip-ticket');
+  if (flipBtn) flipBtn.classList.remove('show');
+}
+
+// ------------------------------------------
+// ALT REVEAL 1: LETTER SCRAMBLE CIPHER BOARD
+// ------------------------------------------
+function startLetterScrambleReveal(winnerObj) {
+  clearAltRevealStages();
+  const overlay = document.getElementById('scramble-stage-overlay');
+  const board = document.getElementById('scramble-board');
+  const statusEl = document.getElementById('scramble-status');
+  const upperName = String(winnerObj.name || 'WINNER').trim().toUpperCase();
+  const words = upperName.split(/\s+/);
+
+  board.innerHTML = '';
+  const tiles = [];
+  words.forEach(word => {
+    const wordEl = document.createElement('div');
+    wordEl.className = 'scramble-word';
+    for (let i = 0; i < word.length; i++) {
+      const ch = word[i];
+      const tileEl = document.createElement('div');
+      tileEl.className = 'scramble-tile';
+      tileEl.innerText = '?';
+      wordEl.appendChild(tileEl);
+      tiles.push({ el: tileEl, target: ch, locked: false });
+    }
+    board.appendChild(wordEl);
+  });
+
+  statusEl.innerText = 'SCRAMBLING ALL TICKETS...';
+  overlay.classList.add('active');
+
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const tickInterval = setInterval(() => {
+    let anyUnlocked = false;
+    tiles.forEach(t => {
+      if (!t.locked) {
+        anyUnlocked = true;
+        t.el.innerText = /[A-Z0-9]/.test(t.target)
+          ? alphabet[Math.floor(Math.random() * alphabet.length)]
+          : t.target;
+      }
+    });
+    if (anyUnlocked) playScrambleClick(false);
+    else clearInterval(tickInterval);
+  }, 68);
+  scrambleTimers.push(tickInterval);
+
+  // Build dramatic reveal order: shuffle indices, keeping 2 key letters for the final suspenseful locks!
+  const indices = tiles.map((_, i) => i);
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = indices[i]; indices[i] = indices[j]; indices[j] = tmp;
+  }
+
+  let delay = 1750;
+  const total = indices.length;
+  indices.forEach((tileIdx, step) => {
+    const remaining = total - step;
+    const stepGap = remaining <= 2 ? 950 : (remaining <= 4 ? 540 : Math.max(240, 420 - total * 10));
+    delay += stepGap;
+    const tid = setTimeout(() => {
+      const t = tiles[tileIdx];
+      t.locked = true;
+      t.el.innerText = t.target;
+      t.el.classList.add('locked');
+      playScrambleClick(true);
+      if (step === total - 2) statusEl.innerText = 'ALMOST THERE...';
+      if (step === total - 1) {
+        clearInterval(tickInterval);
+        statusEl.innerText = '🏆 WINNER LOCKED IN!';
+        startConfetti();
+        playWinSound();
+        const doneId = setTimeout(() => {
+          overlay.classList.remove('active');
+          showWinner(winnerObj);
+          isSpinning = false;
+        }, 1650);
+        scrambleTimers.push(doneId);
+      }
+    }, delay);
+    scrambleTimers.push(tid);
+  });
+}
+
+// ------------------------------------------
+// ALT REVEAL 2: GOLDEN WAX-SEALED ENVELOPE
+// ------------------------------------------
+function startEnvelopeReveal(winnerObj) {
+  clearAltRevealStages();
+  const overlay = document.getElementById('envelope-stage-overlay');
+  const scene = document.getElementById('env-scene');
+  document.getElementById('env-card-name').innerText = String(winnerObj.name || 'WINNER').toUpperCase();
+  scene.classList.remove('opened');
+  scene.classList.add('shaking');
+  overlay.classList.add('active');
+
+  let beats = 0;
+  const shakeTick = setInterval(() => {
+    playScrambleClick(false);
+    beats++;
+    if (beats > 16) clearInterval(shakeTick);
+  }, 145);
+  envelopeTimers.push(shakeTick);
+
+  envelopeTimers.push(setTimeout(() => {
+    clearInterval(shakeTick);
+    scene.classList.remove('shaking');
+    scene.classList.add('opened');
+    playScrambleClick(true);
+    startConfetti();
+    playWinSound();
+  }, 2400));
+
+  envelopeTimers.push(setTimeout(() => {
+    overlay.classList.remove('active');
+    scene.classList.remove('opened');
+    showWinner(winnerObj);
+    isSpinning = false;
+  }, 4600));
+}
+
+// ------------------------------------------
+// HIDDEN 3D HEXAGONAL TOMBOLA ENGINE (WHITE DRUM + BLACK DOOR/HANDLE/LEGS + HAND PULL + BACK-TURNED TICKET)
+// ------------------------------------------
+const tombola3D = {
+  initialized: false,
+  isActive: false,
+  scene: null,
+  camera: null,
+  renderer: null,
+  clock: null,
+  animFrameId: null,
+
+  drumGroup: null,
+  crankGroup: null,
+  doorPivot: null,
+  handGroup: null,
+  ticketGroup: null,
+  ticketFrontMat: null,
+  ticketBackMat: null,
+  sparkPoints: null,
+  sparkVels: null,
+  sparkLife: 0,
+
+  // State machine: 'idle' | 'holding' | 'coasting' | 'opening' | 'pulling' | 'ticket_back' | 'flipping' | 'revealed'
+  phase: 'idle',
+  rotX: 0.44,
+  angVel: 0,
+  holdElapsed: 0,
+  targetStopRot: 0.44,
+  doorAngle: 0,
+  phaseTimer: 0,
+  rattleAccum: 0,
+  pendingWinner: null,
+  pendingTicketNo: 'FC-0001',
+  _camPosTarget: new THREE.Vector3(0.45, 1.35, 9.8),
+  _camLookTarget: new THREE.Vector3(0, -0.15, 0),
+  _camLookCur: new THREE.Vector3(0, -0.15, 0),
+
+  init() {
+    if (this.initialized) return;
+    const container = document.getElementById('tombola-3d-viewport');
+    if (!container || typeof THREE === 'undefined') return;
+
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(38, W / H, 0.1, 60);
+    this.camera.position.copy(this._camPosTarget);
+    this.camera.lookAt(this._camLookTarget);
+
+    this.renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance',
+      stencil: false
+    });
+    this.renderer.setSize(W, H);
+    const maxDpr = W > 1280 ? 1.05 : 1.2;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+    this.renderer.shadowMap.enabled = false;
+    container.innerHTML = '';
+    container.appendChild(this.renderer.domElement);
+    this.clock = new THREE.Clock();
+
+    // 3 lightweight studio lights (Chromebook 60fps safe)
+    const hemi = new THREE.HemisphereLight(0xfff8ec, 0x2b070c, 0.88);
+    const key = new THREE.DirectionalLight(0xfff0d4, 0.92);
+    key.position.set(4.2, 7.5, 9.0);
+    const rim = new THREE.DirectionalLight(0x88bbff, 0.36);
+    rim.position.set(-6.5, 2.5, -4.5);
+    this.scene.add(hemi, key, rim);
+
+    this.buildTombolaAssembly();
+    window.addEventListener('resize', () => this.onResize());
+    this.initialized = true;
+  },
+
+  onResize() {
+    if (!this.renderer || !this.camera) return;
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    this.camera.aspect = W / H;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(W, H);
+  },
+
+  buildTombolaAssembly() {
+    const whiteGlossMat = new THREE.MeshPhongMaterial({ color: 0xf4f6f9, specular: 0xffffff, shininess: 78 });
+    const whiteSeamMat = new THREE.MeshPhongMaterial({ color: 0xd9dee6, specular: 0xffffff, shininess: 40 });
+    const blackMetalMat = new THREE.MeshPhongMaterial({ color: 0x16171b, specular: 0x555a66, shininess: 52 });
+    const blackDoorMat = new THREE.MeshPhongMaterial({ color: 0x111216, specular: 0x606675, shininess: 68 });
+    const chromeMat = new THREE.MeshPhongMaterial({ color: 0xdbe2ec, specular: 0xffffff, shininess: 120 });
+    const darkInteriorMat = new THREE.MeshBasicMaterial({ color: 0x090406 });
+    const brassRingMat = new THREE.MeshPhongMaterial({ color: 0xcf9b2e, specular: 0xffe49e, shininess: 46 });
+
+    // 1. STUDIO FLOOR GLOW PEDESTAL
+    const floorY = -2.42;
+    const floorCanvas = document.createElement('canvas');
+    floorCanvas.width = 512; floorCanvas.height = 512;
+    const fctx = floorCanvas.getContext('2d');
+    const fg = fctx.createRadialGradient(256, 256, 20, 256, 256, 248);
+    fg.addColorStop(0, 'rgba(210, 160, 50, 0.22)');
+    fg.addColorStop(0.55, 'rgba(95, 10, 16, 0.26)');
+    fg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    fctx.fillStyle = fg;
+    fctx.fillRect(0, 0, 512, 512);
+    fctx.strokeStyle = 'rgba(218, 172, 62, 0.48)';
+    fctx.lineWidth = 5;
+    fctx.beginPath();
+    fctx.arc(256, 256, 198, 0, Math.PI * 2);
+    fctx.stroke();
+
+    const floorMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(11.4, 11.4),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(floorCanvas), transparent: true, depthWrite: false })
+    );
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.position.y = floorY;
+    this.scene.add(floorMesh);
+
+    // 2. BLACK HEAVY-DUTY STAND, BASE BEAM & GUSSETED LEGS (matching reference photos in crisp matte black!)
+    const baseBeam = new THREE.Mesh(new THREE.BoxGeometry(5.85, 0.36, 1.38), blackMetalMat);
+    baseBeam.position.set(0, floorY + 0.18, 0);
+    this.scene.add(baseBeam);
+
+    const baseTrim = new THREE.Mesh(new THREE.BoxGeometry(5.92, 0.04, 1.44), brassRingMat);
+    baseTrim.position.set(0, floorY + 0.02, 0);
+    this.scene.add(baseTrim);
+
+    // Triangular gusset rib geometry (matches the exact welded side leg brackets in your photos!)
+    const gussetShape = new THREE.Shape();
+    gussetShape.moveTo(0, 0);
+    gussetShape.lineTo(0.46, 0);
+    gussetShape.lineTo(0, 1.25);
+    gussetShape.closePath();
+    const gussetGeo = new THREE.ExtrudeGeometry(gussetShape, { depth: 0.12, bevelEnabled: false });
+    gussetGeo.translate(0, 0, -0.06);
+
+    const legH = 2.48;
+    [-1, 1].forEach(side => {
+      const lx = side * 2.52;
+      // Vertical black leg upright
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.18, legH, 1.12), blackMetalMat);
+      leg.position.set(lx, floorY + 0.36 + legH * 0.5 - 0.16, 0);
+      this.scene.add(leg);
+
+      // Rounded top bearing cap
+      const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.18, 20), blackMetalMat);
+      topCap.rotation.z = Math.PI / 2;
+      topCap.position.set(lx, 0.05, 0);
+      this.scene.add(topCap);
+
+      // Outer angled triangular gusset brace
+      const gusset = new THREE.Mesh(gussetGeo, blackMetalMat);
+      gusset.position.set(lx + side * 0.09, floorY + 0.34, 0);
+      if (side < 0) gusset.rotation.y = Math.PI;
+      this.scene.add(gusset);
+
+      // Chrome axle bolt head on outside of bracket
+      const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.24, 6), chromeMat);
+      bolt.rotation.z = Math.PI / 2;
+      bolt.position.set(lx + side * 0.14, 0.05, 0);
+      this.scene.add(bolt);
+    });
+
+    // Horizontal steel axle rod
+    const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 5.42, 12), chromeMat);
+    axle.rotation.z = Math.PI / 2;
+    axle.position.set(0, 0.05, 0);
+    this.scene.add(axle);
+
+    // 3. HEXAGONAL GLOSSY WHITE DRUM + BLACK HINGED DOOR + BLACK KNOB + COLORFUL TICKETS INSIDE!
+    this.drumGroup = new THREE.Group();
+    this.drumGroup.position.set(0, 0.05, 0);
+    this.scene.add(this.drumGroup);
+
+    const R = 1.62;
+    const L = 4.46;
+    const apothem = R * Math.cos(Math.PI / 6); // 1.403 -> flat top facet sits at y = +apothem!
+
+    const hexGeo = new THREE.CylinderGeometry(R, R, L, 6, 1);
+    hexGeo.rotateZ(Math.PI / 2);
+    const hexDrum = new THREE.Mesh(hexGeo, whiteGlossMat);
+    this.drumGroup.add(hexDrum);
+
+    // Subtle crisp edge ribs along the 6 hexagonal corners so rotation reads super cleanly!
+    const ribGeo = new THREE.CylinderGeometry(0.032, 0.032, L + 0.02, 6);
+    ribGeo.rotateZ(Math.PI / 2);
+    for (let k = 0; k < 6; k++) {
+      const ang = k * (Math.PI / 3);
+      const rib = new THREE.Mesh(ribGeo, whiteSeamMat);
+      rib.position.set(0, Math.sin(ang) * R, Math.cos(ang) * R);
+      this.drumGroup.add(rib);
+    }
+
+    // Dark recessed interior opening on top flat facet (y = apothem)
+    const cavity = new THREE.Mesh(new THREE.PlaneGeometry(1.52, 1.14), darkInteriorMat);
+    cavity.rotation.x = -Math.PI / 2;
+    cavity.position.set(0, apothem + 0.006, 0);
+    this.drumGroup.add(cavity);
+
+    // 28 tiny colorful raffle tickets glimpsed inside the opening when the black door swings open!
+    const slipGeo = new THREE.BoxGeometry(0.28, 0.02, 0.15);
+    const slipColors = [0xff5252, 0xffd54f, 0x38bdf8, 0x4ade80, 0xf472b6, 0xfb923c];
+    for (let i = 0; i < 28; i++) {
+      const slipMat = new THREE.MeshBasicMaterial({ color: slipColors[i % slipColors.length] });
+      const slip = new THREE.Mesh(slipGeo, slipMat);
+      slip.position.set((Math.random() - 0.5) * 1.15, apothem + 0.015 + (i % 3) * 0.008, (Math.random() - 0.5) * 0.82);
+      slip.rotation.set((Math.random() - 0.5) * 0.25, Math.random() * Math.PI, (Math.random() - 0.5) * 0.2);
+      this.drumGroup.add(slip);
+    }
+
+    // Black hinged door frame + BLACK HINGED DOOR + BLACK KNOB (matching photo layout!)
+    const doorW = 1.66;
+    const doorD = 1.24;
+    this.doorPivot = new THREE.Group();
+    this.doorPivot.position.set(0, apothem + 0.02, -doorD * 0.5);
+    this.drumGroup.add(this.doorPivot);
+
+    const doorPanel = new THREE.Mesh(new THREE.BoxGeometry(doorW, 0.07, doorD), blackDoorMat);
+    doorPanel.position.set(0, 0.035, doorD * 0.5);
+    this.doorPivot.add(doorPanel);
+
+    // Silver latch bolt on right side of black door (just like photo!)
+    const doorScrew = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.09, 12), chromeMat);
+    doorScrew.position.set(doorW * 0.39, 0.045, doorD * 0.5);
+    this.doorPivot.add(doorScrew);
+
+    // Sculpted BLACK knob/handle on the door
+    const knobStem = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.085, 0.18, 14), blackDoorMat);
+    knobStem.position.set(-0.34, 0.15, doorD * 0.44);
+    const knobHead = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), blackDoorMat);
+    knobHead.scale.set(1.0, 0.62, 1.0);
+    knobHead.position.set(-0.34, 0.25, doorD * 0.44);
+    this.doorPivot.add(knobStem, knobHead);
+
+    // Black hinge knuckles along back edge of door
+    [-0.52, 0.52].forEach(hx => {
+      const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 10), chromeMat);
+      hinge.rotation.z = Math.PI / 2;
+      hinge.position.set(hx, 0.04, 0);
+      this.doorPivot.add(hinge);
+    });
+
+    // 4. BLACK SIDE CRANK HANDLE (mounted on right axle, spins in sync with drum!)
+    this.crankGroup = new THREE.Group();
+    this.crankGroup.position.set(2.74, 0.05, 0);
+    this.scene.add(this.crankGroup);
+
+    const crankHub = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.16, 14), blackMetalMat);
+    crankHub.rotation.z = Math.PI / 2;
+    const crankArm = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.05, 0.14), blackMetalMat);
+    crankArm.position.set(0.08, 0.46, 0);
+    const crankGrip = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.64, 14), blackDoorMat);
+    crankGrip.rotation.z = Math.PI / 2;
+    crankGrip.position.set(0.38, 0.94, 0);
+    this.crankGroup.add(crankHub, crankArm, crankGrip);
+
+    // 5. STYLIZED 3D WHITE-GLOVED HOST HAND (reaches into open black door & pulls ticket out!)
+    this.handGroup = new THREE.Group();
+    const gloveMat = new THREE.MeshPhongMaterial({ color: 0xfafafa, specular: 0xffffff, shininess: 40 });
+    const cuffMat = new THREE.MeshPhongMaterial({ color: 0x15161a, specular: 0x444444, shininess: 35 });
+
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.85, 16), cuffMat);
+    cuff.position.set(0, 0.95, 0);
+    const goldCuffBtn = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), brassRingMat);
+    goldCuffBtn.position.set(0.27, 0.72, 0.12);
+    const palm = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.62, 0.24), gloveMat);
+    palm.position.set(0, 0.26, 0);
+    this.handGroup.add(cuff, goldCuffBtn, palm);
+
+    // 4 fingers curling cleanly toward ticket pinch
+    [-0.20, -0.07, 0.07, 0.20].forEach((fx, idx) => {
+      const fLen = idx === 1 || idx === 2 ? 0.48 : 0.42;
+      const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.055, fLen, 10), gloveMat);
+      finger.position.set(fx, -0.22, -0.04);
+      finger.rotation.x = 0.22;
+      this.handGroup.add(finger);
+    });
+    const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.06, 0.40, 10), gloveMat);
+    thumb.position.set(-0.30, -0.08, 0.14);
+    thumb.rotation.set(-0.35, 0, -0.45);
+    this.handGroup.add(thumb);
+
+    this.handGroup.visible = false;
+    this.scene.add(this.handGroup);
+
+    // 6. DOUBLE-SIDED 3D VINTAGE RAFFLE TICKET (BACK-TURNED INITIALLY -> FLIPS 180° ON HOST TRIGGER!)
+    this.ticketGroup = new THREE.Group();
+    this.ticketBackMat = new THREE.MeshPhongMaterial({ color: 0xffffff, specular: 0x332211, shininess: 22 });
+    this.ticketFrontMat = new THREE.MeshPhongMaterial({ color: 0xffffff, specular: 0x332211, shininess: 22 });
+    const edgeMat = new THREE.MeshPhongMaterial({ color: 0xe8d5a8, shininess: 10 });
+    // BoxGeometry material order: [+X, -X, +Y, -Y, +Z (Back initially facing camera!), -Z (Front revealed after 180° Y-flip!)]
+    const ticketMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(3.45, 1.88, 0.045),
+      [edgeMat, edgeMat, edgeMat, edgeMat, this.ticketBackMat, this.ticketFrontMat]
+    );
+    this.ticketGroup.add(ticketMesh);
+    this.ticketGroup.visible = false;
+    this.scene.add(this.ticketGroup);
+  },
+
+  buildTicketTextures(winnerName, ticketNo) {
+    // BACK FACE (+Z, shown first with back turned to crowd!)
+    const bCan = document.createElement('canvas');
+    bCan.width = 1024; bCan.height = 560;
+    const b = bCan.getContext('2d');
+    const bg = b.createLinearGradient(0, 0, 1024, 560);
+    bg.addColorStop(0, '#8e111a');
+    bg.addColorStop(0.5, '#59080f');
+    bg.addColorStop(1, '#310408');
+    b.fillStyle = bg;
+    b.fillRect(0, 0, 1024, 560);
+
+    // Perforated scalloped ticket notches along left & right edges
+    b.fillStyle = '#0d0204';
+    for (let y = 36; y < 540; y += 44) {
+      b.beginPath(); b.arc(0, y, 12, 0, Math.PI * 2); b.fill();
+      b.beginPath(); b.arc(1024, y, 12, 0, Math.PI * 2); b.fill();
+    }
+    b.strokeStyle = '#ffd54f'; b.lineWidth = 10; b.strokeRect(28, 28, 968, 504);
+    b.strokeStyle = 'rgba(255, 213, 79, 0.45)'; b.lineWidth = 3; b.setLineDash([12, 8]);
+    b.strokeRect(48, 48, 928, 464); b.setLineDash([]);
+
+    b.fillStyle = '#ffd54f'; b.textAlign = 'center'; b.textBaseline = 'middle';
+    b.font = '700 44px Oswald, Impact, sans-serif';
+    b.fillText('★  THE GATE INN • OFFICIAL RAFFLE  ★', 512, 130);
+    b.fillStyle = '#ffffff';
+    b.font = '700 92px Oswald, Impact, sans-serif';
+    b.fillText('FRIDAY CLUB', 512, 265);
+    b.fillStyle = 'rgba(255, 232, 160, 0.9)';
+    b.font = '700 46px Oswald, Impact, sans-serif';
+    b.fillText(`TICKET NO. ${ticketNo}`, 512, 375);
+    b.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    b.font = '600 28px Oswald, sans-serif';
+    b.fillText('WAITING FOR HOST TO REVEAL...', 512, 455);
+
+    const backTex = new THREE.CanvasTexture(bCan);
+    backTex.anisotropy = 4;
+    if (this.ticketBackMat.map) this.ticketBackMat.map.dispose();
+    this.ticketBackMat.map = backTex;
+    this.ticketBackMat.needsUpdate = true;
+
+    // FRONT FACE (-Z, revealed dramatically when host flips ticket 180°!)
+    const fCan = document.createElement('canvas');
+    fCan.width = 1024; fCan.height = 560;
+    const f = fCan.getContext('2d');
+    const fg = f.createLinearGradient(0, 0, 1024, 560);
+    fg.addColorStop(0, '#fffdf2');
+    fg.addColorStop(0.55, '#ffe89e');
+    fg.addColorStop(1, '#f3c14b');
+    f.fillStyle = fg;
+    f.fillRect(0, 0, 1024, 560);
+
+    f.fillStyle = '#0d0204';
+    for (let y = 36; y < 540; y += 44) {
+      f.beginPath(); f.arc(0, y, 12, 0, Math.PI * 2); f.fill();
+      f.beginPath(); f.arc(1024, y, 12, 0, Math.PI * 2); f.fill();
+    }
+    f.strokeStyle = '#7a0c14'; f.lineWidth = 12; f.strokeRect(28, 28, 968, 504);
+    f.strokeStyle = '#b8860b'; f.lineWidth = 4; f.strokeRect(48, 48, 928, 464);
+
+    f.fillStyle = '#8e111a'; f.textAlign = 'center'; f.textBaseline = 'middle';
+    f.font = '700 42px Oswald, Impact, sans-serif';
+    f.fillText('🏆  FRIDAY CLUB WINNER  🏆', 512, 125);
+
+    const displayName = String(winnerName || 'WINNER').trim().toUpperCase();
+    let fSize = 112;
+    f.font = `700 ${fSize}px Oswald, Impact, sans-serif`;
+    while (f.measureText(displayName).width > 860 && fSize > 42) {
+      fSize -= 4;
+      f.font = `700 ${fSize}px Oswald, Impact, sans-serif`;
+    }
+    f.fillStyle = 'rgba(0,0,0,0.16)';
+    f.fillText(displayName, 516, 286);
+    f.fillStyle = '#160902';
+    f.fillText(displayName, 512, 280);
+
+    f.fillStyle = '#7a0c14';
+    f.font = '700 38px Oswald, Impact, sans-serif';
+    f.fillText(`OFFICIAL TICKET  •  ${ticketNo}`, 512, 435);
+
+    const frontTex = new THREE.CanvasTexture(fCan);
+    frontTex.anisotropy = 4;
+    if (this.ticketFrontMat.map) this.ticketFrontMat.map.dispose();
+    this.ticketFrontMat.map = frontTex;
+    this.ticketFrontMat.needsUpdate = true;
+  },
+
+  spawnFlipSparks() {
+    if (this.sparkPoints) { this.scene.remove(this.sparkPoints); this.sparkPoints = null; }
+    const count = 48;
+    const pos = new Float32Array(count * 3);
+    const vels = [];
+    for (let i = 0; i < count; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 1.4;
+      pos[i * 3 + 1] = 0.25 + (Math.random() - 0.5) * 0.8;
+      pos[i * 3 + 2] = 4.6;
+      vels.push(new THREE.Vector3((Math.random() - 0.5) * 6.5, (Math.random() - 0.5) * 5.2 + 1.5, (Math.random() - 0.5) * 3.0));
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.PointsMaterial({ color: 0xffd54f, size: 0.16, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false });
+    this.sparkPoints = new THREE.Points(geo, mat);
+    this.sparkVels = vels;
+    this.sparkLife = 1.1;
+    this.scene.add(this.sparkPoints);
+  },
+
+  setStatus(txt) {
+    const el = document.getElementById('tombola-status-pill');
+    if (el) el.innerText = txt;
+  },
+
+  resetToIdle() {
+    this.phase = 'idle';
+    this.angVel = 0;
+    this.holdElapsed = 0;
+    this.doorAngle = 0;
+    this.phaseTimer = 0;
+    this.pendingWinner = null;
+    if (this.doorPivot) this.doorPivot.rotation.x = 0;
+    if (this.handGroup) this.handGroup.visible = false;
+    if (this.ticketGroup) {
+      this.ticketGroup.visible = false;
+      this.ticketGroup.rotation.set(0, 0, 0);
+      this.ticketGroup.scale.set(1, 1, 1);
+    }
+    document.getElementById('btn-flip-ticket').classList.remove('show');
+    this._camPosTarget.set(0.45, 1.35, 9.8);
+    this._camLookTarget.set(0, -0.15, 0);
+    this.setStatus('🎰 HOLD SPIN BUTTON OR SPACEBAR TO TUMBLE!');
+  },
+
+  beginHoldSpin() {
+    if (this.phase !== 'idle') return;
+    if (players.length === 0) { alert('No players entered yet!'); return; }
+    isSpinning = true;
+    document.body.classList.add('tombola-holding');
+    document.body.classList.remove('winner-mode');
+    startSpinAudioNow();
+    this.phase = 'holding';
+    this.holdElapsed = 0;
+    this.angVel = Math.max(this.angVel, 3.8);
+    this.setStatus('🎰 TUMBLING TICKETS... RELEASE TO DRAW!');
+  },
+
+  releaseHoldSpin() {
+    if (this.phase !== 'holding') return;
+    document.body.classList.remove('tombola-holding');
+    document.body.classList.add('is-spinning');
+    // Pick fair winner preserving multi-ticket probabilities!
+    const winnerIndex = Math.floor(Math.random() * players.length);
+    winningPlayer = players.at(winnerIndex);
+    this.pendingWinner = winningPlayer;
+    const ticketNum = String(1000 + Math.floor(Math.random() * 8999));
+    this.pendingTicketNo = 'FC-' + ticketNum;
+    tombolaTicketCounter++;
+    this.buildTicketTextures(winningPlayer.name, this.pendingTicketNo);
+
+    // Guarantee a satisfying coast-down landing cleanly with the black door facing up-front (0.46 rad)!
+    const minExtraRevs = this.holdElapsed < 0.7 ? 3 : 2;
+    const desiredMod = 0.46;
+    const curMod = ((this.rotX % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    let delta = desiredMod - curMod;
+    if (delta <= 0.4) delta += Math.PI * 2;
+    this.targetStopRot = this.rotX + minExtraRevs * Math.PI * 2 + delta;
+    this.coastStartRot = this.rotX;
+    this.coastElapsed = 0;
+    this.coastDuration = Math.max(2.6, Math.min(4.2, 2.2 + this.angVel * 0.14));
+    this.phase = 'coasting';
+    this.setStatus('🎰 SLOWING DOWN...');
+  },
+
+  triggerFlipReveal() {
+    if (this.phase !== 'ticket_back') return;
+    this.phase = 'flipping';
+    this.phaseTimer = 0;
+    document.getElementById('btn-flip-ticket').classList.remove('show');
+    proxyFirebaseWrite("boxes/tombolaPending.json", 'DELETE');
+    this.spawnFlipSparks();
+    playScrambleClick(true);
+    playWinSound();
+    startConfetti();
+    this.setStatus(`🏆 ${String(this.pendingWinner ? this.pendingWinner.name : '').toUpperCase()}!`);
+  },
+
+  startLoop() {
+    if (!this.initialized) this.init();
+    this.isActive = true;
+    this.onResize();
+    if (!this.animFrameId) {
+      this.clock.start();
+      this.animate();
+    }
+  },
+
+  stopLoop() {
+    this.isActive = false;
+    if (this.animFrameId) {
+      cancelAnimationFrame(this.animFrameId);
+      this.animFrameId = null;
+    }
+  },
+
+  animate() {
+    if (!this.isActive) return;
+    this.animFrameId = requestAnimationFrame(() => this.animate());
+
+    const dt = Math.min(this.clock.getDelta(), 0.05);
+    const t = this.clock.elapsedTime;
+
+    if (this.phase === 'idle') {
+      this.rotX += (0.44 - this.rotX) * (1 - Math.exp(-4 * dt));
+      this._camPosTarget.set(0.55 + Math.sin(t * 0.45) * 0.35, 1.38, 9.7);
+      this._camLookTarget.set(0, -0.18, 0);
+    }
+    else if (this.phase === 'holding') {
+      this.holdElapsed += dt;
+      this.angVel = Math.min(14.5, this.angVel + dt * 11.5);
+      this.rotX += this.angVel * dt;
+      this._camPosTarget.set(0.85, 1.45, 8.9);
+      this._camLookTarget.set(0, -0.05, 0);
+      this.rattleAccum += this.angVel * dt;
+      if (this.rattleAccum >= 0.72) {
+        this.rattleAccum = 0;
+        playTombolaRattleTick(this.angVel / 14.5);
+      }
+    }
+    else if (this.phase === 'coasting') {
+      this.coastElapsed += dt;
+      const p = Math.min(this.coastElapsed / this.coastDuration, 1);
+      const eased = 1 - Math.pow(1 - p, 2.75);
+      const prevRot = this.rotX;
+      this.rotX = this.coastStartRot + (this.targetStopRot - this.coastStartRot) * eased;
+      const instVel = Math.abs(this.rotX - prevRot) / Math.max(dt, 0.001);
+      this.rattleAccum += instVel * dt;
+      if (this.rattleAccum >= 0.85 && p < 0.94) {
+        this.rattleAccum = 0;
+        playTombolaRattleTick(Math.min(1, instVel / 12));
+      }
+      this._camPosTarget.set(0.25, 1.65, 8.4);
+      this._camLookTarget.set(0, 0.25, 0.2);
+
+      if (p >= 1) {
+        this.rotX = this.targetStopRot;
+        stopSpinAudio();
+        this.phase = 'opening';
+        this.phaseTimer = 0;
+        playScrambleClick(true);
+        this.setStatus('🚪 OPENING TOMBOLA DOOR...');
+      }
+    }
+    else if (this.phase === 'opening') {
+      this.phaseTimer += dt;
+      const p = Math.min(this.phaseTimer / 0.65, 1);
+      this.doorAngle = -1.85 * (1 - Math.pow(1 - p, 3));
+      if (this.doorPivot) this.doorPivot.rotation.x = this.doorAngle;
+      if (p >= 1) {
+        this.phase = 'pulling';
+        this.phaseTimer = 0;
+        this.handGroup.visible = true;
+        this.handGroup.position.set(0, 4.4, 0.9);
+        this.handGroup.rotation.set(0.22, 0, 0);
+        this.ticketGroup.visible = false;
+        this.setStatus('✋ DRAWING A WINNING TICKET...');
+      }
+    }
+    else if (this.phase === 'pulling') {
+      this.phaseTimer += dt;
+      const dur = 2.15;
+      const p = Math.min(this.phaseTimer / dur, 1);
+
+      if (p < 0.36) {
+        // Hand reaches smoothly down into the open black door
+        const k = p / 0.36;
+        const e = 1 - Math.pow(1 - k, 2.5);
+        this.handGroup.position.set(0, 4.4 - e * 2.85, 0.9 - e * 0.15);
+      } else if (p < 0.72) {
+        // Hand grasps the ticket & pulls it cleanly up out of the tombola!
+        const k = (p - 0.36) / 0.36;
+        const e = 1 - Math.pow(1 - k, 2.2);
+        const yHand = 1.55 + e * 2.15;
+        const zHand = 0.75 + e * 1.45;
+        this.handGroup.position.set(0, yHand, zHand);
+        this.ticketGroup.visible = true;
+        this.ticketGroup.position.set(0, yHand - 0.62, zHand + 0.08);
+        const s = 0.26 + e * 0.48;
+        this.ticketGroup.scale.set(s, s, s);
+        this.ticketGroup.rotation.set(0, 0, Math.sin(k * Math.PI) * 0.08);
+      } else {
+        // Hand glides cleanly out of frame while ticket floats forward with BACK TURNED!
+        const k = (p - 0.72) / 0.28;
+        const e = 1 - Math.pow(1 - k, 2.4);
+        this.handGroup.position.set(0, 3.7 + e * 3.8, 2.2);
+        this.ticketGroup.position.set(0, 3.08 - e * 2.65, 2.28 + e * 2.35);
+        const s = 0.74 + e * 0.44;
+        this.ticketGroup.scale.set(s, s, s);
+        this.ticketGroup.rotation.set(0, 0, 0);
+      }
+
+      if (p >= 1) {
+        this.handGroup.visible = false;
+        this.phase = 'ticket_back';
+        this.phaseTimer = 0;
+        this._camPosTarget.set(0, 0.55, 9.2);
+        this._camLookTarget.set(0, 0.42, 4.6);
+        this.setStatus(`🎫 TICKET ${this.pendingTicketNo} DRAWN — WAITING FOR HOST FLIP!`);
+        document.getElementById('btn-flip-ticket').classList.add('show');
+
+        // Send secret winner peek ONLY to the Remote (back stays turned on the projector!)
+        if (this.pendingWinner) {
+          saveToCloud('tombolaPending', {
+            name: this.pendingWinner.name,
+            ticketNo: this.pendingTicketNo,
+            ts: Date.now()
+          });
+        }
+      }
+    }
+    else if (this.phase === 'ticket_back') {
+      this.phaseTimer += dt;
+      // Gentle suspenseful hover with BACK facing the audience!
+      this.ticketGroup.position.set(0, 0.43 + Math.sin(t * 2.3) * 0.08, 4.63);
+      this.ticketGroup.rotation.set(Math.sin(t * 1.4) * 0.04, Math.sin(t * 1.1) * 0.09, 0);
+      this.ticketGroup.scale.set(1.18, 1.18, 1.18);
+    }
+    else if (this.phase === 'flipping') {
+      this.phaseTimer += dt;
+      const p = Math.min(this.phaseTimer / 0.92, 1);
+      const e = 1 - Math.pow(1 - p, 3);
+      this.ticketGroup.rotation.set(0, e * Math.PI, 0);
+      this.ticketGroup.position.set(0, 0.43 + Math.sin(p * Math.PI) * 0.32, 4.63 + Math.sin(p * Math.PI) * 0.45);
+      const s = 1.18 + Math.sin(p * Math.PI) * 0.14;
+      this.ticketGroup.scale.set(s, s, s);
+      if (p >= 1) {
+        this.ticketGroup.rotation.set(0, Math.PI, 0);
+        this.ticketGroup.scale.set(1.22, 1.22, 1.22);
+        this.phase = 'revealed';
+        this.phaseTimer = 0;
+      }
+    }
+    else if (this.phase === 'revealed') {
+      this.phaseTimer += dt;
+      this.ticketGroup.position.set(0, 0.43 + Math.sin(t * 2.5) * 0.05, 4.63);
+      this.ticketGroup.rotation.set(0, Math.PI + Math.sin(t * 1.6) * 0.06, 0);
+      if (this.phaseTimer >= 2.2 && this.pendingWinner) {
+        const w = this.pendingWinner;
+        this.pendingWinner = null;
+        showWinner(w);
+        isSpinning = false;
+      }
+    }
+
+    if (this.drumGroup) this.drumGroup.rotation.x = this.rotX;
+    if (this.crankGroup) this.crankGroup.rotation.x = this.rotX;
+
+    // Spark particles on flip
+    if (this.sparkPoints) {
+      this.sparkLife -= dt * 0.9;
+      if (this.sparkLife <= 0) {
+        this.scene.remove(this.sparkPoints);
+        this.sparkPoints = null;
+      } else {
+        const arr = this.sparkPoints.geometry.attributes.position.array;
+        for (let i = 0; i < this.sparkVels.length; i++) {
+          this.sparkVels[i].y -= 7.5 * dt;
+          arr[i * 3] += this.sparkVels[i].x * dt;
+          arr[i * 3 + 1] += this.sparkVels[i].y * dt;
+          arr[i * 3 + 2] += this.sparkVels[i].z * dt;
+        }
+        this.sparkPoints.geometry.attributes.position.needsUpdate = true;
+        this.sparkPoints.material.opacity = Math.max(0, this.sparkLife);
+      }
+    }
+
+    const camLerp = 1 - Math.exp(-4.5 * dt);
+    this.camera.position.lerp(this._camPosTarget, camLerp);
+    this._camLookCur.lerp(this._camLookTarget, camLerp);
+    this.camera.lookAt(this._camLookCur);
+
+    this.renderer.render(this.scene, this.camera);
+  }
+};
+
+function startTombolaHold() {
+  if (currentRevealMode !== 'tombola') return;
+  tombola3D.beginHoldSpin();
+}
+function releaseTombolaHold() {
+  if (currentRevealMode !== 'tombola') return;
+  tombola3D.releaseHoldSpin();
+}
+function startTombolaAutoSpin() {
+  if (currentRevealMode !== 'tombola' || tombola3D.phase !== 'idle') return;
+  tombola3D.beginHoldSpin();
+  setTimeout(() => {
+    if (tombola3D.phase === 'holding') tombola3D.releaseHoldSpin();
+  }, 3400);
+}
+function flipTombolaTicketNow() {
+  if (tombola3D.phase === 'ticket_back') tombola3D.triggerFlipReveal();
+}
+
+// Bind Hold-to-Spin pointer events directly onto the center SPIN/HOLD button for 3D Tombola mode!
+(function bindTombolaHoldButton() {
+  const btn = document.getElementById('spin-btn');
+  if (!btn) return;
+  btn.addEventListener('pointerdown', () => {
+    if (currentRevealMode === 'tombola' && !btn.disabled && tombola3D.phase === 'idle') {
+      pointerHoldingTombola = true;
+      ignoreNextSpinClick = true;
+      startTombolaHold();
+    }
+  });
+  const endHold = () => {
+    if (pointerHoldingTombola) {
+      pointerHoldingTombola = false;
+      releaseTombolaHold();
+      setTimeout(() => { ignoreNextSpinClick = false; }, 120);
+    }
+  };
+  btn.addEventListener('pointerup', endHold);
+  btn.addEventListener('pointerleave', endHold);
+  btn.addEventListener('pointercancel', endHold);
+})();
+
 function spinWheel() {
+  if (ignoreNextSpinClick) { ignoreNextSpinClick = false; return; }
+  if (currentRevealMode === 'tombola') {
+    if (tombola3D.phase === 'ticket_back') { flipTombolaTicketNow(); return; }
+    if (tombola3D.phase === 'idle') startTombolaAutoSpin();
+    return;
+  }
   if (isSpinning) return;
   if (players.length === 0) return alert("No players entered yet!");
   isSpinning = true;
@@ -3939,6 +5245,15 @@ function spinWheel() {
   // Fair random draw preserving exact multi-ticket probabilities!
   const winnerIndex = Math.floor(Math.random() * players.length);
   winningPlayer = players.at(winnerIndex);
+
+  if (currentRevealMode === 'scramble') {
+    startLetterScrambleReveal(winningPlayer);
+    return;
+  }
+  if (currentRevealMode === 'envelope') {
+    startEnvelopeReveal(winningPlayer);
+    return;
+  }
 
   wheel3D.startBigSpin(winningPlayer.name, players, () => {
     setTimeout(() => {
@@ -4182,10 +5497,14 @@ function sendPrize(type, pinOverride) {
 }
 
 function closeGameReset() {
-  stopSpinAudio(); document.body.classList.remove('winner-mode');
+  stopSpinAudio(); document.body.classList.remove('winner-mode', 'is-spinning', 'tombola-holding');
+  clearAltRevealStages();
   document.getElementById('global-dimmer').style.display = 'none';
   document.getElementById('winner-overlay').style.display = 'none';
   proxyFirebaseWrite("boxes/activeWinner.json", 'DELETE');
+  proxyFirebaseWrite("boxes/tombolaPending.json", 'DELETE');
+  if (currentRevealMode === 'tombola') tombola3D.resetToIdle();
+  isSpinning = false;
 
   // Instant zero-wait reset: apply prefetched list & reshuffle wheel IMMEDIATELY!
   if (Array.isArray(prefetchedSheetPlayers) && prefetchedSheetPlayers.length > 0) {
