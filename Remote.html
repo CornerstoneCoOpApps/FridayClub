@@ -104,6 +104,23 @@ body, html { margin: 0; padding: 0; background: linear-gradient(155deg, var(--bg
 .aw-act-box { background: linear-gradient(180deg, #ffd54f, #c58f17); border-color: #fff3b0; color: #160902; }
 .aw-dismiss-link { margin-top: 10px; background: none; border: none; color: rgba(255, 255, 255, 0.58); text-decoration: underline; text-underline-offset: 3px; font-size: 0.86em; letter-spacing: 1px; font-family: 'Oswald', sans-serif; cursor: pointer; text-transform: uppercase; }
 
+/* Interactive 3D Letter Ticker Host Board on Remote */
+.scr-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 8px; }
+.scr-letter-btn {
+  min-width: 34px; height: 42px; padding: 0 7px; border-radius: 8px;
+  background: linear-gradient(180deg, #2a0a0e, #150305);
+  border: 1.5px solid rgba(255, 213, 79, 0.55); color: #fff3d1;
+  font-family: 'Oswald', sans-serif; font-size: 1.25em; font-weight: 700;
+  cursor: pointer; transition: transform 0.08s, background 0.15s, color 0.15s;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+.scr-letter-btn:active { transform: scale(0.92); }
+.scr-letter-btn.revealed {
+  background: linear-gradient(180deg, #ffe082, #d49617);
+  border-color: #fff8dc; color: #160902;
+  box-shadow: 0 0 14px rgba(255, 213, 79, 0.65);
+}
+
 .game-theme-input { width: 100%; padding: 11px; font-size: 1.2em; font-family: 'Oswald'; background: #fff; border: 2px solid #000; color: #000; font-weight: bold; border-radius: 8px; margin-bottom: 10px; box-sizing: border-box; text-align: center; }
 .game-theme-input::placeholder { color: #888; font-weight: normal; }
 
@@ -292,6 +309,24 @@ body, html { margin: 0; padding: 0; background: linear-gradient(155deg, var(--bg
   </div>
 </div>
 
+<!-- INTERACTIVE 3D LETTER TICKER HOST BOARD (TAP INDIVIDUAL LETTERS OR REVEAL ALL!) -->
+<div id="scramble-host-overlay" class="full-overlay">
+  <div class="overlay-card game-theme-card" style="border-color:#ffd54f;">
+    <div class="aw-top-row">
+      <span class="aw-kicker">🔤 LETTER TICKER HOST</span>
+      <span class="aw-round-tag" id="scr-progress-tag">0 / 0 SHOWN</span>
+    </div>
+    <div id="scr-full-name" style="color:#ffd54f; font-size:1.3em; letter-spacing:2px; font-weight:700; margin:4px 0 2px 0; text-transform:uppercase;">WINNER NAME</div>
+    <div style="color:rgba(255,255,255,0.68); font-size:0.8em; letter-spacing:1.2px; margin-bottom:10px; text-transform:uppercase;">Tap any letter to flip it on TV, or fill the rest!</div>
+    <div id="scr-letters-container" style="background:rgba(8,1,2,0.58); border:1px solid rgba(255,213,79,0.28); border-radius:12px; padding:12px 8px 6px 8px; margin-bottom:12px;"></div>
+    <div style="display:grid; grid-template-columns:1fr 1.35fr; gap:8px;">
+      <button onclick="revealNextLetterFromRemote()" class="aw-act-btn aw-act-noprize" style="padding:12px 6px; font-size:1em;">🎲 RANDOM</button>
+      <button onclick="revealAllLettersFromRemote()" class="aw-send-cta" style="padding:12px 8px; font-size:1.08em;">⚡ REVEAL ALL</button>
+    </div>
+    <button onclick="dismissScrambleHost()" class="aw-dismiss-link">Hide Controls</button>
+  </div>
+</div>
+
 <div id="audio-upload-modal" class="full-overlay">
     <div class="overlay-card" style="border-color:#00f2fe; padding:20px;">
         <h2 style="color:#00f2fe; margin:0 0 15px 0;">UPLOAD SOUND CLIP</h2>
@@ -426,6 +461,7 @@ if (response.success && response.payload) {
 
     if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(e => console.log(e));
 
+    injectHeadToHeadRemoteUI();
     startRemoteSync(); 
     showToast("WELCOME, " + hostName.toUpperCase());
     if (navigator.vibrate) navigator.vibrate([50, 50, 50]); 
@@ -464,6 +500,88 @@ document.getElementById('tab-' + tabName).classList.add('active'); element.class
 if (navigator.vibrate) navigator.vibrate(30);
 }
 
+function injectHeadToHeadRemoteUI() {
+    const tMym = document.getElementById('toggle-mym');
+    if (tMym && !document.getElementById('toggle-h2h')) {
+        tMym.innerText = '⚡ MYM';
+        const h2hToggle = document.createElement('button');
+        h2hToggle.id = 'toggle-h2h';
+        h2hToggle.type = 'button';
+        h2hToggle.innerText = '⚔️ H2H';
+        h2hToggle.style.cssText = tMym.style.cssText || 'flex:1; padding:10px 4px; border:none; border-radius:8px; font-family:Oswald; font-weight:bold; cursor:pointer; background:transparent; color:#888;';
+        h2hToggle.style.background = 'transparent';
+        h2hToggle.style.color = '#888';
+        h2hToggle.onclick = () => setGameContext('h2h');
+        tMym.parentNode.appendChild(h2hToggle);
+    }
+
+    const cMym = document.getElementById('controls-mym');
+    const stageTab = document.getElementById('tab-stage');
+    const hostAnchor = cMym || stageTab;
+    if (hostAnchor && !document.getElementById('controls-h2h')) {
+        const panel = document.createElement('div');
+        panel.id = 'controls-h2h';
+        panel.style.display = 'none';
+        panel.innerHTML = `
+          <div style="background:linear-gradient(160deg,#2a070b,#120204); border:1.5px solid var(--accent-gold); border-radius:14px; padding:12px; margin-bottom:12px; text-align:center;">
+            <div style="font-size:0.78em; color:var(--accent-gold); letter-spacing:2.2px; margin-bottom:4px;">⚔️ HEAD TO HEAD LIVE ARENA</div>
+            <div id="h2h-remote-matchup" style="font-size:1.25em; font-weight:bold; color:#fff; letter-spacing:1px;">PLAYER 1 VS PLAYER 2</div>
+            <div id="h2h-remote-meta" style="font-size:0.86em; color:#ffe082; letter-spacing:1.4px; margin-top:3px;">🍺 PERFECT PINT POUR • IDLE</div>
+          </div>
+
+          <div class="section-title">🎮 SELECT 3D GAME</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+            <button id="h2h-g-pint" class="remote-btn" style="padding:12px 6px;" onclick="sendH2HGame('pint')">🍺 PINT POUR</button>
+            <button id="h2h-g-race" class="remote-btn" style="padding:12px 6px;" onclick="sendH2HGame('race')">🐎 PINT RACE</button>
+            <button id="h2h-g-duel" class="remote-btn" style="padding:12px 6px;" onclick="sendH2HGame('duel')">⚡ HIGH-NOON</button>
+            <button id="h2h-g-clock" class="remote-btn" style="padding:12px 6px;" onclick="sendH2HGame('clock')">💣 STOP CLOCK</button>
+          </div>
+
+          <button class="aw-send-cta" style="margin-bottom:10px; font-size:1.25em;" onclick="fireCommand('h2h', 'start')">▶ START / NEXT ROUND</button>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+            <button class="remote-btn btn-stage" style="padding:12px 6px;" onclick="fireCommand('h2h', 'randomPlayers')">🎲 RANDOM 2</button>
+            <button class="remote-btn btn-danger" style="padding:12px 6px;" onclick="fireCommand('h2h', 'reset')">🔄 RESET GAME</button>
+          </div>
+
+          <div style="background:rgba(10,2,4,0.85); border:1px solid rgba(255,213,79,0.35); border-radius:12px; padding:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="color:var(--accent-gold); font-size:0.88em; letter-spacing:1.6px;">📱 PAIR PHONE BUZZERS (H-CODES)</span>
+              <button onclick="fireCommand('h2h','revoke')" style="background:#2a1012; color:#ff8a80; border:1px solid #8a0e0e; border-radius:6px; padding:3px 9px; font-family:'Oswald'; font-size:0.75em; cursor:pointer;">CLEAR</button>
+            </div>
+            <div style="display:flex; gap:6px; margin-bottom:7px; align-items:center;">
+              <span style="color:#ff8a95; font-size:0.9em; min-width:34px; font-weight:bold;">🔴 P1</span>
+              <input type="number" id="h2h-pair-p1" placeholder="3 digits" style="flex:1; padding:8px; border-radius:7px; border:1.5px solid #ff5252; background:#140507; color:#fff; font-family:'Oswald'; font-size:1.05em; text-align:center;">
+              <button onclick="pairH2HFromRemote(1)" style="background:#ff3b4e; color:#fff; border:none; border-radius:7px; padding:8px 14px; font-family:'Oswald'; font-weight:bold; cursor:pointer;">PAIR</button>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span style="color:#7dd3fc; font-size:0.9em; min-width:34px; font-weight:bold;">🔵 P2</span>
+              <input type="number" id="h2h-pair-p2" placeholder="3 digits" style="flex:1; padding:8px; border-radius:7px; border:1.5px solid #38bdf8; background:#140507; color:#fff; font-family:'Oswald'; font-size:1.05em; text-align:center;">
+              <button onclick="pairH2HFromRemote(2)" style="background:#0284c7; color:#fff; border:none; border-radius:7px; padding:8px 14px; font-family:'Oswald'; font-weight:bold; cursor:pointer;">PAIR</button>
+            </div>
+            <div id="h2h-remote-phones-status" style="margin-top:7px; font-size:0.8em; color:#aaa; text-align:center; letter-spacing:1.2px;">P1: UNPAIRED • P2: UNPAIRED</div>
+          </div>
+        `;
+        if (cMym && cMym.parentNode) cMym.parentNode.insertBefore(panel, cMym.nextSibling);
+        else stageTab.appendChild(panel);
+    }
+}
+
+function sendH2HGame(gameId) {
+    if (navigator.vibrate) navigator.vibrate(25);
+    fireCommand('h2h', 'selectGame|' + gameId);
+}
+
+function pairH2HFromRemote(slot) {
+    const inp = document.getElementById(slot === 1 ? 'h2h-pair-p1' : 'h2h-pair-p2');
+    const digits = inp ? inp.value.replace(/\D/g, '').slice(0, 3) : '';
+    if (digits.length !== 3) { showToast("ENTER 3-DIGIT H-CODE"); return; }
+    if (navigator.vibrate) navigator.vibrate([30, 30, 50]);
+    fireCommand('h2h', `pair|${slot}|${digits}`);
+    if (inp) inp.value = '';
+    showToast(`P${slot} PAIRED: H-${digits}`);
+}
+
 function setGameContext(game) {
 if(navigator.vibrate) navigator.vibrate(20);
 activeGameContext = game; // 🔥 Update the context tracker
@@ -471,14 +589,17 @@ activeGameContext = game; // 🔥 Update the context tracker
 const tFc = document.getElementById('toggle-fc');
 const tMd = document.getElementById('toggle-md');
 const tMym = document.getElementById('toggle-mym');
+const tH2h = document.getElementById('toggle-h2h');
 const cFc = document.getElementById('controls-fc');
 const cMd = document.getElementById('controls-md');
 const cMym = document.getElementById('controls-mym');
+const cH2h = document.getElementById('controls-h2h');
 
-[tFc, tMd, tMym].forEach(el => { if (el) { el.style.background = 'transparent'; el.style.color = '#888'; } });
+[tFc, tMd, tMym, tH2h].forEach(el => { if (el) { el.style.background = 'transparent'; el.style.color = '#888'; } });
 if (cFc) cFc.style.display = 'none';
 if (cMd) cMd.style.display = 'none';
 if (cMym) cMym.style.display = 'none';
+if (cH2h) cH2h.style.display = 'none';
 
 if (game === 'fc') {
 if (tFc) { tFc.style.background = 'var(--accent-gold)'; tFc.style.color = '#000'; }
@@ -495,6 +616,11 @@ if (tMym) { tMym.style.background = '#ff5252'; tMym.style.color = '#fff'; }
 if (cMym) cMym.style.display = 'block';
 document.getElementById('fc-quick-actions').style.display = 'none';
 fireCommand('stage', 'navMakeYourMark');
+} else if (game === 'h2h') {
+if (tH2h) { tH2h.style.background = 'linear-gradient(180deg, #ffe082, #d49617)'; tH2h.style.color = '#160902'; }
+if (cH2h) cH2h.style.display = 'block';
+document.getElementById('fc-quick-actions').style.display = 'none';
+fireCommand('stage', 'navHeadToHead');
 }
 }
 
@@ -861,9 +987,32 @@ function startRemoteSync() {
             fetch(FB_BASE_URL + "boxes.json").then(r => r.json()).catch(() => null),
             fetch(FB_BASE_URL + "admin.json").then(r => r.json()).catch(() => null),
             fetch(FB_BASE_URL + "customAudioMeta.json").then(r => r.json()).catch(() => null),
-            fetch(FB_BASE_URL + "mym.json").then(r => r.json()).catch(() => null)
-        ]).then(([boxesData, adminData, customAudioMeta, mymData]) => {
+            fetch(FB_BASE_URL + "mym.json").then(r => r.json()).catch(() => null),
+            fetch(FB_BASE_URL + "h2h.json").then(r => r.json()).catch(() => null)
+        ]).then(([boxesData, adminData, customAudioMeta, mymData, h2hData]) => {
             let cloud = { boxes: boxesData || null, admin: adminData || null, customAudio: customAudioMeta || null };
+
+            if (h2hData) {
+                const mEl = document.getElementById('h2h-remote-matchup');
+                const metaEl = document.getElementById('h2h-remote-meta');
+                const phEl = document.getElementById('h2h-remote-phones-status');
+                const gNames = { pint: '🍺 PERFECT PINT POUR', race: '🐎 PINT-SLIDE RACE', duel: '⚡ HIGH-NOON DUEL', clock: '💣 STOP THE CLOCK' };
+                if (mEl) mEl.innerText = `🔴 ${h2hData.p1Name || 'P1'} (${h2hData.p1Score || 0})  VS  🔵 ${h2hData.p2Name || 'P2'} (${h2hData.p2Score || 0})`;
+                if (metaEl) metaEl.innerText = `${gNames[h2hData.gameId] || '⚔️ HEAD TO HEAD'} • ${(h2hData.phase || 'IDLE').toUpperCase()}`;
+                ['pint', 'race', 'duel', 'clock'].forEach(gid => {
+                    const b = document.getElementById('h2h-g-' + gid);
+                    if (!b) return;
+                    const act = (h2hData.gameId === gid);
+                    b.style.borderColor = act ? 'var(--accent-gold)' : 'rgba(255,215,0,0.22)';
+                    b.style.color = act ? 'var(--accent-gold)' : 'var(--text-light)';
+                });
+                if (phEl) {
+                    const b = h2hData.buzzers || {};
+                    const s1 = b.p1 ? '🟢 ' + String(b.p1).replace('H', 'H-') : 'UNPAIRED';
+                    const s2 = b.p2 ? '🟢 ' + String(b.p2).replace('H', 'H-') : 'UNPAIRED';
+                    phEl.innerText = `P1: ${s1}  •  P2: ${s2}`;
+                }
+            }
 
             if (mymData) {
                 mymLiveState = mymData.state || null;
@@ -1009,6 +1158,17 @@ function startRemoteSync() {
             }
             if (document.getElementById('mini-sound-bar')) document.getElementById('mini-sound-bar').innerHTML = miniSoundHtml;
 
+            let pendingScramble = (cloud.boxes && cloud.boxes.scramblePending) ? cloud.boxes.scramblePending : null;
+            if (pendingScramble && pendingScramble.name && pendingScramble.ts !== lastSeenScrambleTs) {
+                lastSeenScrambleTs = pendingScramble.ts;
+                openScrambleHostBoard(pendingScramble);
+                if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
+            }
+            else if (!pendingScramble && lastSeenScrambleTs) {
+                lastSeenScrambleTs = null;
+                document.getElementById('scramble-host-overlay').style.display = 'none';
+            }
+
             let pendingTombola = (cloud.boxes && cloud.boxes.tombolaPending) ? cloud.boxes.tombolaPending : null;
             if (pendingTombola && pendingTombola.name && pendingTombola.ts !== lastSeenTombolaTs) {
                 lastSeenTombolaTs = pendingTombola.ts;
@@ -1040,6 +1200,79 @@ function startRemoteSync() {
             }
         }).catch(e => console.log("Sync error...", e));
     }, 500); // ⚡ 500ms POLLING 
+}
+
+let lastSeenScrambleTs = null;
+let remoteScrambleLetters = [];
+let remoteScrambleRevealed = new Set();
+
+function openScrambleHostBoard(data) {
+    remoteScrambleLetters = Array.isArray(data.letters) ? data.letters : [];
+    remoteScrambleRevealed = new Set();
+    document.getElementById('scr-full-name').innerText = String(data.name || '').toUpperCase();
+    const wrap = document.getElementById('scr-letters-container');
+    wrap.innerHTML = '';
+
+    [0, 1].forEach(wIdx => {
+        const rowLetters = remoteScrambleLetters.filter(l => l.wordIdx === wIdx);
+        if (!rowLetters.length) return;
+        const rowEl = document.createElement('div');
+        rowEl.className = 'scr-row';
+        rowLetters.forEach(item => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = 'scr-btn-' + item.idx;
+            btn.className = 'scr-letter-btn';
+            btn.innerText = item.ch;
+            btn.onclick = () => revealLetterFromRemote(item.idx);
+            rowEl.appendChild(btn);
+        });
+        wrap.appendChild(rowEl);
+    });
+    updateScrambleProgressTag();
+    document.getElementById('scramble-host-overlay').style.display = 'flex';
+}
+
+function updateScrambleProgressTag() {
+    const el = document.getElementById('scr-progress-tag');
+    if (el) el.innerText = `${remoteScrambleRevealed.size} / ${remoteScrambleLetters.length} SHOWN`;
+}
+
+function revealLetterFromRemote(idx) {
+    if (remoteScrambleRevealed.has(idx)) return;
+    remoteScrambleRevealed.add(idx);
+    const btn = document.getElementById('scr-btn-' + idx);
+    if (btn) btn.classList.add('revealed');
+    updateScrambleProgressTag();
+    if (navigator.vibrate) navigator.vibrate(25);
+    fireCommand('stage', 'revealLetter|' + idx);
+    if (remoteScrambleRevealed.size >= remoteScrambleLetters.length) {
+        setTimeout(() => { document.getElementById('scramble-host-overlay').style.display = 'none'; }, 500);
+    }
+}
+
+function revealNextLetterFromRemote() {
+    const remaining = remoteScrambleLetters.filter(l => !remoteScrambleRevealed.has(l.idx));
+    if (!remaining.length) return;
+    const pick = remaining[Math.floor(Math.random() * remaining.length)];
+    revealLetterFromRemote(pick.idx);
+}
+
+function revealAllLettersFromRemote() {
+    if (navigator.vibrate) navigator.vibrate([40, 30, 70]);
+    remoteScrambleLetters.forEach(l => {
+        remoteScrambleRevealed.add(l.idx);
+        const btn = document.getElementById('scr-btn-' + l.idx);
+        if (btn) btn.classList.add('revealed');
+    });
+    updateScrambleProgressTag();
+    fireCommand('stage', 'revealAllLetters');
+    showToast("⚡ REVEALING ALL LETTERS!");
+    setTimeout(() => { document.getElementById('scramble-host-overlay').style.display = 'none'; }, 400);
+}
+
+function dismissScrambleHost() {
+    document.getElementById('scramble-host-overlay').style.display = 'none';
 }
 
 let lastSeenTombolaTs = null;

@@ -201,6 +201,32 @@ body.is-spinning #studio-blackout { opacity: 1; }
   color: #1c0c02; font-weight: 700;
   box-shadow: 0 2px 14px rgba(255, 213, 79, 0.45);
 }
+.game-dropdown { position: relative; display: flex; align-items: center; }
+.game-dropdown-btn {
+  background: transparent; border: none; color: rgba(255, 255, 255, 0.72);
+  font-family: 'Oswald', sans-serif; font-size: 0.88em; letter-spacing: 1.5px;
+  padding: 7px 18px; border-radius: 30px; transition: all 0.2s; text-transform: uppercase;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.game-dropdown-btn:hover, .game-dropdown:hover .game-dropdown-btn { color: #fff; background: rgba(255, 255, 255, 0.12); }
+.game-dropdown-menu {
+  display: none; position: absolute; top: calc(100% + 8px); right: 0;
+  min-width: 205px; padding: 6px;
+  background: linear-gradient(180deg, rgba(32, 6, 10, 0.98), rgba(14, 2, 4, 0.99));
+  border: 1.5px solid rgba(255, 213, 79, 0.58); border-radius: 16px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85), 0 0 22px rgba(255, 213, 79, 0.18);
+  flex-direction: column; gap: 4px; z-index: 35000;
+}
+.game-dropdown:hover .game-dropdown-menu,
+.game-dropdown.open .game-dropdown-menu { display: flex; }
+.game-dropdown-menu::before { content: ""; position: absolute; top: -12px; left: 0; right: 0; height: 14px; }
+.game-dropdown-item {
+  text-decoration: none; color: #fff; font-family: 'Oswald', sans-serif;
+  font-size: 0.9em; letter-spacing: 1.4px; text-transform: uppercase;
+  padding: 9px 14px; border-radius: 10px; display: flex; align-items: center; gap: 9px;
+  transition: background 0.16s, color 0.16s; white-space: nowrap;
+}
+.game-dropdown-item:hover { background: linear-gradient(90deg, rgba(255, 213, 79, 0.24), rgba(255, 213, 79, 0.08)); color: #ffe082; }
 
 .stage-tools {
   position: fixed; top: 16px; left: 24px;
@@ -975,101 +1001,48 @@ body.is-spinning .arcade-button-container { transform: translateY(220px) scale(0
 .reveal-mode-name { font-size: 1.2rem; font-weight: 700; letter-spacing: 2px; color: var(--accent-bright); text-transform: uppercase; }
 .reveal-mode-desc { font-size: 0.82rem; color: rgba(255, 255, 255, 0.72); letter-spacing: 0.7px; line-height: 1.3; }
 
-/* LETTER SCRAMBLE REVEAL STAGE */
-#scramble-stage-overlay {
-  display: none; position: fixed; inset: 0; z-index: 35;
-  flex-direction: column; align-items: center; justify-content: center;
-  padding: 24px; pointer-events: none;
-  background: radial-gradient(ellipse 75% 65% at 50% 50%, rgba(110, 14, 22, 0.55) 0%, rgba(10, 1, 3, 0.92) 78%);
-}
-#scramble-stage-overlay.active { display: flex; }
-.scramble-kicker {
-  color: var(--accent-primary); font-size: clamp(1rem, 1.8vw, 1.5rem); letter-spacing: 6px;
-  text-transform: uppercase; margin-bottom: 18px; padding: 6px 26px;
-  border: 1.5px solid rgba(255, 213, 79, 0.55); border-radius: 999px;
-  background: rgba(16, 3, 5, 0.85); box-shadow: 0 0 28px rgba(255, 213, 79, 0.25);
-}
-.scramble-board {
-  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
-  gap: 10px 8px; max-width: 88vw; padding: 26px 30px;
-  background: linear-gradient(180deg, rgba(28, 6, 9, 0.94), rgba(10, 2, 4, 0.96));
-  border: 3px solid var(--accent-primary); border-radius: 24px;
-  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.92), 0 0 55px rgba(255, 213, 79, 0.22);
-}
-.scramble-word { display: inline-flex; gap: 7px; margin: 4px 14px; }
-.scramble-tile {
-  width: clamp(42px, 5.2vw, 76px); height: clamp(60px, 7.6vw, 108px);
-  background: linear-gradient(180deg, #1b0609 0%, #2c0b10 49%, #120305 51%, #20070b 100%);
-  border: 2px solid rgba(255, 213, 79, 0.35); border-radius: 12px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: clamp(2rem, 4.4vw, 4.2rem); font-weight: 700; color: rgba(255, 213, 79, 0.72);
-  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.9); position: relative;
-  box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.75), 0 6px 16px rgba(0, 0, 0, 0.65);
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, background 0.2s, color 0.2s;
-}
-.scramble-tile::after {
-  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px;
-  background: rgba(0, 0, 0, 0.58); pointer-events: none;
-}
-.scramble-tile.locked {
-  background: linear-gradient(180deg, #fff3b0 0%, #ffd54f 48%, #d49617 52%, #f5b301 100%);
-  color: #160902; border-color: #fff; transform: scale(1.08);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
-  box-shadow: 0 0 28px rgba(255, 213, 79, 0.8), 0 10px 24px rgba(0, 0, 0, 0.75);
-}
-.scramble-status {
-  margin-top: 20px; color: rgba(255, 255, 255, 0.78); font-size: 1.1rem;
-  letter-spacing: 3px; text-transform: uppercase;
-}
-
-/* GOLDEN ENVELOPE REVEAL STAGE */
-#envelope-stage-overlay {
-  display: none; position: fixed; inset: 0; z-index: 35;
-  flex-direction: column; align-items: center; justify-content: center;
+/* 3D FLICKERING SPLIT-FLAP LETTER TICKER (REPLACES WHEEL WHEN SELECTED!) */
+#ticker-3d-viewport {
+  display: none; position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9;
   pointer-events: none;
-  background: radial-gradient(ellipse 70% 65% at 50% 50%, rgba(110, 14, 22, 0.52) 0%, rgba(10, 1, 3, 0.9) 78%);
 }
-#envelope-stage-overlay.active { display: flex; }
-.env-scene { perspective: 1200px; position: relative; width: 480px; max-width: 84vw; height: 300px; }
-.env-body {
-  position: relative; width: 100%; height: 100%; border-radius: 16px;
-  background: linear-gradient(145deg, #8b111a, #4a060b);
-  border: 3px solid #ffd54f; box-shadow: 0 28px 75px rgba(0, 0, 0, 0.9), 0 0 40px rgba(255, 213, 79, 0.25);
-  overflow: visible;
+body.ticker-mode #ticker-3d-viewport { display: block; }
+body.ticker-mode #wheel-3d-viewport { display: none; }
+body.box-stage-active #ticker-3d-viewport { visibility: hidden !important; }
+#ticker-3d-viewport canvas { display: block; width: 100% !important; height: 100% !important; }
+
+#ticker-status-pill {
+  display: none; position: fixed; bottom: 158px; left: 50%; transform: translateX(-50%);
+  z-index: 26; background: rgba(12, 2, 4, 0.9); border: 1.5px solid rgba(255, 213, 79, 0.65);
+  color: #fff3b0; padding: 6px 24px; border-radius: 999px; font-size: 0.95rem;
+  letter-spacing: 2.5px; text-transform: uppercase; white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
 }
-.env-scene.shaking .env-body { animation: envShake 0.14s ease-in-out infinite alternate; }
-@keyframes envShake { from { transform: rotate(-2.2deg) scale(1.01); } to { transform: rotate(2.2deg) scale(1.03); } }
-.env-flap {
-  position: absolute; top: 0; left: 0; width: 100%; height: 55%;
-  background: linear-gradient(180deg, #a61620, #680910);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  transform-origin: top center; z-index: 4;
-  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-  border-top: 2px solid #ffe082;
+body.ticker-mode #ticker-status-pill { display: block; }
+body.box-stage-active #ticker-status-pill { display: none !important; }
+
+#ticker-host-dock {
+  display: none; position: fixed; bottom: 56px; left: 50%; transform: translateX(-50%);
+  z-index: 42; align-items: center; gap: 12px;
+  background: linear-gradient(160deg, rgba(28, 5, 8, 0.94), rgba(10, 2, 4, 0.96));
+  border: 2px solid rgba(255, 213, 79, 0.72); border-radius: 999px;
+  padding: 9px 18px; box-shadow: 0 18px 45px rgba(0, 0, 0, 0.88), 0 0 32px rgba(255, 213, 79, 0.25);
 }
-.env-scene.opened .env-flap { transform: rotateX(175deg); z-index: 1; }
-.env-seal {
-  position: absolute; top: 48%; left: 50%; transform: translate(-50%, -50%);
-  width: 78px; height: 78px; border-radius: 50%; z-index: 5;
-  background: radial-gradient(circle at 35% 30%, #fff3b0, #e6a100 58%, #8d5c00 100%);
-  border: 3px solid #fff8dc; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 1.9rem; color: #160902; font-weight: 700;
-  transition: transform 0.4s ease, opacity 0.4s ease;
+#ticker-host-dock.show { display: inline-flex; }
+.ticker-dock-btn {
+  padding: 10px 22px; border-radius: 999px; border: 2px solid transparent; cursor: pointer;
+  font-family: 'Oswald', sans-serif; font-size: 1.05rem; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase; transition: transform 0.1s, filter 0.15s;
 }
-.env-scene.opened .env-seal { transform: translate(-50%, -95%) scale(0.3); opacity: 0; }
-.env-card {
-  position: absolute; left: 7%; right: 7%; top: 14%; bottom: 14%; z-index: 2;
-  background: linear-gradient(160deg, #fffbeb, #ffe082);
-  border: 3px solid #c58f17; border-radius: 12px; color: #160902;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 16px; box-shadow: 0 18px 45px rgba(0, 0, 0, 0.7);
-  transform: translateY(0) scale(0.92); opacity: 0;
-  transition: transform 0.85s cubic-bezier(0.175, 0.885, 0.32, 1.15), opacity 0.45s ease;
+.ticker-dock-btn:hover { filter: brightness(1.08); }
+.ticker-dock-btn:active { transform: translateY(2px); }
+.ticker-btn-next {
+  background: rgba(255, 213, 79, 0.16); border-color: rgba(255, 213, 79, 0.7); color: #fff3b0;
 }
-.env-scene.opened .env-card { transform: translateY(-95px) scale(1.12); opacity: 1; z-index: 6; }
-.env-card-kicker { font-size: 0.95rem; letter-spacing: 4px; color: #8c5e08; font-weight: 700; text-transform: uppercase; }
-.env-card-name { font-size: clamp(2rem, 3.6vw, 3.1rem); font-weight: 700; color: #160902; letter-spacing: 2px; line-height: 1.05; margin-top: 6px; text-transform: uppercase; }
+.ticker-btn-all {
+  background: linear-gradient(180deg, #ffe082, #e6a100); border-color: #fff8dc; color: #160902;
+  box-shadow: 0 4px 0 #8d6100;
+}
 
 /* HIDDEN 3D TOMBOLA VIEWPORT & HUD */
 #tombola-3d-viewport {
@@ -1114,6 +1087,31 @@ body.tombola-holding .arcade-btn {
 }
 body.tombola-holding .dashboard-panel { opacity: 0.14; }
 body.tombola-holding .header-box, body.tombola-holding #ticket-counter-badge { opacity: 0.25; }
+
+/* 3D PUB FRUIT MACHINE & 3D SPOTLIGHT SWEEP VIEWPORTS (REPLACE WHEEL WHEN SELECTED!) */
+#slots-3d-viewport, #spotlight-3d-viewport {
+  display: none; position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9;
+  pointer-events: none;
+}
+body.slots-mode #slots-3d-viewport { display: block; }
+body.slots-mode #wheel-3d-viewport { display: none; }
+body.spotlight-mode #spotlight-3d-viewport { display: block; }
+body.spotlight-mode #wheel-3d-viewport { display: none; }
+body.box-stage-active #slots-3d-viewport,
+body.box-stage-active #spotlight-3d-viewport { visibility: hidden !important; }
+#slots-3d-viewport canvas, #spotlight-3d-viewport canvas { display: block; width: 100% !important; height: 100% !important; }
+
+#slots-status-pill, #spotlight-status-pill {
+  display: none; position: fixed; bottom: 158px; left: 50%; transform: translateX(-50%);
+  z-index: 26; background: rgba(12, 2, 4, 0.9); border: 1.5px solid rgba(255, 213, 79, 0.65);
+  color: #fff3b0; padding: 6px 24px; border-radius: 999px; font-size: 0.95rem;
+  letter-spacing: 2.5px; text-transform: uppercase; white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+}
+body.slots-mode #slots-status-pill { display: block; }
+body.spotlight-mode #spotlight-status-pill { display: block; }
+body.box-stage-active #slots-status-pill,
+body.box-stage-active #spotlight-status-pill { display: none !important; }
 </style>
 </head>
 <body class="intro-mode">
@@ -1140,7 +1138,13 @@ body.tombola-holding .header-box, body.tombola-holding #ticket-counter-badge { o
 <div class="game-selector">
   <a href="MembersDraw.html" class="game-link">MEMBERS DRAW</a>
   <a href="index.html" class="game-link active">FRIDAY CLUB</a>
-  <a href="MakeYourMark.html" class="game-link">MAKE YOUR MARK!</a>
+  <div class="game-dropdown" id="games-nav-dropdown">
+    <button type="button" class="game-dropdown-btn" onclick="this.parentElement.classList.toggle('open')">🎮 GAMES ▾</button>
+    <div class="game-dropdown-menu">
+      <a href="MakeYourMark.html" class="game-dropdown-item">⚡ MAKE YOUR MARK!</a>
+      <a href="HeadToHead.html" class="game-dropdown-item">⚔️ HEAD TO HEAD</a>
+    </div>
+  </div>
 </div>
 
 <div id="live-notification">🎟️ TICKET SECURED 🎟️</div>
@@ -1201,32 +1205,27 @@ body.tombola-holding .header-box, body.tombola-holding #ticket-counter-badge { o
 <div id="tombola-status-pill">🎰 HOLD SPIN BUTTON OR SPACEBAR TO TUMBLE!</div>
 <button id="btn-flip-ticket" onclick="flipTombolaTicketNow()">🔄 FLIP TICKET TO REVEAL (SPACE)</button>
 
-<!-- LETTER SCRAMBLE REVEAL STAGE -->
-<div id="scramble-stage-overlay">
-  <div class="scramble-kicker">🔤 DECODING TONIGHT'S WINNER</div>
-  <div id="scramble-board" class="scramble-board"></div>
-  <div id="scramble-status" class="scramble-status">SCRAMBLING TICKETS...</div>
+<!-- 3D SPLIT-FLAP LETTER TICKER STAGE (REPLACES WHEEL WHEN SELECTED!) -->
+<div id="ticker-3d-viewport"></div>
+<div id="ticker-status-pill">🔤 PRESS SPIN TO DRAW &amp; REVEAL LETTER BY LETTER!</div>
+<div id="ticker-host-dock">
+  <button type="button" class="ticker-dock-btn ticker-btn-next" onclick="revealNextTickerLetter()">🎲 NEXT LETTER (SPACE)</button>
+  <button type="button" class="ticker-dock-btn ticker-btn-all" onclick="revealAllTickerLetters()">⚡ REVEAL ALL (ENTER)</button>
 </div>
 
-<!-- GOLDEN ENVELOPE REVEAL STAGE -->
-<div id="envelope-stage-overlay">
-  <div id="env-scene" class="env-scene">
-    <div class="env-body">
-      <div class="env-flap"></div>
-      <div class="env-seal">★</div>
-      <div class="env-card">
-        <div class="env-card-kicker">★ OFFICIAL DRAW WINNER ★</div>
-        <div id="env-card-name" class="env-card-name">...</div>
-      </div>
-    </div>
-  </div>
-</div>
+<!-- 3D PUB FRUIT MACHINE STAGE (REPLACES WHEEL WHEN SELECTED!) -->
+<div id="slots-3d-viewport"></div>
+<div id="slots-status-pill">🎰 PRESS SPIN TO PULL THE LEVER!</div>
+
+<!-- 3D STAGE SPOTLIGHT SWEEP STAGE (REPLACES WHEEL WHEN SELECTED!) -->
+<div id="spotlight-3d-viewport"></div>
+<div id="spotlight-status-pill">🔦 PRESS SPIN TO SWEEP THE STAGE SPOTLIGHTS!</div>
 
 <!-- SECRET PRE-SPIN REVEAL MODE SELECTOR (PRESS ` KEY) -->
 <div id="reveal-mode-overlay" onclick="if(event.target===this) toggleRevealModeSelector(false)">
-  <div class="reveal-picker-card">
-    <h2 class="reveal-picker-title">🎬 SELECT REVEAL STYLE</h2>
-    <div class="reveal-picker-sub">Press ` anytime before spinning to switch draw reveal</div>
+  <div class="reveal-picker-card" style="width: min(820px, 94vw);">
+    <h2 class="reveal-picker-title">🎬 SELECT DRAW STAGE</h2>
+    <div class="reveal-picker-sub">Press ` anytime before spinning to switch stage style</div>
     <div class="reveal-mode-grid">
       <button type="button" class="reveal-mode-card active" data-mode="wheel" onclick="setRevealMode('wheel')">
         <span class="reveal-mode-icon">🎡</span>
@@ -1235,16 +1234,21 @@ body.tombola-holding .header-box, body.tombola-holding #ticket-counter-badge { o
       </button>
       <button type="button" class="reveal-mode-card" data-mode="scramble" onclick="setRevealMode('scramble')">
         <span class="reveal-mode-icon">🔤</span>
-        <span class="reveal-mode-name">Letter Scramble</span>
-        <span class="reveal-mode-desc">Split-flap cipher letters lock in one-by-one for suspense</span>
+        <span class="reveal-mode-name">3D Letter Ticker</span>
+        <span class="reveal-mode-desc">3D split-flap board flickering live names + tap-to-reveal letters on Remote</span>
       </button>
-      <button type="button" class="reveal-mode-card" data-mode="envelope" onclick="setRevealMode('envelope')">
-        <span class="reveal-mode-icon">✉️</span>
-        <span class="reveal-mode-name">Golden Envelope</span>
-        <span class="reveal-mode-desc">Wax-sealed VIP envelope cracks open to slide out the winner</span>
+      <button type="button" class="reveal-mode-card" data-mode="slots" onclick="setRevealMode('slots')">
+        <span class="reveal-mode-icon">🎰</span>
+        <span class="reveal-mode-name">3D Fruit Machine</span>
+        <span class="reveal-mode-desc">3-reel pub jackpot draw locking First Name, Surname &amp; Winner Match</span>
+      </button>
+      <button type="button" class="reveal-mode-card" data-mode="spotlight" onclick="setRevealMode('spotlight')">
+        <span class="reveal-mode-icon">🔦</span>
+        <span class="reveal-mode-name">3D Spotlight Sweep</span>
+        <span class="reveal-mode-desc">Twin studio beams sweep a 3D crowd of names &amp; converge on the winner</span>
       </button>
       <button type="button" id="card-mode-tombola" class="reveal-mode-card secret-card locked" data-mode="tombola" onclick="setRevealMode('tombola')">
-        <span class="reveal-mode-icon">🎰</span>
+        <span class="reveal-mode-icon">🎟️</span>
         <span class="reveal-mode-name">3D Tombola</span>
         <span class="reveal-mode-desc">Hold-to-spin hexagonal drum, hand pull &amp; host ticket flip</span>
       </button>
@@ -1775,6 +1779,7 @@ function startRemoteListener() {
             if (cmd.action === 'navMembers') window.top.location.href = "MembersDraw.html";
             if (cmd.action === 'navFriday') window.top.location.href = "index.html";
             if (cmd.action === 'navMakeYourMark') window.top.location.href = "MakeYourMark.html";
+            if (cmd.action === 'navHeadToHead') window.top.location.href = "HeadToHead.html";
             if (cmd.action === 'spinWheel') triggerSpinAction();
             if (cmd.action === 'triggerVAR') triggerVAR();
             if (cmd.action === 'toggleBox') toggleBoxStage();
@@ -1787,6 +1792,12 @@ function startRemoteListener() {
             if (cmd.action === 'stepTrackerNext') stepTracker(1);
             if (cmd.action === 'stepTrackerPrev') stepTracker(-1);
             if (cmd.action === 'flipTombolaTicket') flipTombolaTicketNow();
+            if (cmd.action.startsWith('revealLetter|')) {
+              const lIdx = parseInt(cmd.action.split('|')[1], 10);
+              if (!isNaN(lIdx)) revealTickerLetterByIndex(lIdx);
+            }
+            if (cmd.action === 'revealNextLetter') revealNextTickerLetter();
+            if (cmd.action === 'revealAllLetters') revealAllTickerLetters();
             if (cmd.action.startsWith('setRevealMode|')) {
               const reqMode = cmd.action.split('|')[1];
               if (reqMode === 'tombola') unlockSecretTombola(true);
@@ -1944,6 +1955,11 @@ document.addEventListener('keydown', function(event) {
         } else if (event.code === 'Enter' && tombola3D.phase === 'idle') {
           startTombolaAutoSpin();
         }
+        return;
+      }
+      if (currentRevealMode === 'scramble' && ticker3D.phase === 'waiting_host') {
+        if (event.code === 'Enter') revealAllTickerLetters();
+        else revealNextTickerLetter();
         return;
       }
       triggerSpinAction();
@@ -2918,6 +2934,9 @@ function toggleBoxStage(onReady) {
     if (idleSpinFrame) { cancelAnimationFrame(idleSpinFrame); idleSpinFrame = null; }
     if (typeof wheel3D !== 'undefined') wheel3D.stopLoop();
     if (typeof tombola3D !== 'undefined') tombola3D.stopLoop();
+    if (typeof ticker3D !== 'undefined') ticker3D.stopLoop();
+    if (typeof slots3D !== 'undefined') slots3D.stopLoop();
+    if (typeof spotlight3D !== 'undefined') spotlight3D.stopLoop();
     if (revealPullbackTimer) { clearTimeout(revealPullbackTimer); revealPullbackTimer = null; }
     currentOpenBox = null;
   const dock = document.getElementById('box-manual-dock');
@@ -2968,6 +2987,9 @@ function toggleBoxStage(onReady) {
       if (curActive && curActive.classList.contains('box-game')) autoStepTrackerAfterWin();
     }
     if (currentRevealMode === 'tombola' && typeof tombola3D !== 'undefined') tombola3D.startLoop();
+    else if (currentRevealMode === 'scramble' && typeof ticker3D !== 'undefined') ticker3D.startLoop();
+    else if (currentRevealMode === 'slots' && typeof slots3D !== 'undefined') slots3D.startLoop();
+    else if (currentRevealMode === 'spotlight' && typeof spotlight3D !== 'undefined') spotlight3D.startLoop();
     else if (typeof wheel3D !== 'undefined') wheel3D.startLoop();
     setTimeout(() => {
       if (!boxOverlay.classList.contains('active')) gate3D.stopLoop();
@@ -4252,7 +4274,6 @@ let currentRevealMode = 'wheel'; // 'wheel' | 'scramble' | 'envelope' | 'tombola
 let tombolaUnlocked = false;
 let tombolaTicketCounter = 1;
 let scrambleTimers = [];
-let envelopeTimers = [];
 let pointerHoldingTombola = false;
 let ignoreNextSpinClick = false;
 
@@ -4330,6 +4351,7 @@ function unlockSecretTombola(silent) {
 function setRevealMode(mode) {
   if (isSpinning) return;
   if (mode === 'tombola' && !tombolaUnlocked) return;
+  if (mode === 'envelope') mode = 'scramble';
   currentRevealMode = mode;
 
   document.querySelectorAll('.reveal-mode-card').forEach(c => {
@@ -4339,9 +4361,10 @@ function setRevealMode(mode) {
   const pill = document.getElementById('reveal-mode-pill');
   const labels = {
     wheel: '🎡 MODE: WHEEL (`)',
-    scramble: '🔤 MODE: SCRAMBLE (`)',
-    envelope: '✉️ MODE: ENVELOPE (`)',
-    tombola: '🎰 MODE: TOMBOLA (`)'
+    scramble: '🔤 MODE: 3D TICKER (`)',
+    slots: '🎰 MODE: FRUIT MACHINE (`)',
+    spotlight: '🔦 MODE: SPOTLIGHT (`)',
+    tombola: '🎟️ MODE: TOMBOLA (`)'
   };
   if (pill) {
     pill.innerText = labels[mode] || labels.wheel;
@@ -4349,15 +4372,40 @@ function setRevealMode(mode) {
   }
 
   const isTombola = (mode === 'tombola');
+  const isTicker = (mode === 'scramble');
+  const isSlots = (mode === 'slots');
+  const isSpotlight = (mode === 'spotlight');
   document.body.classList.toggle('tombola-mode', isTombola);
+  document.body.classList.toggle('ticker-mode', isTicker);
+  document.body.classList.toggle('slots-mode', isSlots);
+  document.body.classList.toggle('spotlight-mode', isSpotlight);
+
+  document.getElementById('btn-flip-ticket').classList.remove('show');
+  document.getElementById('ticker-host-dock').classList.remove('show');
+
+  wheel3D.stopLoop();
+  if (typeof tombola3D !== 'undefined') tombola3D.stopLoop();
+  if (typeof ticker3D !== 'undefined') ticker3D.stopLoop();
+  if (typeof slots3D !== 'undefined') slots3D.stopLoop();
+  if (typeof spotlight3D !== 'undefined') spotlight3D.stopLoop();
+
   if (isTombola) {
-    wheel3D.stopLoop();
     tombola3D.init();
     tombola3D.resetToIdle();
     tombola3D.startLoop();
+  } else if (isTicker) {
+    ticker3D.init();
+    ticker3D.resetToIdle();
+    ticker3D.startLoop();
+  } else if (isSlots) {
+    slots3D.init();
+    slots3D.resetToIdle();
+    slots3D.startLoop();
+  } else if (isSpotlight) {
+    spotlight3D.init();
+    spotlight3D.resetToIdle();
+    spotlight3D.startLoop();
   } else {
-    tombola3D.stopLoop();
-    document.getElementById('btn-flip-ticket').classList.remove('show');
     if (!document.getElementById('open-box-overlay').classList.contains('active')) {
       wheel3D.startLoop();
     }
@@ -4368,136 +4416,1538 @@ function setRevealMode(mode) {
 function clearAltRevealStages() {
   scrambleTimers.forEach(id => clearTimeout(id));
   scrambleTimers = [];
-  envelopeTimers.forEach(id => clearTimeout(id));
-  envelopeTimers = [];
-  const sc = document.getElementById('scramble-stage-overlay');
-  if (sc) sc.classList.remove('active');
-  const env = document.getElementById('envelope-stage-overlay');
-  if (env) env.classList.remove('active');
-  const envScene = document.getElementById('env-scene');
-  if (envScene) envScene.classList.remove('shaking', 'opened');
   const flipBtn = document.getElementById('btn-flip-ticket');
   if (flipBtn) flipBtn.classList.remove('show');
+  const tDock = document.getElementById('ticker-host-dock');
+  if (tDock) tDock.classList.remove('show');
 }
 
 // ------------------------------------------
-// ALT REVEAL 1: LETTER SCRAMBLE CIPHER BOARD
+// 3D PUB FRUIT MACHINE ENGINE (3-REEL JACKPOT NAME DRAW!)
 // ------------------------------------------
-function startLetterScrambleReveal(winnerObj) {
-  clearAltRevealStages();
-  const overlay = document.getElementById('scramble-stage-overlay');
-  const board = document.getElementById('scramble-board');
-  const statusEl = document.getElementById('scramble-status');
-  const upperName = String(winnerObj.name || 'WINNER').trim().toUpperCase();
-  const words = upperName.split(/\s+/);
+const slots3D = {
+  SLOTS: 12,
+  initialized: false,
+  isActive: false,
+  scene: null,
+  camera: null,
+  renderer: null,
+  clock: null,
+  animFrameId: null,
+  cabinetGroup: null,
+  leverPivot: null,
+  bulbsOddMat: null,
+  bulbsEvenMat: null,
+  reels: [], // 3 drums: { mesh, mat, items:[], rotX, targetRotX, phase, lockTime, lastSlot, nudged, hit }
+  sparkPoints: null,
+  sparkVels: null,
+  sparkLife: 0,
+  phase: 'idle', // idle | spinning | done
+  spinTime: 0,
+  leverAngle: 0,
+  pendingWinner: null,
+  _camTarget: null,
+  _lookTarget: null,
+  _lookCur: null,
 
-  board.innerHTML = '';
-  const tiles = [];
-  words.forEach(word => {
-    const wordEl = document.createElement('div');
-    wordEl.className = 'scramble-word';
-    for (let i = 0; i < word.length; i++) {
-      const ch = word[i];
-      const tileEl = document.createElement('div');
-      tileEl.className = 'scramble-tile';
-      tileEl.innerText = '?';
-      wordEl.appendChild(tileEl);
-      tiles.push({ el: tileEl, target: ch, locked: false });
+  init() {
+    if (this.initialized) return;
+    const container = document.getElementById('slots-3d-viewport');
+    if (!container || typeof THREE === 'undefined') return;
+    this.initialized = true;
+    this.clock = new THREE.Clock();
+    this.scene = new THREE.Scene();
+
+    this.camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 80);
+    this.camera.position.set(0, 0.35, 13.8);
+    this._camTarget = new THREE.Vector3(0, 0.35, 13.8);
+    this._lookTarget = new THREE.Vector3(0, 0.05, 0);
+    this._lookCur = new THREE.Vector3(0, 0.05, 0);
+    this.camera.lookAt(this._lookCur);
+
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    container.innerHTML = '';
+    container.appendChild(this.renderer.domElement);
+
+    this.scene.add(new THREE.HemisphereLight(0xfff5db, 0x300509, 0.92));
+    const key = new THREE.DirectionalLight(0xfff1cc, 1.05);
+    key.position.set(5, 8, 10);
+    this.scene.add(key);
+    const fill = new THREE.DirectionalLight(0xffb74d, 0.45);
+    fill.position.set(-7, 2, 7);
+    this.scene.add(fill);
+
+    this.buildCabinet();
+    window.addEventListener('resize', () => {
+      if (!this.renderer || !this.camera) return;
+      this.camera.aspect = window.innerWidth / window.innerHeight;
+      this.camera.updateProjectionMatrix();
+      this.renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  },
+
+  splitPlayerName(fullName) {
+    const parts = String(fullName || 'LUCKY GUEST').trim().toUpperCase().split(/\s+/);
+    if (parts.length <= 1) return { first: parts[0] || 'GUEST', last: 'THE GATE' };
+    return { first: parts[0], last: parts.slice(1).join(' ') };
+  },
+
+  bakeReelTexture(items, reelIdx, highlightIndex = -1) {
+    const c = document.createElement('canvas');
+    c.width = 1536;
+    c.height = 512;
+    const ctx = c.getContext('2d');
+    const slotW = c.width / this.SLOTS;
+    const CH = c.height;
+    const accents = ['#c62828', '#1565c0', '#2e7d32', '#b8760b'];
+
+    for (let i = 0; i < this.SLOTS; i++) {
+      const sx = i * slotW;
+      const isWin = (i === highlightIndex);
+      const grad = ctx.createLinearGradient(sx, 0, sx + slotW, 0);
+      if (isWin) {
+        grad.addColorStop(0, '#fff7cc');
+        grad.addColorStop(0.5, '#ffd54f');
+        grad.addColorStop(1, '#d49617');
+      } else if (reelIdx === 2) {
+        grad.addColorStop(0, '#2a070c');
+        grad.addColorStop(0.5, '#170306');
+        grad.addColorStop(1, '#0c0102');
+      } else {
+        grad.addColorStop(0, '#fffdf5');
+        grad.addColorStop(0.5, '#f4ebd4');
+        grad.addColorStop(1, '#e1d1b0');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(sx, 0, slotW, CH);
+
+      // Side color stripes along left/right edges of the reel
+      ctx.fillStyle = isWin ? '#8e0f15' : accents[(i + reelIdx) % accents.length];
+      ctx.fillRect(sx + 4, 0, slotW - 8, 22);
+      ctx.fillRect(sx + 4, CH - 22, slotW - 8, 22);
+
+      // Divider lines between reel slots
+      ctx.fillStyle = '#ffd54f';
+      ctx.fillRect(sx, 0, 3, CH);
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.fillRect(sx + slotW - 3, 0, 3, CH);
+
+      const label = String(items[i] || '').toUpperCase();
+      ctx.save();
+      ctx.translate(sx + slotW * 0.5, CH * 0.5);
+      ctx.rotate(-Math.PI / 2);
+      let fSize = reelIdx === 2 ? 56 : 64;
+      ctx.font = `700 ${fSize}px Oswald, Arial, sans-serif`;
+      const maxW = CH - 64;
+      while (ctx.measureText(label).width > maxW && fSize > 26) {
+        fSize -= 3;
+        ctx.font = `700 ${fSize}px Oswald, Arial, sans-serif`;
+      }
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = isWin ? '#220608' : (reelIdx === 2 ? '#ffd54f' : '#1b080a');
+      ctx.fillText(label, 0, 2);
+      ctx.restore();
     }
-    board.appendChild(wordEl);
-  });
 
-  statusEl.innerText = 'SCRAMBLING ALL TICKETS...';
-  overlay.classList.add('active');
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return tex;
+  },
 
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  const tickInterval = setInterval(() => {
-    let anyUnlocked = false;
-    tiles.forEach(t => {
-      if (!t.locked) {
-        anyUnlocked = true;
-        t.el.innerText = /[A-Z0-9]/.test(t.target)
-          ? alphabet[Math.floor(Math.random() * alphabet.length)]
-          : t.target;
+  buildCabinet() {
+    const mahogany = new THREE.MeshPhongMaterial({ color: 0x3d090e, specular: 0x8e3a3a, shininess: 48 });
+    const darkRecess = new THREE.MeshBasicMaterial({ color: 0x090203 });
+    const brass = new THREE.MeshPhongMaterial({ color: 0xd49c24, specular: 0xfff1b8, shininess: 92 });
+    const chrome = new THREE.MeshPhongMaterial({ color: 0xdbe4f0, specular: 0xffffff, shininess: 115 });
+    const rubyBall = new THREE.MeshPhongMaterial({ color: 0xd91c2b, specular: 0xffb3ba, shininess: 110 });
+    this.bulbsOddMat = new THREE.MeshBasicMaterial({ color: 0xffe9a3 });
+    this.bulbsEvenMat = new THREE.MeshBasicMaterial({ color: 0x6b4410 });
+
+    // Floor studio glow disc
+    const fc = document.createElement('canvas');
+    fc.width = 512; fc.height = 512;
+    const fctx = fc.getContext('2d');
+    const fg = fctx.createRadialGradient(256, 256, 24, 256, 256, 246);
+    fg.addColorStop(0, 'rgba(220,165,45,0.24)');
+    fg.addColorStop(0.55, 'rgba(110,12,20,0.28)');
+    fg.addColorStop(1, 'rgba(0,0,0,0)');
+    fctx.fillStyle = fg;
+    fctx.fillRect(0, 0, 512, 512);
+    fctx.strokeStyle = 'rgba(225,176,65,0.52)';
+    fctx.lineWidth = 6;
+    fctx.beginPath(); fctx.arc(256, 256, 200, 0, Math.PI * 2); fctx.stroke();
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(12.2, 12.2),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(fc), transparent: true, depthWrite: false })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -2.55;
+    this.scene.add(floor);
+
+    this.cabinetGroup = new THREE.Group();
+    this.cabinetGroup.position.set(0, -0.05, 0);
+    this.scene.add(this.cabinetGroup);
+
+    // Main outer cabinet housing
+    const bodyBack = new THREE.Mesh(new THREE.BoxGeometry(8.55, 4.35, 1.9), mahogany);
+    bodyBack.position.set(0, 0, -0.82);
+    this.cabinetGroup.add(bodyBack);
+
+    const recess = new THREE.Mesh(new THREE.BoxGeometry(7.72, 3.05, 0.2), darkRecess);
+    recess.position.set(0, -0.05, 0.14);
+    this.cabinetGroup.add(recess);
+
+    // Top & bottom brass trims + plinth base
+    const topBar = new THREE.Mesh(new THREE.BoxGeometry(8.85, 0.24, 2.2), brass);
+    topBar.position.set(0, 2.22, -0.68);
+    this.cabinetGroup.add(topBar);
+
+    const botBar = new THREE.Mesh(new THREE.BoxGeometry(8.95, 0.34, 2.35), brass);
+    botBar.position.set(0, -2.25, -0.64);
+    this.cabinetGroup.add(botBar);
+
+    const sideFrameL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 4.35, 2.08), brass);
+    sideFrameL.position.set(-4.18, 0, -0.66);
+    this.cabinetGroup.add(sideFrameL);
+
+    const sideFrameR = new THREE.Mesh(new THREE.BoxGeometry(0.42, 4.35, 2.08), brass);
+    sideFrameR.position.set(4.18, 0, -0.66);
+    this.cabinetGroup.add(sideFrameR);
+
+    // Top Marquee Plaque
+    const mc = document.createElement('canvas');
+    mc.width = 1024; mc.height = 160;
+    const mctx = mc.getContext('2d');
+    const mg = mctx.createLinearGradient(0, 0, 0, 160);
+    mg.addColorStop(0, '#a8131d'); mg.addColorStop(1, '#4f070c');
+    mctx.fillStyle = mg; mctx.fillRect(0, 0, 1024, 160);
+    mctx.strokeStyle = '#ffd54f'; mctx.lineWidth = 10; mctx.strokeRect(8, 8, 1008, 144);
+    mctx.fillStyle = '#fff5cc';
+    mctx.font = '700 66px Oswald, Arial, sans-serif';
+    mctx.textAlign = 'center'; mctx.textBaseline = 'middle';
+    mctx.fillText('★  GATE INN JACKPOT DRAW  ★', 512, 84);
+    const marquee = new THREE.Mesh(
+      new THREE.PlaneGeometry(7.6, 1.0),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(mc) })
+    );
+    marquee.position.set(0, 1.66, 0.42);
+    this.cabinetGroup.add(marquee);
+
+    // Center Golden Payline Pointer Arrows & Bar
+    const paylineL = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.52, 4), brass);
+    paylineL.rotation.z = -Math.PI / 2;
+    paylineL.position.set(-3.82, -0.18, 1.32);
+    this.cabinetGroup.add(paylineL);
+
+    const paylineR = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.52, 4), brass);
+    paylineR.rotation.z = Math.PI / 2;
+    paylineR.position.set(3.82, -0.18, 1.32);
+    this.cabinetGroup.add(paylineR);
+
+    const payBarTop = new THREE.Mesh(new THREE.BoxGeometry(7.72, 0.055, 0.08), brass);
+    payBarTop.position.set(0, 0.34, 1.32);
+    this.cabinetGroup.add(payBarTop);
+    const payBarBot = new THREE.Mesh(new THREE.BoxGeometry(7.72, 0.055, 0.08), brass);
+    payBarBot.position.set(0, -0.70, 1.32);
+    this.cabinetGroup.add(payBarBot);
+
+    // Side chaser bulbs
+    const bulbGeo = new THREE.SphereGeometry(0.11, 10, 10);
+    for (let i = 0; i < 8; i++) {
+      const y = -1.7 + i * 0.49;
+      [-4.18, 4.18].forEach((x, side) => {
+        const b = new THREE.Mesh(bulbGeo, (i + side) % 2 === 0 ? this.bulbsOddMat : this.bulbsEvenMat);
+        b.position.set(x, y, 0.44);
+        this.cabinetGroup.add(b);
+      });
+    }
+
+    // Classic Right-Side Pull Lever Arm
+    this.leverPivot = new THREE.Group();
+    this.leverPivot.position.set(4.52, -0.45, -0.15);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.42, 16), chrome);
+    hub.rotation.z = Math.PI / 2;
+    this.leverPivot.add(hub);
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 2.35, 12), chrome);
+    arm.position.set(0.22, 1.12, 0);
+    arm.rotation.z = -0.14;
+    this.leverPivot.add(arm);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.34, 18, 18), rubyBall);
+    knob.position.set(0.38, 2.32, 0);
+    this.leverPivot.add(knob);
+    this.cabinetGroup.add(this.leverPivot);
+
+    // 3 Spinning Cylindrical Reels (horizontal axis around X)
+    const reelConfigs = [
+      { x: -2.42, w: 2.38 }, // Reel 1: First Names
+      { x:  0.14, w: 2.38 }, // Reel 2: Surnames
+      { x:  2.60, w: 2.02 }  // Reel 3: Winner Match
+    ];
+    this.reels = reelConfigs.map((cfg, idx) => {
+      const geo = new THREE.CylinderGeometry(1.18, 1.18, cfg.w, 36, 1, true);
+      geo.rotateZ(-Math.PI / 2);
+      const mat = new THREE.MeshPhongMaterial({ color: 0xffffff, specular: 0x333333, shininess: 22 });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(cfg.x, -0.18, 0.12);
+      this.cabinetGroup.add(mesh);
+
+      // Divider brass rim
+      if (idx < 2) {
+        const div = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.52, 0.35), brass);
+        div.position.set(cfg.x + cfg.w * 0.5 + 0.09, -0.18, 1.05);
+        this.cabinetGroup.add(div);
+      }
+
+      return {
+        mesh, mat, idx, items: [],
+        rotX: 0, startRotX: 0, targetRotX: 0,
+        lockDuration: 2.6 + idx * 1.9,
+        locked: false, lastSlot: -1, nudgeDone: false
+      };
+    });
+
+    this.populateReels(null);
+  },
+
+  populateReels(winningName) {
+    const uniqueNames = [...new Set((players || []).map(p => p && p.name ? String(p.name).trim() : '').filter(Boolean))];
+    const fallback = ['MARK BRAYFORD', 'JOE GREENWOOD', 'JANE HOWLEY', 'ANDY LATHAM', 'VIKKI ROBERTS', 'SUSAN BROOKES', 'BRAD WORGAN', 'CAROLE LATHAM', 'TONY REDRUP', 'HELEN SUGARMAN', 'LEWIS HITCHENSON', 'GRACE HILL'];
+    const pool = uniqueNames.length >= 4 ? uniqueNames : fallback;
+
+    const firsts = [];
+    const lasts = [];
+    for (let i = 0; i < this.SLOTS; i++) {
+      const sp = this.splitPlayerName(pool[i % pool.length]);
+      firsts.push(sp.first);
+      lasts.push(sp.last);
+    }
+    const badges = ['★ WINNER ★', '🍺 CHEERS!', '🔔 BELL!', '💎 GOLD!', '🎯 BULLSEYE', '🍀 LUCKY!', '★ WINNER ★', '🥂 PINT!', '👑 VIP!', '🔥 HOT!', '⭐ STAR!', '🎁 BONUS!'];
+
+    if (winningName) {
+      const winSp = this.splitPlayerName(winningName);
+      firsts[0] = winSp.first;
+      lasts[0] = winSp.last;
+      badges[0] = '★ WINNER ★';
+    }
+
+    const sets = [firsts, lasts, badges];
+    this.reels.forEach((r, idx) => {
+      r.items = sets[idx];
+      if (r.mat.map) r.mat.map.dispose();
+      r.mat.map = this.bakeReelTexture(r.items, idx, -1);
+      r.mat.needsUpdate = true;
+    });
+  },
+
+  spawnSparks(x, y, z, colorHex = 0xffd54f) {
+    if (this.sparkPoints) { this.scene.remove(this.sparkPoints); this.sparkPoints = null; }
+    const count = 42;
+    const pos = new Float32Array(count * 3);
+    this.sparkVels = [];
+    for (let i = 0; i < count; i++) {
+      pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+      this.sparkVels.push(new THREE.Vector3((Math.random() - 0.5) * 6.5, Math.random() * 5.2 + 1.2, Math.random() * 3.5 + 0.6));
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    this.sparkPoints = new THREE.Points(geo, new THREE.PointsMaterial({ color: colorHex, size: 0.22, transparent: true, opacity: 1 }));
+    this.sparkLife = 1.0;
+    this.scene.add(this.sparkPoints);
+  },
+
+  resetToIdle() {
+    this.phase = 'idle';
+    this.spinTime = 0;
+    this.pendingWinner = null;
+    this.leverAngle = 0;
+    if (this.initialized) {
+      this.populateReels(null);
+      this._camTarget.set(0, 0.35, 13.8);
+      this._lookTarget.set(0, 0.05, 0);
+    }
+    const pill = document.getElementById('slots-status-pill');
+    if (pill) pill.innerText = '🎰 PRESS SPIN TO PULL THE LEVER!';
+  },
+
+  startSpin(winnerObj) {
+    if (!this.initialized) this.init();
+    this.pendingWinner = winnerObj;
+    this.populateReels(winnerObj.name);
+    this.phase = 'spinning';
+    this.spinTime = 0;
+    const slotRad = (Math.PI * 2) / this.SLOTS;
+    // Slot 0 centered facing camera (+Z) matches wheel3D exact angle (0.5 * slotRad)
+    const winAngle = 0.5 * slotRad;
+
+    this.reels.forEach((r, idx) => {
+      const turns = 4 + idx * 3;
+      r.startRotX = r.rotX;
+      r.targetRotX = Math.floor(r.rotX / (Math.PI * 2)) * (Math.PI * 2) + turns * Math.PI * 2 + winAngle;
+      r.lockDuration = 2.7 + idx * 1.95; // 2.7s, 4.65s, 6.6s
+      r.locked = false;
+      r.lastSlot = -1;
+    });
+
+    const pill = document.getElementById('slots-status-pill');
+    if (pill) pill.innerText = '🎰 REELS SPINNING — LOCKING FIRST NAME...';
+  },
+
+  startLoop() {
+    if (this.isActive) return;
+    this.isActive = true;
+    this.clock.getDelta();
+    const tick = () => {
+      if (!this.isActive) return;
+      this.animFrameId = requestAnimationFrame(tick);
+      this.renderFrame();
+    };
+    tick();
+  },
+
+  stopLoop() {
+    this.isActive = false;
+    if (this.animFrameId) { cancelAnimationFrame(this.animFrameId); this.animFrameId = null; }
+  },
+
+  renderFrame() {
+    if (!this.renderer || !this.scene || !this.camera) return;
+    const dt = Math.min(this.clock.getDelta(), 0.05);
+    const t = this.clock.elapsedTime;
+    const slotRad = (Math.PI * 2) / this.SLOTS;
+
+    // Marquee bulbs chase
+    const chaseSpeed = this.phase === 'spinning' ? 16 : (this.phase === 'done' ? 22 : 3.2);
+    const on = Math.sin(t * chaseSpeed) >= 0;
+    if (this.bulbsOddMat && this.bulbsEvenMat) {
+      this.bulbsOddMat.color.setHex(on ? 0xffe9a3 : 0x5c380c);
+      this.bulbsEvenMat.color.setHex(on ? 0x5c380c : 0xffe9a3);
+    }
+
+    if (this.phase === 'idle') {
+      this.reels.forEach((r, i) => {
+        r.rotX += dt * (0.28 + i * 0.08);
+        r.mesh.rotation.x = r.rotX;
+      });
+      this.leverAngle += (0 - this.leverAngle) * 0.12;
+      this._camTarget.set(Math.sin(t * 0.35) * 0.22, 0.35, 13.8);
+    } else if (this.phase === 'spinning') {
+      this.spinTime += dt;
+      // Pull lever down over first 0.55s then spring back
+      const targetLever = this.spinTime < 0.45 ? 1.15 : 0;
+      this.leverAngle += (targetLever - this.leverAngle) * 0.22;
+
+      let allLocked = true;
+      this.reels.forEach((r, idx) => {
+        if (r.locked) return;
+        const p = Math.min(this.spinTime / r.lockDuration, 1);
+        const eased = 1 - Math.pow(1 - p, 3.4);
+        // Subtle bounce right at end
+        let curRot = r.startRotX + (r.targetRotX - r.startRotX) * eased;
+        if (p >= 1) {
+          r.rotX = r.targetRotX;
+          r.locked = true;
+          // Highlight winning slot 0 in gold on lock!
+          if (r.mat.map) r.mat.map.dispose();
+          r.mat.map = this.bakeReelTexture(r.items, idx, 0);
+          r.mat.needsUpdate = true;
+          playScrambleClick(true);
+          this.spawnSparks(r.mesh.position.x, -0.18, 1.35, 0xffd54f);
+
+          const pill = document.getElementById('slots-status-pill');
+          if (pill) {
+            if (idx === 0) pill.innerText = `🎰 FIRST NAME LOCKED: ${r.items[0]} — SPINNING SURNAME...`;
+            else if (idx === 1) pill.innerText = `🎰 ${this.reels[0].items[0]} ${r.items[0]} — FINAL REEL...`;
+            else pill.innerText = `🏆 JACKPOT MATCH: ${this.pendingWinner ? this.pendingWinner.name.toUpperCase() : ''}!`;
+          }
+        } else {
+          allLocked = false;
+          r.rotX = curRot;
+          const curSlot = Math.floor(curRot / slotRad);
+          if (curSlot !== r.lastSlot) {
+            r.lastSlot = curSlot;
+            if (idx === 2 || !this.reels[0].locked || (idx === 1 && this.reels[0].locked)) {
+              playScrambleClick(false);
+            }
+          }
+        }
+        r.mesh.rotation.x = r.rotX;
+      });
+
+      this._camTarget.set(0, 0.22, 12.6);
+
+      if (allLocked) {
+        this.phase = 'done';
+        this.spinTime = 0;
+        this._camTarget.set(0, 0.05, 11.4);
+        if (this.pendingWinner) {
+          const w = this.pendingWinner;
+          this.pendingWinner = null;
+          setTimeout(() => {
+            showWinner(w);
+            isSpinning = false;
+          }, 950);
+        }
+      }
+    }
+
+    if (this.leverPivot) this.leverPivot.rotation.x = this.leverAngle;
+
+    if (this.sparkPoints) {
+      this.sparkLife -= dt * 1.15;
+      if (this.sparkLife <= 0) { this.scene.remove(this.sparkPoints); this.sparkPoints = null; }
+      else {
+        const arr = this.sparkPoints.geometry.attributes.position.array;
+        for (let i = 0; i < this.sparkVels.length; i++) {
+          this.sparkVels[i].y -= 9.5 * dt;
+          arr[i * 3] += this.sparkVels[i].x * dt;
+          arr[i * 3 + 1] += this.sparkVels[i].y * dt;
+          arr[i * 3 + 2] += this.sparkVels[i].z * dt;
+        }
+        this.sparkPoints.geometry.attributes.position.needsUpdate = true;
+        this.sparkPoints.material.opacity = Math.max(0, this.sparkLife);
+      }
+    }
+
+    const lerp = 1 - Math.exp(-4.5 * dt);
+    this.camera.position.lerp(this._camTarget, lerp);
+    this._lookCur.lerp(this._lookTarget, lerp);
+    this.camera.lookAt(this._lookCur);
+    this.renderer.render(this.scene, this.camera);
+  }
+};
+
+// ------------------------------------------
+// 3D STAGE SPOTLIGHT SWEEP ENGINE (TWIN BEAMS CONVERGING ON WINNER!)
+// ------------------------------------------
+const spotlight3D = {
+  COLS: 4,
+  ROWS: 4,
+  initialized: false,
+  isActive: false,
+  scene: null,
+  camera: null,
+  renderer: null,
+  clock: null,
+  animFrameId: null,
+  tiles: [], // { mesh, mat, basePos, name, isWinner, glow }
+  beamL: null,
+  beamR: null,
+  spotDiscL: null,
+  spotDiscR: null,
+  sparkPoints: null,
+  sparkVels: null,
+  sparkLife: 0,
+  phase: 'idle', // idle | sweeping | locked
+  sweepTime: 0,
+  sweepDuration: 6.2,
+  winTileIdx: 0,
+  lastClickIdx: -1,
+  pendingWinner: null,
+  _camTarget: null,
+  _lookTarget: null,
+  _lookCur: null,
+
+  init() {
+    if (this.initialized) return;
+    const container = document.getElementById('spotlight-3d-viewport');
+    if (!container || typeof THREE === 'undefined') return;
+    this.initialized = true;
+    this.clock = new THREE.Clock();
+    this.scene = new THREE.Scene();
+
+    this.camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 90);
+    this.camera.position.set(0, 5.4, 11.4);
+    this._camTarget = new THREE.Vector3(0, 5.4, 11.4);
+    this._lookTarget = new THREE.Vector3(0, -0.35, 0);
+    this._lookCur = new THREE.Vector3(0, -0.35, 0);
+    this.camera.lookAt(this._lookCur);
+
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    container.innerHTML = '';
+    container.appendChild(this.renderer.domElement);
+
+    this.scene.add(new THREE.HemisphereLight(0xffe8b6, 0x1a0305, 0.72));
+    const dir = new THREE.DirectionalLight(0xffefc2, 0.85);
+    dir.position.set(0, 10, 6);
+    this.scene.add(dir);
+
+    this.buildStage();
+    window.addEventListener('resize', () => {
+      if (!this.renderer || !this.camera) return;
+      this.camera.aspect = window.innerWidth / window.innerHeight;
+      this.camera.updateProjectionMatrix();
+      this.renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  },
+
+  makeTileTexture(name, state) {
+    // state: 'dim' | 'lit' | 'win'
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 192;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, 192);
+    if (state === 'win') {
+      g.addColorStop(0, '#fff7cc'); g.addColorStop(0.5, '#ffd54f'); g.addColorStop(1, '#c58f17');
+    } else if (state === 'lit') {
+      g.addColorStop(0, '#78121b'); g.addColorStop(1, '#3d080d');
+    } else {
+      g.addColorStop(0, '#220609'); g.addColorStop(1, '#100204');
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 192);
+
+    ctx.strokeStyle = state === 'win' ? '#ffffff' : (state === 'lit' ? '#ffd54f' : 'rgba(255,213,79,0.28)');
+    ctx.lineWidth = state === 'win' ? 12 : 6;
+    ctx.strokeRect(8, 8, 496, 176);
+
+    const upper = String(name || 'GUEST').toUpperCase();
+    let fSize = 54;
+    ctx.font = `700 ${fSize}px Oswald, Arial, sans-serif`;
+    while (ctx.measureText(upper).width > 450 && fSize > 26) {
+      fSize -= 3;
+      ctx.font = `700 ${fSize}px Oswald, Arial, sans-serif`;
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = state === 'win' ? '#1c0802' : (state === 'lit' ? '#fff7d6' : 'rgba(255,240,210,0.68)');
+    ctx.fillText(upper, 256, 98);
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return tex;
+  },
+
+  buildStage() {
+    // Dark glossy stage floor deck
+    const deck = new THREE.Mesh(
+      new THREE.BoxGeometry(11.6, 0.35, 6.8),
+      new THREE.MeshPhongMaterial({ color: 0x1a0406, specular: 0x552222, shininess: 44 })
+    );
+    deck.position.set(0, -0.35, 0);
+    this.scene.add(deck);
+
+    const rim = new THREE.Mesh(
+      new THREE.BoxGeometry(11.82, 0.14, 7.02),
+      new THREE.MeshPhongMaterial({ color: 0xc58f17, specular: 0xffe49e, shininess: 80 })
+    );
+    rim.position.set(0, -0.45, 0);
+    this.scene.add(rim);
+
+    // 4x4 3D Name Tiles laid across the stage
+    const tileGeo = new THREE.BoxGeometry(2.45, 0.18, 1.18);
+    const sideMat = new THREE.MeshPhongMaterial({ color: 0x4a1016, specular: 0xffd54f, shininess: 50 });
+    this.tiles = [];
+    for (let r = 0; r < this.ROWS; r++) {
+      for (let c = 0; c < this.COLS; c++) {
+        const x = (c - (this.COLS - 1) / 2) * 2.68;
+        const z = (r - (this.ROWS - 1) / 2) * 1.48;
+        const topMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const mats = [sideMat, sideMat, topMat, sideMat, sideMat, sideMat];
+        const mesh = new THREE.Mesh(tileGeo, mats);
+        mesh.position.set(x, 0, z);
+        this.scene.add(mesh);
+        this.tiles.push({
+          mesh, topMat, basePos: new THREE.Vector3(x, 0, z),
+          name: '', state: 'dim', texDim: null, texLit: null, texWin: null
+        });
+      }
+    }
+
+    // Twin Volumetric Spotlight Cones (pivoted from overhead rigs)
+    const makeBeam = (originPos, colorHex) => {
+      const pivot = new THREE.Group();
+      pivot.position.copy(originPos);
+      // Cone pointing along +Z so lookAt() aims the spotlight beam directly!
+      const coneGeo = new THREE.ConeGeometry(1.55, 11.5, 24, 1, true);
+      coneGeo.translate(0, -5.75, 0);
+      coneGeo.rotateX(-Math.PI / 2);
+      const coneMat = new THREE.MeshBasicMaterial({
+        color: colorHex, transparent: true, opacity: 0.18,
+        side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
+      });
+      const cone = new THREE.Mesh(coneGeo, coneMat);
+      pivot.add(cone);
+
+      const lamp = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 12, 12),
+        new THREE.MeshBasicMaterial({ color: 0xfff8dc })
+      );
+      pivot.add(lamp);
+      this.scene.add(pivot);
+      return pivot;
+    };
+    this.beamL = makeBeam(new THREE.Vector3(-5.8, 6.2, -2.5), 0xffd54f);
+    this.beamR = makeBeam(new THREE.Vector3(5.8, 6.2, -2.5), 0xff7b54);
+
+    // Bright glowing target rings on floor
+    const discCanvas = document.createElement('canvas');
+    discCanvas.width = 256; discCanvas.height = 256;
+    const dctx = discCanvas.getContext('2d');
+    const dg = dctx.createRadialGradient(128, 128, 8, 128, 128, 122);
+    dg.addColorStop(0, 'rgba(255,248,200,0.85)');
+    dg.addColorStop(0.45, 'rgba(255,213,79,0.45)');
+    dg.addColorStop(1, 'rgba(255,213,79,0)');
+    dctx.fillStyle = dg; dctx.fillRect(0, 0, 256, 256);
+    const discTex = new THREE.CanvasTexture(discCanvas);
+    const makeDisc = () => {
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.2, 3.2),
+        new THREE.MeshBasicMaterial({ map: discTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
+      );
+      m.rotation.x = -Math.PI / 2;
+      m.position.y = 0.14;
+      this.scene.add(m);
+      return m;
+    };
+    this.spotDiscL = makeDisc();
+    this.spotDiscR = makeDisc();
+
+    this.populateGrid(null);
+  },
+
+  populateGrid(winnerName) {
+    const uniqueNames = [...new Set((players || []).map(p => p && p.name ? String(p.name).trim() : '').filter(Boolean))];
+    const fallback = ['MARK BRAYFORD', 'JOE GREENWOOD', 'JANE HOWLEY', 'ANDY LATHAM', 'VIKKI ROBERTS', 'SUSAN BROOKES', 'BRAD WORGAN', 'CAROLE LATHAM', 'TONY REDRUP', 'HELEN SUGARMAN', 'LEWIS HITCHENSON', 'GRACE HILL', 'MATT VERNON', 'RICK DUFFY', 'JAN HENSHAW', 'CRAIG GRIFFITHS'];
+    const pool = [...(uniqueNames.length >= 4 ? uniqueNames : fallback)];
+    // Shuffle pool
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+
+    const total = this.tiles.length;
+    const chosen = [];
+    for (let i = 0; i < total; i++) chosen.push(pool[i % pool.length]);
+
+    this.winTileIdx = Math.floor(Math.random() * total);
+    if (winnerName) {
+      const normW = String(winnerName).trim().toUpperCase();
+      const existIdx = chosen.findIndex(n => String(n).trim().toUpperCase() === normW);
+      if (existIdx >= 0) this.winTileIdx = existIdx;
+      else chosen[this.winTileIdx] = winnerName;
+    }
+
+    this.tiles.forEach((tile, idx) => {
+      tile.name = chosen[idx];
+      if (tile.texDim) tile.texDim.dispose();
+      if (tile.texLit) tile.texLit.dispose();
+      if (tile.texWin) tile.texWin.dispose();
+      tile.texDim = this.makeTileTexture(tile.name, 'dim');
+      tile.texLit = this.makeTileTexture(tile.name, 'lit');
+      tile.texWin = this.makeTileTexture(tile.name, 'win');
+      tile.state = 'dim';
+      tile.topMat.map = tile.texDim;
+      tile.topMat.needsUpdate = true;
+      tile.mesh.position.copy(tile.basePos);
+      tile.mesh.rotation.set(0, 0, 0);
+      tile.mesh.scale.setScalar(1);
+    });
+  },
+
+  setTileState(tile, nextState) {
+    if (tile.state === nextState) return;
+    tile.state = nextState;
+    tile.topMat.map = nextState === 'win' ? tile.texWin : (nextState === 'lit' ? tile.texLit : tile.texDim);
+    tile.topMat.needsUpdate = true;
+  },
+
+  spawnSparks(pos) {
+    if (this.sparkPoints) { this.scene.remove(this.sparkPoints); this.sparkPoints = null; }
+    const count = 56;
+    const arr = new Float32Array(count * 3);
+    this.sparkVels = [];
+    for (let i = 0; i < count; i++) {
+      arr[i * 3] = pos.x; arr[i * 3 + 1] = pos.y + 0.3; arr[i * 3 + 2] = pos.z;
+      this.sparkVels.push(new THREE.Vector3((Math.random() - 0.5) * 7.2, Math.random() * 6.5 + 1.8, (Math.random() - 0.5) * 4.8));
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+    this.sparkPoints = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffd54f, size: 0.24, transparent: true, opacity: 1 }));
+    this.sparkLife = 1.0;
+    this.scene.add(this.sparkPoints);
+  },
+
+  resetToIdle() {
+    this.phase = 'idle';
+    this.sweepTime = 0;
+    this.pendingWinner = null;
+    if (this.initialized) {
+      this.populateGrid(null);
+      this._camTarget.set(0, 5.4, 11.4);
+      this._lookTarget.set(0, -0.35, 0);
+    }
+    const pill = document.getElementById('spotlight-status-pill');
+    if (pill) pill.innerText = '🔦 PRESS SPIN TO SWEEP THE STAGE SPOTLIGHTS!';
+  },
+
+  startSweep(winnerObj) {
+    if (!this.initialized) this.init();
+    this.pendingWinner = winnerObj;
+    this.populateGrid(winnerObj.name);
+    this.phase = 'sweeping';
+    this.sweepTime = 0;
+    this.lastClickIdx = -1;
+    const pill = document.getElementById('spotlight-status-pill');
+    if (pill) pill.innerText = '🔦 SPOTLIGHTS SEARCHING THE CROWD...';
+  },
+
+  startLoop() {
+    if (this.isActive) return;
+    this.isActive = true;
+    this.clock.getDelta();
+    const tick = () => {
+      if (!this.isActive) return;
+      this.animFrameId = requestAnimationFrame(tick);
+      this.renderFrame();
+    };
+    tick();
+  },
+
+  stopLoop() {
+    this.isActive = false;
+    if (this.animFrameId) { cancelAnimationFrame(this.animFrameId); this.animFrameId = null; }
+  },
+
+  renderFrame() {
+    if (!this.renderer || !this.scene || !this.camera) return;
+    const dt = Math.min(this.clock.getDelta(), 0.05);
+    const t = this.clock.elapsedTime;
+
+    let posL = new THREE.Vector3(Math.sin(t * 0.85) * 4.1, 0, Math.cos(t * 0.62) * 2.3);
+    let posR = new THREE.Vector3(Math.cos(t * 0.72) * 4.1, 0, Math.sin(t * 0.94) * 2.3);
+
+    if (this.phase === 'idle') {
+      this._camTarget.set(Math.sin(t * 0.25) * 0.5, 5.4, 11.4);
+      this._lookTarget.set(0, -0.35, 0);
+      this.tiles.forEach(tile => {
+        const dL = tile.basePos.distanceTo(posL);
+        const dR = tile.basePos.distanceTo(posR);
+        this.setTileState(tile, (dL < 1.8 || dR < 1.8) ? 'lit' : 'dim');
+      });
+    } else if (this.phase === 'sweeping') {
+      this.sweepTime += dt;
+      const p = Math.min(this.sweepTime / this.sweepDuration, 1);
+      const winPos = this.tiles[this.winTileIdx].basePos;
+      // Spiral radius shrinks from full stage to 0 as p -> 1
+      const spread = Math.pow(1 - p, 1.65);
+      const angL = t * (4.6 - p * 1.4);
+      const angR = -t * (5.1 - p * 1.6) + 1.9;
+      posL.set(winPos.x + Math.cos(angL) * 4.8 * spread, 0, winPos.z + Math.sin(angL * 1.25) * 2.7 * spread);
+      posR.set(winPos.x + Math.sin(angR) * 4.8 * spread, 0, winPos.z + Math.cos(angR * 1.15) * 2.7 * spread);
+
+      let nearestIdx = -1, nearestDist = 99;
+      this.tiles.forEach((tile, idx) => {
+        const dL = tile.basePos.distanceTo(posL);
+        const dR = tile.basePos.distanceTo(posR);
+        const dMin = Math.min(dL, dR);
+        if (dMin < nearestDist) { nearestDist = dMin; nearestIdx = idx; }
+        const lit = (dL < 1.65 || dR < 1.65);
+        this.setTileState(tile, lit ? 'lit' : 'dim');
+        tile.mesh.position.y += ((lit ? 0.16 : 0) - tile.mesh.position.y) * 0.22;
+      });
+      if (nearestIdx !== this.lastClickIdx && nearestIdx >= 0) {
+        this.lastClickIdx = nearestIdx;
+        playScrambleClick(false);
+      }
+
+      this._camTarget.set(winPos.x * p * 0.45, 5.4 - p * 1.35, 11.4 - p * 2.2);
+      this._lookTarget.set(winPos.x * p * 0.65, 0, winPos.z * p * 0.65);
+
+      if (p >= 1) {
+        this.phase = 'locked';
+        this.sweepTime = 0;
+        const winTile = this.tiles[this.winTileIdx];
+        this.tiles.forEach((tile, idx) => {
+          this.setTileState(tile, idx === this.winTileIdx ? 'win' : 'dim');
+        });
+        playScrambleClick(true);
+        this.spawnSparks(winTile.basePos);
+        const pill = document.getElementById('spotlight-status-pill');
+        if (pill) pill.innerText = `🔦 SPOTLIGHT LOCKED: ${winTile.name.toUpperCase()}!`;
+
+        if (this.pendingWinner) {
+          const w = this.pendingWinner;
+          this.pendingWinner = null;
+          setTimeout(() => {
+            showWinner(w);
+            isSpinning = false;
+          }, 1250);
+        }
+      }
+    } else if (this.phase === 'locked') {
+      const winTile = this.tiles[this.winTileIdx];
+      posL.copy(winTile.basePos);
+      posR.copy(winTile.basePos);
+      // Levitate & tilt winning tile smoothly toward the audience!
+      winTile.mesh.position.y += (1.55 + Math.sin(t * 3.5) * 0.08 - winTile.mesh.position.y) * 0.1;
+      winTile.mesh.rotation.x += (0.55 - winTile.mesh.rotation.x) * 0.1;
+      winTile.mesh.scale.lerp(new THREE.Vector3(1.42, 1.42, 1.42), 0.1);
+      this._camTarget.set(winTile.basePos.x * 0.72, 3.3, winTile.basePos.z + 6.8);
+      this._lookTarget.set(winTile.basePos.x, 1.2, winTile.basePos.z);
+    }
+
+    if (this.beamL) this.beamL.lookAt(posL.x, 0, posL.z);
+    if (this.beamR) this.beamR.lookAt(posR.x, 0, posR.z);
+    if (this.spotDiscL) this.spotDiscL.position.set(posL.x, 0.14, posL.z);
+    if (this.spotDiscR) this.spotDiscR.position.set(posR.x, 0.14, posR.z);
+
+    if (this.sparkPoints) {
+      this.sparkLife -= dt * 0.95;
+      if (this.sparkLife <= 0) { this.scene.remove(this.sparkPoints); this.sparkPoints = null; }
+      else {
+        const arr = this.sparkPoints.geometry.attributes.position.array;
+        for (let i = 0; i < this.sparkVels.length; i++) {
+          this.sparkVels[i].y -= 8.5 * dt;
+          arr[i * 3] += this.sparkVels[i].x * dt;
+          arr[i * 3 + 1] += this.sparkVels[i].y * dt;
+          arr[i * 3 + 2] += this.sparkVels[i].z * dt;
+        }
+        this.sparkPoints.geometry.attributes.position.needsUpdate = true;
+        this.sparkPoints.material.opacity = Math.max(0, this.sparkLife);
+      }
+    }
+
+    const lerp = 1 - Math.exp(-4.2 * dt);
+    this.camera.position.lerp(this._camTarget, lerp);
+    this._lookCur.lerp(this._lookTarget, lerp);
+    this.camera.lookAt(this._lookCur);
+    this.renderer.render(this.scene, this.camera);
+  }
+};
+
+// ------------------------------------------
+// 3D SPLIT-FLAP LETTER TICKER ENGINE (REPLACES WHEEL + LIVE NAME FLICKERING + REMOTE LETTER REVEAL!)
+// ------------------------------------------
+const ticker3D = {
+  ROWS: 2,
+  COLS: 12,
+  initialized: false,
+  isActive: false,
+  scene: null,
+  camera: null,
+  renderer: null,
+  clock: null,
+  animFrameId: null,
+
+  boardGroup: null,
+  tiles: [], // 24 tile objects: { row, col, curChar, curGold, queue:[], flipProg, flipFromChar, flipFromGold, flipToChar, flipToGold, topStatic, botStatic, flapFront, flapBack, flapPivot }
+  texCache: {},
+  sparkPoints: null,
+  sparkVels: null,
+  sparkLife: 0,
+
+  // State machine: 'idle' | 'scrambling' | 'waiting_host' | 'done'
+  phase: 'idle',
+  idleTimer: 0.4,
+  idleCursor: 0,
+  scrambleTimer: 0,
+  pendingWinner: null,
+  activeLetters: [], // [{ idx, row, col, char, wordIdx, revealed }]
+  _camPosTarget: new THREE.Vector3(0, 0.25, 13.8),
+  _camLookTarget: new THREE.Vector3(0, 0.05, 0),
+  _camLookCur: new THREE.Vector3(0, 0.05, 0),
+
+  init() {
+    if (this.initialized) return;
+    const container = document.getElementById('ticker-3d-viewport');
+    if (!container || typeof THREE === 'undefined') return;
+
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(38, W / H, 0.1, 60);
+    this.camera.position.copy(this._camPosTarget);
+    this.camera.lookAt(this._camLookTarget);
+
+    this.renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance',
+      stencil: false
+    });
+    this.renderer.setSize(W, H);
+    const maxDpr = W > 1280 ? 1.05 : 1.2;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+    this.renderer.shadowMap.enabled = false;
+    container.innerHTML = '';
+    container.appendChild(this.renderer.domElement);
+    this.clock = new THREE.Clock();
+
+    const hemi = new THREE.HemisphereLight(0xfff4de, 0x2b0509, 0.85);
+    const key = new THREE.DirectionalLight(0xffe6b8, 0.88);
+    key.position.set(3.2, 6.5, 11.0);
+    const rim = new THREE.DirectionalLight(0x6699dd, 0.32);
+    rim.position.set(-7.0, -1.0, 5.0);
+    this.scene.add(hemi, key, rim);
+
+    this.buildBoardAssembly();
+    window.addEventListener('resize', () => this.onResize());
+    this.initialized = true;
+  },
+
+  onResize() {
+    if (!this.renderer || !this.camera) return;
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    this.camera.aspect = W / H;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(W, H);
+  },
+
+  // Cached half-flap CanvasTextures -> zero runtime canvas creation during flips!
+  getFlapHalfTex(charStr, isGold, isTop) {
+    const ch = (charStr && charStr.trim()) ? String(charStr).toUpperCase().charAt(0) : ' ';
+    const key = `${ch}_${isGold ? 'G' : 'D'}_${isTop ? 'T' : 'B'}`;
+    if (this.texCache[key]) return this.texCache[key];
+
+    const c = document.createElement('canvas');
+    c.width = 160; c.height = 128;
+    const ctx = c.getContext('2d');
+
+    // Background gradient (vintage dark obsidian vs blazing antique gold!)
+    const grad = ctx.createLinearGradient(0, 0, 0, 128);
+    if (isGold) {
+      if (isTop) { grad.addColorStop(0, '#fff7cc'); grad.addColorStop(1, '#f5c23b'); }
+      else { grad.addColorStop(0, '#e5a918'); grad.addColorStop(1, '#c58308'); }
+    } else if (ch === '?') {
+      if (isTop) { grad.addColorStop(0, '#3a0b11'); grad.addColorStop(1, '#26060a'); }
+      else { grad.addColorStop(0, '#1e0407'); grad.addColorStop(1, '#120204'); }
+    } else {
+      if (isTop) { grad.addColorStop(0, '#221417'); grad.addColorStop(1, '#160c0e'); }
+      else { grad.addColorStop(0, '#12080a'); grad.addColorStop(1, '#0b0406'); }
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 160, 128);
+
+    // Subtle brass border frame
+    ctx.strokeStyle = isGold ? '#fff8dc' : (ch === '?' ? 'rgba(255,213,79,0.65)' : 'rgba(255,213,79,0.28)');
+    ctx.lineWidth = isGold ? 6 : 4;
+    ctx.strokeRect(3, isTop ? 3 : -4, 154, 129);
+
+    // Draw the full character centered across the split line (y=128 for top half, y=0 for bottom half!)
+    if (ch !== ' ') {
+      ctx.save();
+      ctx.font = '700 184px Oswald, Impact, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const drawY = isTop ? 132 : 4;
+      ctx.fillStyle = isGold ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.8)';
+      ctx.fillText(ch, 83, drawY + 4);
+      ctx.fillStyle = isGold ? '#160902' : (ch === '?' ? '#ffd54f' : '#fff3d1');
+      ctx.fillText(ch, 80, drawY);
+      ctx.restore();
+    }
+
+    // Crisp horizontal split crease shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(0, isTop ? 122 : 0, 160, 6);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    this.texCache[key] = tex;
+    return tex;
+  },
+
+  buildBoardAssembly() {
+    const crimsonCabMat = new THREE.MeshPhongMaterial({ color: 0x4f070c, specular: 0x2e0b0e, shininess: 28 });
+    const brassMat = new THREE.MeshPhongMaterial({ color: 0xcf9b2e, specular: 0xffe4a0, shininess: 48 });
+    const darkMetalMat = new THREE.MeshPhongMaterial({ color: 0x120608, specular: 0x332224, shininess: 32 });
+    const chromeMat = new THREE.MeshPhongMaterial({ color: 0xdbe2ec, specular: 0xffffff, shininess: 110 });
+
+    // Studio floor glow disc
+    const floorY = -3.35;
+    const fCan = document.createElement('canvas');
+    fCan.width = 512; fCan.height = 512;
+    const fctx = fCan.getContext('2d');
+    const fg = fctx.createRadialGradient(256, 256, 20, 256, 256, 250);
+    fg.addColorStop(0, 'rgba(215, 160, 48, 0.24)');
+    fg.addColorStop(0.58, 'rgba(95, 10, 16, 0.25)');
+    fg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    fctx.fillStyle = fg;
+    fctx.fillRect(0, 0, 512, 512);
+    fctx.strokeStyle = 'rgba(218, 172, 62, 0.48)';
+    fctx.lineWidth = 5;
+    fctx.beginPath();
+    fctx.arc(256, 256, 198, 0, Math.PI * 2);
+    fctx.stroke();
+    const floorMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(13.5, 13.5),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(fCan), transparent: true, depthWrite: false })
+    );
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.position.y = floorY;
+    this.scene.add(floorMesh);
+
+    this.boardGroup = new THREE.Group();
+    this.boardGroup.position.set(0, 0.2, 0);
+    this.scene.add(this.boardGroup);
+
+    const boardW = 10.75;
+    const boardH = 3.95;
+
+    // Main mahogany-crimson 3D board housing
+    const body = new THREE.Mesh(new THREE.BoxGeometry(boardW, boardH, 0.68), crimsonCabMat);
+    body.position.set(0, 0, -0.36);
+    this.boardGroup.add(body);
+
+    // Recessed obsidian inner backplane
+    const backPlane = new THREE.Mesh(new THREE.BoxGeometry(boardW - 0.44, boardH - 0.46, 0.12), darkMetalMat);
+    backPlane.position.set(0, 0, -0.04);
+    this.boardGroup.add(backPlane);
+
+    // Brushed brass perimeter frame rails
+    const hRailGeo = new THREE.BoxGeometry(boardW + 0.18, 0.16, 0.78);
+    const vRailGeo = new THREE.BoxGeometry(0.16, boardH + 0.18, 0.78);
+    const topRail = new THREE.Mesh(hRailGeo, brassMat); topRail.position.set(0, boardH * 0.5 + 0.04, -0.34);
+    const botRail = new THREE.Mesh(hRailGeo, brassMat); botRail.position.set(0, -boardH * 0.5 - 0.04, -0.34);
+    const leftRail = new THREE.Mesh(vRailGeo, brassMat); leftRail.position.set(-boardW * 0.5 - 0.04, 0, -0.34);
+    const rightRail = new THREE.Mesh(vRailGeo, brassMat); rightRail.position.set(boardW * 0.5 + 0.04, 0, -0.34);
+    this.boardGroup.add(topRail, botRail, leftRail, rightRail);
+
+    // Center divider brass bar between Row 1 and Row 2
+    const midBar = new THREE.Mesh(new THREE.BoxGeometry(boardW - 0.36, 0.09, 0.12), brassMat);
+    midBar.position.set(0, 0, 0.02);
+    this.boardGroup.add(midBar);
+
+    // Twin sleek support legs down to studio floor
+    const legGeo = new THREE.CylinderGeometry(0.14, 0.18, 1.65, 14);
+    [-3.45, 3.45].forEach(lx => {
+      const leg = new THREE.Mesh(legGeo, darkMetalMat);
+      leg.position.set(lx, -boardH * 0.5 - 0.82, -0.35);
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.14, 14), brassMat);
+      collar.position.set(lx, -boardH * 0.5 - 1.54, -0.35);
+      this.boardGroup.add(leg, collar);
+    });
+
+    // Build 2 rows x 12 mechanical 3D split-flap letter modules!
+    const tileW = 0.74;
+    const halfH = 0.62;
+    const gapX = 0.10;
+    const rowYs = [0.84, -0.84];
+    const halfGeo = new THREE.PlaneGeometry(tileW, halfH);
+    const pinGeo = new THREE.CylinderGeometry(0.022, 0.022, tileW + 0.06, 8);
+    pinGeo.rotateZ(Math.PI / 2);
+
+    this.tiles = [];
+    for (let r = 0; r < this.ROWS; r++) {
+      for (let c = 0; c < this.COLS; c++) {
+        const tx = (c - (this.COLS - 1) * 0.5) * (tileW + gapX);
+        const ty = rowYs[r];
+        const cell = new THREE.Group();
+        cell.position.set(tx, ty, 0.05);
+        this.boardGroup.add(cell);
+
+        const topMat = new THREE.MeshBasicMaterial({ map: this.getFlapHalfTex(' ', false, true) });
+        const botMat = new THREE.MeshBasicMaterial({ map: this.getFlapHalfTex(' ', false, false) });
+        const flapFMat = new THREE.MeshBasicMaterial({ map: this.getFlapHalfTex(' ', false, true), side: THREE.FrontSide });
+        const flapBMat = new THREE.MeshBasicMaterial({ map: this.getFlapHalfTex(' ', false, false), side: THREE.FrontSide });
+
+        const topStatic = new THREE.Mesh(halfGeo, topMat);
+        topStatic.position.set(0, halfH * 0.5, 0);
+        const botStatic = new THREE.Mesh(halfGeo, botMat);
+        botStatic.position.set(0, -halfH * 0.5, 0);
+
+        const flapPivot = new THREE.Group();
+        flapPivot.position.set(0, 0, 0.015);
+        flapPivot.visible = false;
+
+        const flapFront = new THREE.Mesh(halfGeo, flapFMat);
+        flapFront.position.set(0, halfH * 0.5, 0.004);
+        const flapBack = new THREE.Mesh(halfGeo, flapBMat);
+        flapBack.position.set(0, halfH * 0.5, -0.004);
+        flapBack.rotation.x = Math.PI;
+        flapPivot.add(flapFront, flapBack);
+
+        const hingePin = new THREE.Mesh(pinGeo, chromeMat);
+        hingePin.position.set(0, 0, 0.025);
+
+        cell.add(topStatic, botStatic, flapPivot, hingePin);
+        this.tiles.push({
+          row: r, col: c, cell,
+          curChar: ' ', curGold: false,
+          queue: [],
+          flipping: false, flipProg: 0, flipDur: 0.11,
+          flipFromChar: ' ', flipFromGold: false,
+          flipToChar: ' ', flipToGold: false,
+          onFlipLand: null,
+          topStatic, botStatic, flapFront, flapBack, flapPivot
+        });
+      }
+    }
+  },
+
+  // Split any customer name cleanly onto 2 centered rows (max 12 chars per row)
+  layoutNameToGrid(nameStr) {
+    const clean = String(nameStr || 'FRIDAY CLUB').trim().toUpperCase().replace(/[^A-Z0-9 '\-]/g, '');
+    const words = clean.split(/\s+/).filter(Boolean);
+    let row0 = '';
+    let row1 = '';
+    if (words.length <= 1) {
+      row0 = (words[0] || '').slice(0, this.COLS);
+    } else {
+      row0 = words[0].slice(0, this.COLS);
+      row1 = words.slice(1).join(' ').slice(0, this.COLS);
+    }
+    const grid = [
+      Array(this.COLS).fill(' '),
+      Array(this.COLS).fill(' ')
+    ];
+    const letters = [];
+    [row0, row1].forEach((str, rIdx) => {
+      const startCol = Math.floor((this.COLS - str.length) / 2);
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        const col = startCol + i;
+        if (col >= 0 && col < this.COLS) {
+          grid[rIdx][col] = ch;
+          if (ch !== ' ') {
+            letters.push({ idx: letters.length, row: rIdx, col, char: ch, wordIdx: rIdx, revealed: false });
+          }
+        }
       }
     });
-    if (anyUnlocked) playScrambleClick(false);
-    else clearInterval(tickInterval);
-  }, 68);
-  scrambleTimers.push(tickInterval);
+    return { grid, letters, row0, row1 };
+  },
 
-  // Build dramatic reveal order: shuffle indices, keeping 2 key letters for the final suspenseful locks!
-  const indices = tiles.map((_, i) => i);
-  for (let i = indices.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const tmp = indices[i]; indices[i] = indices[j]; indices[j] = tmp;
-  }
+  getTile(row, col) {
+    return this.tiles[row * this.COLS + col];
+  },
 
-  let delay = 1750;
-  const total = indices.length;
-  indices.forEach((tileIdx, step) => {
-    const remaining = total - step;
-    const stepGap = remaining <= 2 ? 950 : (remaining <= 4 ? 540 : Math.max(240, 420 - total * 10));
-    delay += stepGap;
-    const tid = setTimeout(() => {
-      const t = tiles[tileIdx];
-      t.locked = true;
-      t.el.innerText = t.target;
-      t.el.classList.add('locked');
-      playScrambleClick(true);
-      if (step === total - 2) statusEl.innerText = 'ALMOST THERE...';
-      if (step === total - 1) {
-        clearInterval(tickInterval);
-        statusEl.innerText = '🏆 WINNER LOCKED IN!';
-        startConfetti();
-        playWinSound();
-        const doneId = setTimeout(() => {
-          overlay.classList.remove('active');
-          showWinner(winnerObj);
-          isSpinning = false;
-        }, 1650);
-        scrambleTimers.push(doneId);
+  queueTileFlips(tile, steps) {
+    if (!tile || !steps.length) return;
+    tile.queue = steps.slice();
+  },
+
+  setTileInstant(tile, ch, isGold) {
+    tile.curChar = ch;
+    tile.curGold = isGold;
+    tile.queue = [];
+    tile.flipping = false;
+    tile.flapPivot.visible = false;
+    tile.topStatic.material.map = this.getFlapHalfTex(ch, isGold, true);
+    tile.botStatic.material.map = this.getFlapHalfTex(ch, isGold, false);
+    tile.topStatic.material.needsUpdate = true;
+    tile.botStatic.material.needsUpdate = true;
+  },
+
+  triggerIdleNameWave(nameStr) {
+    const { grid } = this.layoutNameToGrid(nameStr);
+    const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    for (let r = 0; r < this.ROWS; r++) {
+      for (let c = 0; c < this.COLS; c++) {
+        const tile = this.getTile(r, c);
+        const target = grid[r][c];
+        if (tile.curChar === target && !tile.curGold) continue;
+        const steps = [];
+        const flips = target === ' ' ? 2 : (3 + Math.floor(Math.random() * 4));
+        const staggerDelay = (r * 0.14) + (c * 0.032);
+        for (let k = 0; k < flips - 1; k++) {
+          steps.push({ char: alpha[Math.floor(Math.random() * alpha.length)], gold: false, dur: 0.075, delay: k === 0 ? staggerDelay : 0, sound: false });
+        }
+        steps.push({ char: target, gold: false, dur: 0.095, delay: flips === 1 ? staggerDelay : 0, sound: false });
+        this.queueTileFlips(tile, steps);
       }
-    }, delay);
-    scrambleTimers.push(tid);
-  });
-}
+    }
+  },
 
-// ------------------------------------------
-// ALT REVEAL 2: GOLDEN WAX-SEALED ENVELOPE
-// ------------------------------------------
-function startEnvelopeReveal(winnerObj) {
-  clearAltRevealStages();
-  const overlay = document.getElementById('envelope-stage-overlay');
-  const scene = document.getElementById('env-scene');
-  document.getElementById('env-card-name').innerText = String(winnerObj.name || 'WINNER').toUpperCase();
-  scene.classList.remove('opened');
-  scene.classList.add('shaking');
-  overlay.classList.add('active');
+  spawnTileSparks(tile) {
+    if (!tile) return;
+    if (this.sparkPoints) { this.scene.remove(this.sparkPoints); this.sparkPoints = null; }
+    const count = 26;
+    const pos = new Float32Array(count * 3);
+    const vels = [];
+    const wx = tile.cell.position.x;
+    const wy = tile.cell.position.y + 0.2;
+    for (let i = 0; i < count; i++) {
+      pos[i * 3] = wx + (Math.random() - 0.5) * 0.4;
+      pos[i * 3 + 1] = wy + (Math.random() - 0.5) * 0.4;
+      pos[i * 3 + 2] = 0.45;
+      vels.push(new THREE.Vector3((Math.random() - 0.5) * 4.5, (Math.random() - 0.5) * 4.2 + 1.2, Math.random() * 2.5 + 0.8));
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.PointsMaterial({ color: 0xffd54f, size: 0.14, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false });
+    this.sparkPoints = new THREE.Points(geo, mat);
+    this.sparkVels = vels;
+    this.sparkLife = 0.85;
+    this.scene.add(this.sparkPoints);
+  },
 
-  let beats = 0;
-  const shakeTick = setInterval(() => {
-    playScrambleClick(false);
-    beats++;
-    if (beats > 16) clearInterval(shakeTick);
-  }, 145);
-  envelopeTimers.push(shakeTick);
+  setStatus(txt) {
+    const el = document.getElementById('ticker-status-pill');
+    if (el) el.innerText = txt;
+  },
 
-  envelopeTimers.push(setTimeout(() => {
-    clearInterval(shakeTick);
-    scene.classList.remove('shaking');
-    scene.classList.add('opened');
-    playScrambleClick(true);
+  resetToIdle() {
+    this.phase = 'idle';
+    this.pendingWinner = null;
+    this.activeLetters = [];
+    this.idleTimer = 0.25;
+    document.getElementById('ticker-host-dock').classList.remove('show');
+    this.tiles.forEach(t => { t.queue = []; t.flipping = false; t.flapPivot.visible = false; });
+    this._camPosTarget.set(0, 0.22, 13.8);
+    this._camLookTarget.set(0, 0.05, 0);
+    this.setStatus('🔤 PRESS SPIN TO DRAW & REVEAL LETTER BY LETTER!');
+  },
+
+  startInteractiveDraw(winnerObj) {
+    this.pendingWinner = winnerObj;
+    const layout = this.layoutNameToGrid(winnerObj.name);
+    this.activeLetters = layout.letters;
+    this.phase = 'scrambling';
+    this.scrambleTimer = 0;
+    document.getElementById('ticker-host-dock').classList.remove('show');
+    this.setStatus('🔤 SCRAMBLING TONIGHT\'S WINNER...');
+
+    const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const activeSet = new Set(this.activeLetters.map(l => `${l.row}_${l.col}`));
+    for (let r = 0; r < this.ROWS; r++) {
+      for (let c = 0; c < this.COLS; c++) {
+        const tile = this.getTile(r, c);
+        const isActive = activeSet.has(`${r}_${c}`);
+        const steps = [];
+        const flips = isActive ? (9 + Math.floor(Math.random() * 5)) : 3;
+        for (let k = 0; k < flips - 1; k++) {
+          steps.push({ char: alpha[Math.floor(Math.random() * alpha.length)], gold: false, dur: 0.095, delay: k === 0 ? c * 0.025 : 0, sound: c % 3 === 0 });
+        }
+        steps.push({ char: isActive ? '?' : ' ', gold: false, dur: 0.11, delay: 0, sound: isActive });
+        this.queueTileFlips(tile, steps);
+      }
+    }
+
+    // Push secret interactive letter board to Remote so host can tap ANY letter OR Reveal All!
+    saveToCloud('scramblePending', {
+      name: winnerObj.name,
+      row0: layout.row0,
+      row1: layout.row1,
+      letters: this.activeLetters.map(l => ({ idx: l.idx, ch: l.char, wordIdx: l.wordIdx })),
+      ts: Date.now()
+    });
+  },
+
+  revealLetter(idx, staggerDelay = 0) {
+    if (this.phase !== 'waiting_host' && this.phase !== 'scrambling') return;
+    const entry = this.activeLetters.find(l => l.idx === idx);
+    if (!entry || entry.revealed) return;
+    entry.revealed = true;
+
+    const tile = this.getTile(entry.row, entry.col);
+    const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const steps = [];
+    for (let k = 0; k < 3; k++) {
+      steps.push({ char: alpha[Math.floor(Math.random() * alpha.length)], gold: false, dur: 0.065, delay: k === 0 ? staggerDelay : 0, sound: false });
+    }
+    steps.push({
+      char: entry.char,
+      gold: true,
+      dur: 0.11,
+      delay: 0,
+      sound: false,
+      onLand: () => {
+        playScrambleClick(true);
+        this.spawnTileSparks(tile);
+        this.checkAllLettersRevealed();
+      }
+    });
+    this.queueTileFlips(tile, steps);
+
+    const doneCount = this.activeLetters.filter(l => l.revealed).length;
+    this.setStatus(`🔤 ${doneCount} OF ${this.activeLetters.length} LETTERS REVEALED`);
+  },
+
+  revealNextRandom() {
+    if (this.phase !== 'waiting_host') return;
+    const unrevealed = this.activeLetters.filter(l => !l.revealed);
+    if (!unrevealed.length) return;
+    const pick = unrevealed[Math.floor(Math.random() * unrevealed.length)];
+    this.revealLetter(pick.idx, 0);
+  },
+
+  revealAllRemaining() {
+    if (this.phase !== 'waiting_host' && this.phase !== 'scrambling') return;
+    this.phase = 'waiting_host';
+    const unrevealed = this.activeLetters.filter(l => !l.revealed);
+    if (!unrevealed.length) {
+      this.checkAllLettersRevealed();
+      return;
+    }
+    document.getElementById('ticker-host-dock').classList.remove('show');
+    this.setStatus('⚡ REVEALING WINNER!');
+    unrevealed.forEach((entry, order) => {
+      this.revealLetter(entry.idx, order * 0.065);
+    });
+  },
+
+  checkAllLettersRevealed() {
+    if (!this.pendingWinner || this.phase === 'done') return;
+    const allDone = this.activeLetters.length > 0 && this.activeLetters.every(l => l.revealed);
+    if (!allDone) return;
+
+    this.phase = 'done';
+    stopSpinAudio();
+    document.getElementById('ticker-host-dock').classList.remove('show');
+    proxyFirebaseWrite('boxes/scramblePending.json', 'DELETE');
+    this.setStatus(`🏆 ${String(this.pendingWinner.name).toUpperCase()}!`);
     startConfetti();
     playWinSound();
-  }, 2400));
 
-  envelopeTimers.push(setTimeout(() => {
-    overlay.classList.remove('active');
-    scene.classList.remove('opened');
-    showWinner(winnerObj);
-    isSpinning = false;
-  }, 4600));
+    const winnerRef = this.pendingWinner;
+    this.pendingWinner = null;
+    scrambleTimers.push(setTimeout(() => {
+      showWinner(winnerRef);
+      isSpinning = false;
+    }, 1750));
+  },
+
+  startLoop() {
+    if (!this.initialized) this.init();
+    this.isActive = true;
+    this.onResize();
+    if (!this.animFrameId) {
+      this.clock.start();
+      this.animate();
+    }
+  },
+
+  stopLoop() {
+    this.isActive = false;
+    if (this.animFrameId) {
+      cancelAnimationFrame(this.animFrameId);
+      this.animFrameId = null;
+    }
+  },
+
+  animate() {
+    if (!this.isActive) return;
+    this.animFrameId = requestAnimationFrame(() => this.animate());
+
+    const dt = Math.min(this.clock.getDelta(), 0.05);
+    const t = this.clock.elapsedTime;
+
+    // 1. Phase state & idle customer-name flickering!
+    if (this.phase === 'idle') {
+      this.idleTimer -= dt;
+      if (this.idleTimer <= 0) {
+        this.idleTimer = 3.3;
+        if (players && players.length > 0) {
+          const uniqueNames = [...new Set(players.map(p => p.name).filter(Boolean))];
+          const nextName = uniqueNames[this.idleCursor % uniqueNames.length];
+          this.idleCursor++;
+          this.triggerIdleNameWave(nextName);
+        } else {
+          this.triggerIdleNameWave('FRIDAY CLUB');
+        }
+      }
+      this._camPosTarget.set(Math.sin(t * 0.35) * 0.45, 0.22, 13.8);
+      this._camLookTarget.set(0, 0.05, 0);
+    } else if (this.phase === 'scrambling') {
+      this.scrambleTimer += dt;
+      this._camPosTarget.set(0, 0.16, 12.1);
+      this._camLookTarget.set(0, 0.15, 0);
+      if (this.scrambleTimer >= 1.9) {
+        this.phase = 'waiting_host';
+        stopSpinAudio();
+        document.getElementById('ticker-host-dock').classList.add('show');
+        this.setStatus('🔤 TAP LETTERS ON REMOTE OR PRESS SPACE / ENTER!');
+      }
+    } else if (this.phase === 'waiting_host' || this.phase === 'done') {
+      this._camPosTarget.set(0, 0.14, 11.7);
+      this._camLookTarget.set(0, 0.15, 0);
+    }
+
+    // 2. Step all 24 3D mechanical split-flap tiles
+    for (let i = 0; i < this.tiles.length; i++) {
+      const tile = this.tiles[i];
+      if (!tile.flipping && tile.queue.length > 0) {
+        const next = tile.queue[0];
+        if (next.delay && next.delay > 0) {
+          next.delay -= dt;
+        } else {
+          tile.queue.shift();
+          tile.flipping = true;
+          tile.flipProg = 0;
+          tile.flipDur = next.dur || 0.10;
+          tile.flipFromChar = tile.curChar;
+          tile.flipFromGold = tile.curGold;
+          tile.flipToChar = next.char;
+          tile.flipToGold = Boolean(next.gold);
+          tile.onFlipLand = next.onLand || null;
+
+          // Static top immediately previews incoming top half; static bottom holds old bottom half!
+          tile.topStatic.material.map = this.getFlapHalfTex(tile.flipToChar, tile.flipToGold, true);
+          tile.botStatic.material.map = this.getFlapHalfTex(tile.flipFromChar, tile.flipFromGold, false);
+          tile.flapFront.material.map = this.getFlapHalfTex(tile.flipFromChar, tile.flipFromGold, true);
+          tile.flapBack.material.map = this.getFlapHalfTex(tile.flipToChar, tile.flipToGold, false);
+          tile.flapPivot.rotation.x = 0;
+          tile.flapPivot.visible = true;
+          if (next.sound) playScrambleClick(false);
+        }
+      }
+
+      if (tile.flipping) {
+        tile.flipProg += dt / tile.flipDur;
+        if (tile.flipProg >= 1) {
+          tile.flipping = false;
+          tile.flapPivot.visible = false;
+          tile.curChar = tile.flipToChar;
+          tile.curGold = tile.flipToGold;
+          tile.botStatic.material.map = this.getFlapHalfTex(tile.curChar, tile.curGold, false);
+          const cb = tile.onFlipLand;
+          tile.onFlipLand = null;
+          if (cb) cb();
+        } else {
+          // Ease-in downward gravity flip (0 -> +PI around X flips top half cleanly down over bottom half!)
+          const eased = tile.flipProg * tile.flipProg;
+          tile.flapPivot.rotation.x = eased * Math.PI;
+        }
+      }
+    }
+
+    // 3. Spark puffs on locked gold letters
+    if (this.sparkPoints) {
+      this.sparkLife -= dt * 1.1;
+      if (this.sparkLife <= 0) {
+        this.scene.remove(this.sparkPoints);
+        this.sparkPoints = null;
+      } else {
+        const arr = this.sparkPoints.geometry.attributes.position.array;
+        for (let i = 0; i < this.sparkVels.length; i++) {
+          this.sparkVels[i].y -= 7.2 * dt;
+          arr[i * 3] += this.sparkVels[i].x * dt;
+          arr[i * 3 + 1] += this.sparkVels[i].y * dt;
+          arr[i * 3 + 2] += this.sparkVels[i].z * dt;
+        }
+        this.sparkPoints.geometry.attributes.position.needsUpdate = true;
+        this.sparkPoints.material.opacity = Math.max(0, this.sparkLife);
+      }
+    }
+
+    // 4. Subtle smooth stage breathing & camera lerp
+    if (this.boardGroup) {
+      const targetRotY = this.phase === 'idle' ? Math.sin(t * 0.45) * 0.045 : 0;
+      this.boardGroup.rotation.y += (targetRotY - this.boardGroup.rotation.y) * (1 - Math.exp(-5 * dt));
+    }
+    const camLerp = 1 - Math.exp(-4.8 * dt);
+    this.camera.position.lerp(this._camPosTarget, camLerp);
+    this._camLookCur.lerp(this._camLookTarget, camLerp);
+    this.camera.lookAt(this._camLookCur);
+
+    this.renderer.render(this.scene, this.camera);
+  }
+};
+
+function revealTickerLetterByIndex(idx) {
+  if (currentRevealMode === 'scramble') ticker3D.revealLetter(idx, 0);
+}
+function revealNextTickerLetter() {
+  if (currentRevealMode === 'scramble') ticker3D.revealNextRandom();
+}
+function revealAllTickerLetters() {
+  if (currentRevealMode === 'scramble') ticker3D.revealAllRemaining();
 }
 
 // ------------------------------------------
@@ -5247,11 +6697,15 @@ function spinWheel() {
   winningPlayer = players.at(winnerIndex);
 
   if (currentRevealMode === 'scramble') {
-    startLetterScrambleReveal(winningPlayer);
+    ticker3D.startInteractiveDraw(winningPlayer);
     return;
   }
-  if (currentRevealMode === 'envelope') {
-    startEnvelopeReveal(winningPlayer);
+  if (currentRevealMode === 'slots') {
+    slots3D.startSpin(winningPlayer);
+    return;
+  }
+  if (currentRevealMode === 'spotlight') {
+    spotlight3D.startSweep(winningPlayer);
     return;
   }
 
@@ -5503,7 +6957,11 @@ function closeGameReset() {
   document.getElementById('winner-overlay').style.display = 'none';
   proxyFirebaseWrite("boxes/activeWinner.json", 'DELETE');
   proxyFirebaseWrite("boxes/tombolaPending.json", 'DELETE');
+  proxyFirebaseWrite("boxes/scramblePending.json", 'DELETE');
   if (currentRevealMode === 'tombola') tombola3D.resetToIdle();
+  if (currentRevealMode === 'scramble') ticker3D.resetToIdle();
+  if (currentRevealMode === 'slots') slots3D.resetToIdle();
+  if (currentRevealMode === 'spotlight') spotlight3D.resetToIdle();
   isSpinning = false;
 
   // Instant zero-wait reset: apply prefetched list & reshuffle wheel IMMEDIATELY!

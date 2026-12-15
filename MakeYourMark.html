@@ -188,6 +188,29 @@ body.tension-2 #studio-tension-dimmer { opacity: 1; }
   color: #1c0c02; font-weight: 700;
   box-shadow: 0 2px 14px rgba(255, 213, 79, 0.45);
 }
+.game-dropdown { position: relative; display: flex; align-items: center; }
+.game-dropdown-btn {
+  background: linear-gradient(180deg, #ffe082, #f5b301); border: none; color: #1c0c02; font-weight: 700;
+  font-family: 'Oswald', sans-serif; font-size: 0.88em; letter-spacing: 1.5px;
+  padding: 7px 18px; border-radius: 30px; transition: all 0.2s; text-transform: uppercase; cursor: pointer;
+  box-shadow: 0 2px 14px rgba(255, 213, 79, 0.45);
+}
+.game-dropdown-menu {
+  display: none; position: absolute; top: calc(100% + 8px); right: 0; min-width: 205px; padding: 6px;
+  background: linear-gradient(180deg, rgba(32, 6, 10, 0.98), rgba(14, 2, 4, 0.99));
+  border: 1.5px solid rgba(255, 213, 79, 0.58); border-radius: 16px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85); flex-direction: column; gap: 4px; z-index: 35000;
+}
+.game-dropdown:hover .game-dropdown-menu,
+.game-dropdown.open .game-dropdown-menu { display: flex; }
+.game-dropdown-menu::before { content: ""; position: absolute; top: -12px; left: 0; right: 0; height: 14px; }
+.game-dropdown-item {
+  text-decoration: none; color: #fff; font-family: 'Oswald', sans-serif;
+  font-size: 0.9em; letter-spacing: 1.4px; text-transform: uppercase;
+  padding: 9px 14px; border-radius: 10px; display: flex; align-items: center; gap: 9px; white-space: nowrap;
+}
+.game-dropdown-item:hover { background: rgba(255, 213, 79, 0.22); color: #ffe082; }
+.game-dropdown-item.active-item { background: rgba(255, 213, 79, 0.22); color: #ffd54f; font-weight: 700; }
 
 .stage-tools {
   position: fixed; top: 14px; left: 20px;
@@ -812,7 +835,13 @@ button.game-action-btn:disabled { filter: grayscale(0.8); opacity: 0.55; cursor:
 <div class="game-selector">
   <a href="MembersDraw.html" class="game-link">MEMBERS DRAW</a>
   <a href="index.html" class="game-link">FRIDAY CLUB</a>
-  <a href="MakeYourMark.html" class="game-link active">MAKE YOUR MARK!</a>
+  <div class="game-dropdown" id="games-nav-dropdown">
+    <button type="button" class="game-dropdown-btn" onclick="this.parentElement.classList.toggle('open')">🎮 GAMES ▾</button>
+    <div class="game-dropdown-menu">
+      <a href="MakeYourMark.html" class="game-dropdown-item active-item">⚡ MAKE YOUR MARK!</a>
+      <a href="HeadToHead.html" class="game-dropdown-item">⚔️ HEAD TO HEAD</a>
+    </div>
+  </div>
 </div>
 
 <div id="live-notification">🎟️ TICKET SECURED 🎟️</div>
@@ -2959,6 +2988,7 @@ function startRemoteListener() {
         } else if (cmd.type === 'stage') {
           if (cmd.action === 'navFriday') window.top.location.href = 'index.html';
           else if (cmd.action === 'navMembers') window.top.location.href = 'MembersDraw.html';
+          else if (cmd.action === 'navHeadToHead') window.top.location.href = 'HeadToHead.html';
           else if (cmd.action === 'hydration') document.getElementById('hydration-break-overlay').classList.toggle('active');
           else if (cmd.action === 'generateReport') showReport();
           else if (cmd.action === 'refreshAudio') syncCustomAudio();

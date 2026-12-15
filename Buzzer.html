@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Make Your Mark — Player Buzzer</title>
+<title>The Gate Inn — Player Buzzer</title>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -105,6 +105,32 @@ html, body {
 }
 .new-code-btn:active { background: rgba(255,213,79,0.2); color: #fff; }
 
+.mode-switch {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  background: rgba(0,0,0,0.48); border: 1px solid rgba(255,213,79,0.3);
+  border-radius: 12px; padding: 4px; margin-bottom: 16px;
+}
+.mode-switch-btn {
+  background: transparent; border: 1px solid transparent; border-radius: 9px;
+  color: rgba(255,255,255,0.68); font-family: 'Oswald', sans-serif;
+  font-size: 0.88rem; letter-spacing: 1.2px; padding: 8px 6px; cursor: pointer;
+  text-transform: uppercase; font-weight: 700; transition: all 0.16s;
+}
+.mode-switch-btn.active {
+  background: linear-gradient(180deg, #ffe082, #d49617); color: #160902;
+  border-color: #fff8dc; box-shadow: 0 3px 12px rgba(255,213,79,0.35);
+}
+.digit-box.prefix-h {
+  background: linear-gradient(180deg, #8e0f15, #42060a);
+  color: #ffd54f; border-color: #fff3b0;
+}
+#big-buzzer.p2-blue {
+  background: radial-gradient(circle at 35% 28%, #7dd3fc 0%, #0284c7 52%, #0c4a6e 100%);
+  border-color: #bae6fd;
+  box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.28), 0 18px 42px rgba(0,0,0,0.78), 0 0 45px rgba(56, 189, 248, 0.55), inset 0 12px 22px rgba(255,255,255,0.32);
+}
+#big-buzzer { touch-action: none; -webkit-touch-callout: none; }
+
 /* --- ACTIVE BUZZER SCREEN --- */
 #buzzer-screen {
   display: none;
@@ -203,11 +229,15 @@ html, body {
 
 <div class="top-brand">
   <div class="brand-sub">THE GATE INN</div>
-  <div class="brand-title">MAKE YOUR MARK!</div>
+  <div class="brand-title" id="brand-title">MAKE YOUR MARK!</div>
 </div>
 
 <!-- SCREEN 1: PAIRING CODE -->
 <div id="pair-screen">
+  <div class="mode-switch">
+    <button type="button" class="mode-switch-btn active" id="mode-btn-mym" onclick="setBuzzerMode('mym')">⚡ MAKE YOUR MARK</button>
+    <button type="button" class="mode-switch-btn" id="mode-btn-h2h" onclick="setBuzzerMode('h2h')">⚔️ HEAD TO HEAD</button>
+  </div>
   <div class="pair-kicker" id="pair-kicker">SHOW THIS CODE TO THE HOST</div>
   <div class="code-digits" id="code-digits">
     <div class="digit-box">-</div>
@@ -255,9 +285,13 @@ html, body {
   const app = initializeApp(buzzerFbConfig);
   const db = getDatabase(app);
 
+  let buzzerMode = (new URLSearchParams(window.location.search).get('mode') === 'h2h') ? 'h2h' : (sessionStorage.getItem('gateBuzzerMode') || 'mym');
   let myCode = sessionStorage.getItem('mymGuestCode');
+  let myH2HCode = sessionStorage.getItem('h2hGuestCode');
   let wasAuthorized = false;
   let isAuthorized = false;
+  let activeH2HSlot = 0; // 0=none, 1=P1, 2=P2
+  let isHolding = false;
   let tapSeq = 0;
 
   const pairScreen = document.getElementById('pair-screen');
@@ -268,19 +302,51 @@ html, body {
   function makeRandomCode() {
     return String(1000 + Math.floor(Math.random() * 9000));
   }
+  function makeRandomH2HCode() {
+    return 'H' + String(100 + Math.floor(Math.random() * 900));
+  }
 
   function renderCode() {
     const boxes = document.querySelectorAll('#code-digits .digit-box');
-    [...myCode].forEach((ch, idx) => { if (boxes[idx]) boxes[idx].innerText = ch; });
+    const codeStr = buzzerMode === 'h2h' ? myH2HCode : myCode;
+    [...codeStr].forEach((ch, idx) => {
+      if (!boxes[idx]) return;
+      boxes[idx].innerText = ch;
+      boxes[idx].classList.toggle('prefix-h', buzzerMode === 'h2h' && idx === 0);
+    });
+    document.getElementById('mode-btn-mym').classList.toggle('active', buzzerMode === 'mym');
+    document.getElementById('mode-btn-h2h').classList.toggle('active', buzzerMode === 'h2h');
+    document.getElementById('brand-title').innerText = buzzerMode === 'h2h' ? 'HEAD TO HEAD!' : 'MAKE YOUR MARK!';
+    if (!wasAuthorized) {
+      document.getElementById('pair-help').innerHTML = buzzerMode === 'h2h'
+        ? 'Give this <b>H-code</b> to the host for Player 1 or Player 2.<br>Your phone will unlock &amp; light up in your team colour!'
+        : 'Hand this 4-digit code to the host.<br>Your buzzer will unlock automatically when it\'s your turn!';
+    }
   }
 
+  window.setBuzzerMode = function(mode) {
+    buzzerMode = (mode === 'h2h') ? 'h2h' : 'mym';
+    sessionStorage.setItem('gateBuzzerMode', buzzerMode);
+    wasAuthorized = false;
+    isAuthorized = false;
+    activeH2HSlot = 0;
+    document.getElementById('pair-kicker').innerText = 'SHOW THIS CODE TO THE HOST';
+    document.getElementById('wait-text').innerText = 'WAITING FOR HOST ACTIVATION';
+    renderCode();
+    pollPairingStatus();
+  };
+
   window.regenerateCode = function() {
-    myCode = makeRandomCode();
-    sessionStorage.setItem('mymGuestCode', myCode);
+    if (buzzerMode === 'h2h') {
+      myH2HCode = makeRandomH2HCode();
+      sessionStorage.setItem('h2hGuestCode', myH2HCode);
+    } else {
+      myCode = makeRandomCode();
+      sessionStorage.setItem('mymGuestCode', myCode);
+    }
     wasAuthorized = false;
     document.getElementById('pair-kicker').innerText = 'SHOW THIS CODE TO THE HOST';
     document.getElementById('wait-text').innerText = 'WAITING FOR HOST ACTIVATION';
-    document.getElementById('pair-help').innerHTML = 'Hand this 4-digit code to the host.<br>Your buzzer will unlock automatically when it\'s your turn!';
     renderCode();
   };
 
@@ -288,10 +354,58 @@ html, body {
     myCode = makeRandomCode();
     sessionStorage.setItem('mymGuestCode', myCode);
   }
+  if (!myH2HCode || !/^H\d{3}$/.test(myH2HCode)) {
+    myH2HCode = makeRandomH2HCode();
+    sessionStorage.setItem('h2hGuestCode', myH2HCode);
+  }
   renderCode();
+
+  function setH2HAuthorizedState(slot, h2hData) {
+    activeH2HSlot = slot;
+    isAuthorized = slot > 0;
+    if (isAuthorized) {
+      if (!wasAuthorized) {
+        wasAuthorized = true;
+        if (navigator.vibrate) navigator.vibrate([50, 40, 90]);
+      }
+      pairScreen.classList.add('hidden');
+      buzzerScreen.classList.add('active');
+      const isP1 = (slot === 1);
+      const pName = isP1 ? (h2hData.p1Name || 'PLAYER 1') : (h2hData.p2Name || 'PLAYER 2');
+      const gId = h2hData.gameId || 'pint';
+      const labels = { pint: '🍺 PERFECT PINT POUR', race: '🐎 PINT-SLIDE RACE', duel: '⚡ HIGH-NOON DUEL', clock: '💣 STOP THE CLOCK' };
+      const btnCopy = { pint: 'HOLD\nTO POUR!', race: 'MASH\nFAST!', duel: 'BUZZ!', clock: 'STOP\nCLOCK!' };
+      const hints = {
+        pint: 'PRESS & HOLD TO POUR — RELEASE ON THE GOLD LINE!',
+        race: 'TAP AS FAST AS YOU CAN TO WIN THE RACE!',
+        duel: 'WAIT FOR THE GOLD FLASH — WATCH OUT FOR FAKEOUTS!',
+        clock: 'TAP WHEN YOU THINK THE CLOCK HITS 10.00 SECONDS!'
+      };
+      document.getElementById('live-badge').innerText = `${isP1 ? '🔴 PLAYER 1' : '🔵 PLAYER 2'} (${myH2HCode.replace('H', 'H-')})`;
+      document.getElementById('live-player').innerText = pName.toUpperCase();
+      document.getElementById('live-meta').innerText = labels[gId] || '⚔️ HEAD TO HEAD';
+      document.getElementById('tap-hint').innerText = hints[gId] || 'EYES ON THE BIG SCREEN!';
+
+      bigBtn.classList.remove('ready-mode');
+      bigBtn.classList.toggle('p2-blue', !isP1);
+      bigBtn.disabled = false;
+      bigBtn.innerText = btnCopy[gId] || 'BUZZ!';
+    } else {
+      buzzerScreen.classList.remove('active');
+      pairScreen.classList.remove('hidden');
+      bigBtn.classList.remove('p2-blue');
+      if (wasAuthorized) {
+        if (navigator.vibrate) navigator.vibrate(120);
+        document.getElementById('pair-kicker').innerText = '🔒 SESSION ENDED';
+        document.getElementById('wait-text').innerText = 'BUZZER LOCKED BY HOST';
+        document.getElementById('pair-help').innerHTML = 'Thanks for playing Head To Head!<br>Tap "New Code" if you play again later.';
+      }
+    }
+  }
 
   function setAuthorizedState(active, gameState) {
     isAuthorized = active;
+    bigBtn.classList.remove('p2-blue');
 
     if (active) {
       if (!wasAuthorized) {
@@ -354,29 +468,59 @@ html, body {
   }
 
   function pollPairingStatus() {
-    fetch(FRIDAY_CLUB_FB + "mym.json")
-      .then(r => r.json())
-      .then(data => {
-        const activeCode = (data && data.buzzer && data.buzzer.activeCode) ? String(data.buzzer.activeCode) : null;
-        const gameState = (data && data.state) ? data.state : null;
-        setAuthorizedState(activeCode === myCode, gameState);
-      })
-      .catch(() => {});
+    if (buzzerMode === 'h2h') {
+      fetch(FRIDAY_CLUB_FB + "h2h.json")
+        .then(r => r.json())
+        .then(data => {
+          const b = (data && data.buzzers) ? data.buzzers : {};
+          let slot = 0;
+          if (b.p1 && String(b.p1) === myH2HCode) slot = 1;
+          else if (b.p2 && String(b.p2) === myH2HCode) slot = 2;
+          setH2HAuthorizedState(slot, data || {});
+        })
+        .catch(() => {});
+    } else {
+      fetch(FRIDAY_CLUB_FB + "mym.json")
+        .then(r => r.json())
+        .then(data => {
+          const activeCode = (data && data.buzzer && data.buzzer.activeCode) ? String(data.buzzer.activeCode) : null;
+          const gameState = (data && data.state) ? data.state : null;
+          setAuthorizedState(activeCode === myCode, gameState);
+        })
+        .catch(() => {});
+    }
   }
   pollPairingStatus();
   setInterval(pollPairingStatus, 500);
+
+  function sendH2HEvent(action) {
+    if (!isAuthorized || !activeH2HSlot) return;
+    tapSeq++;
+    const path = activeH2HSlot === 1 ? 'h2hBuzzer/p1' : 'h2hBuzzer/p2';
+    set(ref(db, path), {
+      code: myH2HCode,
+      action: action,
+      seq: tapSeq,
+      ts: serverTimestamp()
+    }).catch(err => console.error(err));
+  }
 
   function fireBuzzerTap() {
     if (!isAuthorized || bigBtn.disabled) return;
     if (navigator.vibrate) navigator.vibrate(45);
 
     bigBtn.classList.add('pressed');
-    setTimeout(() => bigBtn.classList.remove('pressed'), 120);
-
     pulseRing.classList.remove('pulsing');
     void pulseRing.offsetWidth;
     pulseRing.classList.add('pulsing');
 
+    if (buzzerMode === 'h2h') {
+      isHolding = true;
+      sendH2HEvent('down');
+      return;
+    }
+
+    setTimeout(() => bigBtn.classList.remove('pressed'), 120);
     tapSeq++;
     set(ref(db, 'mymBuzzer/tap'), {
       source: 'GUEST',
@@ -386,10 +530,21 @@ html, body {
     }).catch(err => console.error(err));
   }
 
+  function releaseH2HBuzzer() {
+    if (buzzerMode !== 'h2h' || !isHolding) return;
+    isHolding = false;
+    bigBtn.classList.remove('pressed');
+    sendH2HEvent('up');
+  }
+
+  bigBtn.addEventListener('contextmenu', e => e.preventDefault());
   bigBtn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     fireBuzzerTap();
   });
+  bigBtn.addEventListener('pointerup', releaseH2HBuzzer);
+  bigBtn.addEventListener('pointercancel', releaseH2HBuzzer);
+  bigBtn.addEventListener('pointerleave', releaseH2HBuzzer);
 </script>
 </body>
 </html>
