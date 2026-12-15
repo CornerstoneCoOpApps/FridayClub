@@ -192,6 +192,10 @@ body.duel-tension #duel-vignette { opacity: 1; }
 .player-card.p1.pressing { box-shadow: 0 0 38px rgba(255, 59, 78, 0.85); }
 .player-card.p2.pressing { box-shadow: 0 0 38px rgba(56, 189, 248, 0.85); }
 .player-card.winner-card { border-color: var(--accent-gold); box-shadow: 0 0 46px rgba(255, 213, 79, 0.9); transform: scale(1.04); }
+.player-card.name-spinning { border-color: #ffe082; box-shadow: 0 0 34px rgba(255, 213, 79, 0.65); }
+.player-card.name-spinning .pc-name { color: #ffe082; text-shadow: 0 0 14px rgba(255, 213, 79, 0.85); }
+.player-card.name-locked { animation: nameLockPop 0.45s cubic-bezier(0.22, 1.35, 0.36, 1); }
+@keyframes nameLockPop { 0% { transform: scale(1); } 45% { transform: scale(1.07); } 100% { transform: scale(1); } }
 
 .pc-tag { font-size: 0.74rem; letter-spacing: 2px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
 .p1 .pc-tag { color: #ff8a95; }
@@ -593,6 +597,7 @@ const gameData = {
   duelRound: 1,
   duelWins: [0, 0],
   duelSignal: 'wait',     // wait | fake | go | scored
+  duelHostControl: false, // true = Host triggers fakeout colours & GOLD from Remote!
   duelTimerId: null,
   duelBeatTimer: null,
   duelGoPerfMs: 0,
@@ -902,7 +907,7 @@ function loadPlayersList() {
       allUniquePlayers.sort();
       populateAllPlayerSelects();
       if (state.p1Name === 'PLAYER 1' && allUniquePlayers.length >= 2) {
-        pickRandomTwoPlayers(false);
+        pickRandomTwoPlayers(false, true);
       }
       pushH2HState();
     }).catch(() => {});
@@ -934,18 +939,65 @@ function onInlinePlayerPick(slot, name) {
   pushH2HState();
 }
 
-function pickRandomOnePlayer(slot) {
+let nameSpinTimers = { 1: null, 2: null };
+
+function animateNameRoulette(slots, finalNames, onDone) {
+  // Exciting decelerating slot-machine name spin right inside the Player Cards!
+  const pool = allUniquePlayers.length >= 2 ? allUniquePlayers : ['MARK BRAYFORD', 'JOE GREENWOOD', 'JANE HOWLEY', 'ANDY LATHAM', 'VIKKI ROBERTS', 'SUSAN BROOKES', 'BRAD WORGAN', 'CAROLE LATHAM'];
+  slots.forEach(s => {
+    if (nameSpinTimers[s]) { clearTimeout(nameSpinTimers[s]); nameSpinTimers[s] = null; }
+    const card = document.getElementById(s === 1 ? 'card-p1' : 'card-p2');
+    if (card) { card.classList.remove('name-locked'); card.classList.add('name-spinning'); }
+  });
+
+  const totalTicks = 20;
+  let tick = 0;
+  const step = () => {
+    tick++;
+    const done = (tick >= totalTicks);
+    slots.forEach((s, idx) => {
+      const nameEl = document.getElementById(s === 1 ? 'p1-name-display' : 'p2-name-display');
+      if (!nameEl) return;
+      if (done) {
+        nameEl.innerText = finalNames[idx];
+        const card = document.getElementById(s === 1 ? 'card-p1' : 'card-p2');
+        if (card) { card.classList.remove('name-spinning'); card.classList.add('name-locked'); }
+      } else {
+        nameEl.innerText = pool[Math.floor(Math.random() * pool.length)].toUpperCase();
+      }
+    });
+
+    if (done) {
+      playTone(880, 0.14, 'triangle', 0.14, 1320);
+      if (onDone) onDone();
+    } else {
+      playTone(380 + tick * 20, 0.035, 'triangle', 0.065);
+      // Smoothly decelerate from 42ms -> 195ms!
+      const p = tick / totalTicks;
+      const delay = Math.round(42 + p * p * 155);
+      const tid = setTimeout(step, delay);
+      slots.forEach(s => { nameSpinTimers[s] = tid; });
+    }
+  };
+  step();
+}
+
+function pickRandomOnePlayer(slot, instant = false) {
   if (allUniquePlayers.length === 0) { showToast('NO TICKET HOLDERS LOADED YET', false); return; }
   const otherName = (slot === 1 ? state.p2Name : state.p1Name).toUpperCase();
   const candidates = allUniquePlayers.filter(n => n.toUpperCase() !== otherName);
   const pool = candidates.length > 0 ? candidates : allUniquePlayers;
   const pick = pool[Math.floor(Math.random() * pool.length)].toUpperCase();
-  if (slot === 1) state.p1Name = pick;
-  else state.p2Name = pick;
-  saveStateToActiveRoster();
-  updatePlayerCards();
-  playTone(720, 0.09, 'triangle', 0.11, 960);
-  pushH2HState();
+
+  const finish = () => {
+    if (slot === 1) state.p1Name = pick;
+    else state.p2Name = pick;
+    saveStateToActiveRoster();
+    updatePlayerCards();
+    pushH2HState();
+  };
+  if (instant) { finish(); return; }
+  animateNameRoulette([slot], [pick], finish);
 }
 
 function promptCustomPlayer(slot) {
@@ -962,37 +1014,39 @@ function promptCustomPlayer(slot) {
 
 function handleRandomButton() {
   if (state.matchFormat === 'king' && state.kingName && state.kingStreak > 0 && state.kingStreak < 3) {
-    // Keep reigning King in Slot 1 and draw a fresh Challenger into Slot 2!
-    pickRandomOnePlayer(2);
-    showToast(`⚔️ NEW CHALLENGER: ${state.p2Name} VS 👑 ${state.p1Name}!`, true);
     if (state.phase === 'over') resetCurrentGame(false);
+    pickRandomOnePlayer(2, false);
+    showToast(`⚔️ SPINNING NEW CHALLENGER VS 👑 ${state.p1Name}!`, true);
   } else {
     pickRandomTwoPlayers(false);
   }
 }
 
-function pickRandomTwoPlayers(fromModal = false) {
+function pickRandomTwoPlayers(fromModal = false, instant = false) {
+  let n1 = 'CONTESTANT 1', n2 = 'CONTESTANT 2';
   if (allUniquePlayers.length >= 2) {
     const copy = [...allUniquePlayers];
     for (let i = copy.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
-    state.p1Name = copy[0].toUpperCase();
-    state.p2Name = copy[1].toUpperCase();
-  } else {
-    state.p1Name = 'CONTESTANT 1';
-    state.p2Name = 'CONTESTANT 2';
+    n1 = copy[0].toUpperCase();
+    n2 = copy[1].toUpperCase();
   }
-  saveStateToActiveRoster();
-  if (fromModal) {
-    document.getElementById('p1-custom').value = state.p1Name;
-    document.getElementById('p2-custom').value = state.p2Name;
-  }
-  updatePlayerCards();
-  playTone(740, 0.1, 'triangle', 0.12, 980);
-  showToast(`${GAME_INFO[state.gameId].short}: ${state.p1Name} VS ${state.p2Name}`, true);
-  pushH2HState();
+  const finish = () => {
+    state.p1Name = n1;
+    state.p2Name = n2;
+    saveStateToActiveRoster();
+    if (fromModal) {
+      document.getElementById('p1-custom').value = state.p1Name;
+      document.getElementById('p2-custom').value = state.p2Name;
+    }
+    updatePlayerCards();
+    showToast(`${GAME_INFO[state.gameId].short}: ${state.p1Name} VS ${state.p2Name}`, true);
+    pushH2HState();
+  };
+  if (fromModal || instant) { finish(); return; }
+  animateNameRoulette([1, 2], [n1, n2], finish);
 }
 
 function openPlayersModal() {
@@ -1057,6 +1111,8 @@ function pushH2HState() {
   const payload = {
     gameId: state.gameId,
     matchFormat: state.matchFormat,
+    duelHostControl: gameData.duelHostControl,
+    duelSignal: gameData.duelSignal,
     kingName: state.kingName,
     kingStreak: state.kingStreak,
     phase: state.phase,
@@ -1065,6 +1121,7 @@ function pushH2HState() {
     p1Score: state.p1Score,
     p2Score: state.p2Score,
     winner: state.winner,
+    pendingPints: (state.pendingAward && !state.pendingAward.sent) ? state.pendingAward.pints : 0,
     buzzers: { p1: state.p1PhoneCode, p2: state.p2PhoneCode },
     players: allUniquePlayers.slice(0, 80),
     ts: Date.now()
@@ -1145,127 +1202,169 @@ const arena3D = {
   },
 
   buildPintScene() {
+    // SLEEK STUDIO-BROADCAST BRITISH TULIP PINT GLASSES + CHROME/BRASS PUB FOUNTS!
     const g = new THREE.Group();
-    const brass = new THREE.MeshPhongMaterial({ color: 0xd49c24, specular: 0xfff3c4, shininess: 95 });
-    const wood = new THREE.MeshPhongMaterial({ color: 0x3b120c, specular: 0x6b2e1e, shininess: 40 });
-    const glassMat = new THREE.MeshPhongMaterial({ color: 0xffffff, transparent: true, opacity: 0.23, specular: 0xffffff, shininess: 130, side: THREE.DoubleSide });
-    const aleMat = new THREE.MeshPhongMaterial({ color: 0xf59e0b, emissive: 0x521f02, specular: 0xffecb3, shininess: 80 });
-    const foamMat = new THREE.MeshPhongMaterial({ color: 0xfffdf2, emissive: 0x292114, specular: 0xffffff, shininess: 24 });
-    const bubbleMat = new THREE.MeshBasicMaterial({ color: 0xfff5c0, transparent: true, opacity: 0.8 });
+    const brass = new THREE.MeshPhongMaterial({ color: 0xdca42c, specular: 0xfff8d6, shininess: 110 });
+    const chrome = new THREE.MeshPhongMaterial({ color: 0xe6edf5, specular: 0xffffff, shininess: 140 });
+    const wood = new THREE.MeshPhongMaterial({ color: 0x35100b, specular: 0x7c3b28, shininess: 62 });
+    const grateMat = new THREE.MeshPhongMaterial({ color: 0x1a1c20, specular: 0x778090, shininess: 85 });
+    const glassMat = new THREE.MeshPhongMaterial({ color: 0xf4faff, transparent: true, opacity: 0.22, specular: 0xffffff, shininess: 150, side: THREE.DoubleSide, depthWrite: false });
+    const glassBaseMat = new THREE.MeshPhongMaterial({ color: 0xe8f4ff, transparent: true, opacity: 0.44, specular: 0xffffff, shininess: 140 });
+    const aleMat = new THREE.MeshPhongMaterial({ color: 0xf59e0b, emissive: 0x572202, specular: 0xffecb3, shininess: 92 });
+    const foamMat = new THREE.MeshPhongMaterial({ color: 0xfffef7, emissive: 0x261e12, specular: 0xffffff, shininess: 35 });
+    const bubbleMat = new THREE.MeshBasicMaterial({ color: 0xfff7cc, transparent: true, opacity: 0.78 });
 
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.48, 2.7), wood);
-    bar.position.set(0, -2.08, 0);
+    // Sculpted British Tulip Pint Lathe Profile (smooth 40-segment curve!)
+    const glassPts = [
+      new THREE.Vector2(0.66, 0.0),
+      new THREE.Vector2(0.68, 0.26),
+      new THREE.Vector2(0.75, 1.15),
+      new THREE.Vector2(0.89, 2.05),
+      new THREE.Vector2(0.95, 2.55), // classic tulip swell
+      new THREE.Vector2(0.91, 3.04)  // clean drinking lip
+    ];
+    const tulipGlassGeo = new THREE.LatheGeometry(glassPts, 40);
+
+    const liqPts = [
+      new THREE.Vector2(0.01, 0.0),
+      new THREE.Vector2(0.62, 0.0),
+      new THREE.Vector2(0.69, 1.0),
+      new THREE.Vector2(0.82, 1.85),
+      new THREE.Vector2(0.87, 2.35),
+      new THREE.Vector2(0.84, 2.66),
+      new THREE.Vector2(0.01, 2.66)
+    ];
+    const tulipLiqGeo = new THREE.LatheGeometry(liqPts, 36);
+
+    // Glossy Mahogany Bar Counter + Brushed Brass Front Rail + Recessed Drip Tray
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.44, 2.8), wood);
+    bar.position.set(0, -2.06, 0);
     g.add(bar);
+    const barTrim = new THREE.Mesh(new THREE.BoxGeometry(9.46, 0.08, 2.86), brass);
+    barTrim.position.set(0, -1.82, 0);
+    g.add(barTrim);
+    const dripTray = new THREE.Mesh(new THREE.BoxGeometry(6.9, 0.06, 1.85), grateMat);
+    dripTray.position.set(0, -1.8, 0);
+    g.add(dripTray);
 
     [-2.25, 2.25].forEach((x, idx) => {
       const teamCol = idx === 0 ? 0xff3b4e : 0x38bdf8;
-      const coaster = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 1.14, 0.1, 28), new THREE.MeshPhongMaterial({ color: teamCol, emissive: teamCol, emissiveIntensity: 0.35 }));
-      coaster.position.set(x, -1.8, 0);
+      // Clean recessed glowing coaster ring
+      const coaster = new THREE.Mesh(new THREE.CylinderGeometry(0.94, 1.0, 0.07, 36), new THREE.MeshPhongMaterial({ color: 0x160708, specular: 0x442222, shininess: 40 }));
+      coaster.position.set(x, -1.76, 0);
       g.add(coaster);
+      const glowRing = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.045, 10, 40), new THREE.MeshBasicMaterial({ color: teamCol }));
+      glowRing.rotation.x = Math.PI / 2;
+      glowRing.position.set(x, -1.73, 0);
+      g.add(glowRing);
 
-      // Group for glass wobble on spill!
       const glassGrp = new THREE.Group();
       glassGrp.position.set(x, -1.72, 0);
       g.add(glassGrp);
       this.pintGlassGroup.push(glassGrp);
 
-      // Tapered 3D Pint Glass shell (local y: 0..3.05)
-      const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.7, 3.05, 28, 1, true), glassMat);
-      glass.position.y = 1.525;
+      // Thick crystal glass bottom puck
+      const basePuck = new THREE.Mesh(new THREE.CylinderGeometry(0.67, 0.65, 0.16, 36), glassBaseMat);
+      basePuck.position.y = 0.08;
+      glassGrp.add(basePuck);
+
+      // Sculpted Tulip Pint Glass Shell + crisp polished rim
+      const glass = new THREE.Mesh(tulipGlassGeo, glassMat);
+      glass.renderOrder = 3;
       glassGrp.add(glass);
 
-      // Glass rim lip
-      const rimLip = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.032, 8, 32), new THREE.MeshPhongMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, shininess: 120 }));
+      const rimLip = new THREE.Mesh(new THREE.TorusGeometry(0.91, 0.028, 10, 40), new THREE.MeshPhongMaterial({ color: 0xffffff, transparent: true, opacity: 0.65, shininess: 140 }));
       rimLip.rotation.x = Math.PI / 2;
       rimLip.position.y = 3.04;
       glassGrp.add(rimLip);
 
-      // Glowing Gold Target Fill Line Ring (at y = 2.72 -> 100% fill!)
-      const targetRing = new THREE.Mesh(new THREE.TorusGeometry(0.91, 0.045, 10, 36), new THREE.MeshBasicMaterial({ color: 0xffd54f }));
+      // Sleek Glowing Gold Target Fill Band (y = 2.72)
+      const targetRing = new THREE.Mesh(new THREE.TorusGeometry(0.935, 0.038, 10, 44), new THREE.MeshBasicMaterial({ color: 0xffd54f }));
       targetRing.rotation.x = Math.PI / 2;
       targetRing.position.y = 2.72;
       glassGrp.add(targetRing);
 
-      // Liquid body (scales Y 0.01..1.05)
-      const liqGeo = new THREE.CylinderGeometry(0.83, 0.66, 2.66, 24);
-      liqGeo.translate(0, 1.33, 0);
-      const liq = new THREE.Mesh(liqGeo, aleMat.clone());
-      liq.position.y = 0.04;
+      // Contoured Golden Ale Liquid
+      const liq = new THREE.Mesh(tulipLiqGeo, aleMat.clone());
+      liq.position.y = 0.14;
       liq.scale.y = 0.01;
       liq.visible = false;
       glassGrp.add(liq);
       this.pintLiquid.push(liq);
 
-      // Wavy Sloshing Creamy Foam Head (tilts dynamically as beer pours!)
+      // Sculpted Smooth Creamy Foam Crown (clean domed cushion instead of lumpy spheres!)
       const foam = new THREE.Group();
-      const foamDisk = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.82, 0.28, 24), foamMat);
-      foam.add(foamDisk);
-      // Organic bubbly foam mounds around the head
-      for (let m = 0; m < 7; m++) {
-        const ang = (m / 7) * Math.PI * 2;
-        const r = m === 0 ? 0 : 0.42;
-        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.32 + (m % 2) * 0.07, 12, 10), foamMat);
-        puff.scale.y = 0.52;
-        puff.position.set(Math.cos(ang) * r, 0.12, Math.sin(ang) * r);
-        foam.add(puff);
-      }
+      const foamBase = new THREE.Mesh(new THREE.CylinderGeometry(0.87, 0.84, 0.24, 36), foamMat);
+      const foamDome = new THREE.Mesh(new THREE.SphereGeometry(0.87, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.5), foamMat);
+      foamDome.scale.y = 0.26;
+      foamDome.position.y = 0.11;
+      foam.add(foamBase, foamDome);
       foam.visible = false;
       glassGrp.add(foam);
       this.pintFoam.push(foam);
 
-      // Rising Carbonation Bubbles inside the glass
+      // Rising Carbonation Bubbles
       const bList = [];
-      const bGeo = new THREE.SphereGeometry(0.045, 6, 6);
+      const bGeo = new THREE.SphereGeometry(0.038, 8, 8);
       for (let b = 0; b < 14; b++) {
         const bm = new THREE.Mesh(bGeo, bubbleMat);
         bm.visible = false;
         const ang = Math.random() * Math.PI * 2;
-        const rad = Math.random() * 0.56;
+        const rad = Math.random() * 0.54;
         glassGrp.add(bm);
-        bList.push({ mesh: bm, x: Math.cos(ang) * rad, z: Math.sin(ang) * rad, yNorm: Math.random(), speed: 0.7 + Math.random() * 0.9 });
+        bList.push({ mesh: bm, x: Math.cos(ang) * rad, z: Math.sin(ang) * rad, yNorm: Math.random(), speed: 0.75 + Math.random() * 0.85 });
       }
       this.pintBubbles.push(bList);
 
-      // DRAMATIC 3D OVERFLOW FOAM WATERFALL DRIPS (10 cascades sliding down outside of glass!)
+      // Sleek Glossy Teardrop Foam Spill Cascades
       const drips = [];
       for (let d = 0; d < 10; d++) {
         const ang = (d / 10) * Math.PI * 2 + (d % 2) * 0.14;
         const dripGrp = new THREE.Group();
-        const trail = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.055, 1.0, 10), foamMat);
+        const trail = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.048, 1.0, 12), foamMat);
         trail.position.y = -0.5;
-        const glob = new THREE.Mesh(new THREE.SphereGeometry(0.115, 10, 8), foamMat);
+        const glob = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 10), foamMat);
+        glob.scale.y = 1.25;
         glob.position.y = -1.0;
         dripGrp.add(trail, glob);
-        dripGrp.position.set(Math.cos(ang) * 0.94, 3.02, Math.sin(ang) * 0.94);
+        dripGrp.position.set(Math.cos(ang) * 0.94, 3.01, Math.sin(ang) * 0.94);
         dripGrp.visible = false;
         glassGrp.add(dripGrp);
-        drips.push({ grp: dripGrp, trail, glob, ang, speed: 0.75 + (d % 4) * 0.22, maxLen: 1.65 + (d % 3) * 0.52, delay: (d % 5) * 0.06 });
+        drips.push({ grp: dripGrp, trail, glob, ang, speed: 0.78 + (d % 4) * 0.2, maxLen: 1.6 + (d % 3) * 0.5, delay: (d % 5) * 0.05 });
       }
       this.pintDrips.push(drips);
 
-      // Expanding Frothy Bar Spill Puddle
-      const spill = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.62, 0.14, 28), foamMat);
-      spill.position.set(x, -1.78, 0);
+      // Smooth Expanding Bar Spill Puddle
+      const spill = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.54, 0.1, 36), foamMat);
+      spill.position.set(x, -1.75, 0);
       spill.scale.set(0.15, 1, 0.15);
       spill.visible = false;
       g.add(spill);
       this.pintSpill.push(spill);
 
-      // Overhead Brass Tap Spout + Pull Handle
-      const tapBody = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.75, 14), brass);
-      tapBody.position.set(x, 2.15, 0);
-      g.add(tapBody);
+      // Sleek Pub Chrome & Brass Beer Tap Fount + Tapered Handle
+      const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.065, 0.42, 18), chrome);
+      nozzle.position.set(x, 1.98, 0);
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.15, 0.34, 20), brass);
+      collar.position.set(x, 2.3, 0);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.18, 18, 14), brass);
+      cap.position.set(x, 2.48, 0);
+      g.add(nozzle, collar, cap);
 
       const handlePivot = new THREE.Group();
-      handlePivot.position.set(x, 2.42, 0);
-      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.05, 0.85, 12), new THREE.MeshPhongMaterial({ color: teamCol, shininess: 85 }));
-      handle.position.y = 0.42;
-      handlePivot.add(handle);
+      handlePivot.position.set(x, 2.48, 0);
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.3, 14), chrome);
+      stem.position.y = 0.18;
+      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.065, 0.62, 18), new THREE.MeshPhongMaterial({ color: teamCol, specular: 0xffffff, shininess: 110 }));
+      grip.position.y = 0.62;
+      const finial = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), brass);
+      finial.position.y = 0.94;
+      handlePivot.add(stem, grip, finial);
       g.add(handlePivot);
       this.pintTap.push(handlePivot);
 
-      const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 3.55, 10), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
-      stream.position.set(x, 0.22, 0);
+      const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.078, 3.45, 14), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+      stream.position.set(x, 0.16, 0);
       stream.visible = false;
       g.add(stream);
       this.pintStream.push(stream);
@@ -1276,20 +1375,32 @@ const arena3D = {
   },
 
   buildRaceScene() {
+    // SLEEK POLISHED MAHOGANY PUB BAR TRACK + SCULPTED TULIP RACING MUGS!
     const g = new THREE.Group();
-    const trackMat = new THREE.MeshPhongMaterial({ color: 0x3b120c, specular: 0x8a4b2a, shininess: 55 });
-    const brass = new THREE.MeshPhongMaterial({ color: 0xd49c24, specular: 0xfff0b0, shininess: 90 });
+    const trackMat = new THREE.MeshPhongMaterial({ color: 0x34100b, specular: 0x995836, shininess: 78 });
+    const brass = new THREE.MeshPhongMaterial({ color: 0xdca42c, specular: 0xfff5c4, shininess: 110 });
+    const foamMat = new THREE.MeshPhongMaterial({ color: 0xfffef6, specular: 0xffffff, shininess: 30 });
 
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.35, 3.6), trackMat);
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.34, 3.7), trackMat);
     deck.position.set(0, -1.35, 0);
     g.add(deck);
 
-    [-1.75, 0, 1.75].forEach(z => {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.14, 0.12), brass);
-      rail.position.set(0, -1.1, z);
+    // Subtle brass distance markers along the track (25%, 50%, 75%)
+    [-2.4, 0, 2.4].forEach(x => {
+      const tick = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.02, 3.45), new THREE.MeshBasicMaterial({ color: 0x8a641c }));
+      tick.position.set(x, -1.17, 0);
+      g.add(tick);
+    });
+
+    // Sleek rounded brass guard rails + center divider
+    [-1.78, 0, 1.78].forEach(z => {
+      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 11.6, 14), brass);
+      rail.rotation.z = Math.PI / 2;
+      rail.position.set(0, -1.08, z);
       g.add(rail);
     });
 
+    // Crisp Checkered Finish Line Strip + Studio Gantry Arch
     const finCanvas = document.createElement('canvas');
     finCanvas.width = 64; finCanvas.height = 512;
     const fctx = finCanvas.getContext('2d');
@@ -1299,35 +1410,46 @@ const arena3D = {
       fctx.fillStyle = i % 2 === 0 ? '#111111' : '#ffffff';
       fctx.fillRect(32, i * 32, 32, 32);
     }
-    const finStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 3.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(finCanvas) }));
+    const finStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 3.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(finCanvas) }));
     finStrip.rotation.x = -Math.PI / 2;
-    finStrip.position.set(4.8, -1.16, 0);
+    finStrip.position.set(4.8, -1.17, 0);
     g.add(finStrip);
 
-    [-1.8, 1.8].forEach(z => {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 2.5, 12), brass);
-      post.position.set(4.8, 0.05, z);
-      g.add(post);
+    [-1.82, 1.82].forEach(z => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 2.45, 18), brass);
+      post.position.set(4.8, 0.04, z);
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), brass);
+      orb.position.set(4.8, 1.32, z);
+      g.add(post, orb);
     });
-    const crossbar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.34, 3.9), brass);
-    crossbar.position.set(4.8, 1.3, 0);
+    const crossbar = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 3.7, 16), brass);
+    crossbar.rotation.x = Math.PI / 2;
+    crossbar.position.set(4.8, 1.28, 0);
     g.add(crossbar);
 
+    // Sculpted Tulip Racing Pint Mugs on glowing team pucks
+    const mugPts = [
+      new THREE.Vector2(0.01, 0), new THREE.Vector2(0.36, 0), new THREE.Vector2(0.42, 0.72),
+      new THREE.Vector2(0.47, 1.05), new THREE.Vector2(0.44, 1.24), new THREE.Vector2(0.01, 1.24)
+    ];
+    const mugGeo = new THREE.LatheGeometry(mugPts, 32);
     [0xff3b4e, 0x38bdf8].forEach((col, idx) => {
       const mug = new THREE.Group();
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.54, 0.2, 20), new THREE.MeshPhongMaterial({ color: col, emissive: col, emissiveIntensity: 0.45 }));
-      base.position.y = 0.1;
-      mug.add(base);
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.39, 1.08, 20), new THREE.MeshPhongMaterial({ color: 0xf59e0b, specular: 0xfff5cc, shininess: 85 }));
-      body.position.y = 0.72;
-      mug.add(body);
-      const foam = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.44, 0.24, 20), new THREE.MeshPhongMaterial({ color: 0xfffdf0 }));
-      foam.position.y = 1.32;
-      mug.add(foam);
-      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.065, 8, 16), brass);
-      handle.position.set(-0.42, 0.72, 0);
-      mug.add(handle);
-      mug.position.set(-4.8, -1.15, idx === 0 ? -0.88 : 0.88);
+      const puck = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.56, 0.14, 32), new THREE.MeshPhongMaterial({ color: 0x160708, shininess: 40 }));
+      puck.position.y = 0.07;
+      const glow = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.045, 10, 32), new THREE.MeshBasicMaterial({ color: col }));
+      glow.rotation.x = Math.PI / 2;
+      glow.position.y = 0.12;
+      const body = new THREE.Mesh(mugGeo, new THREE.MeshPhongMaterial({ color: 0xf59e0b, emissive: 0x451a02, specular: 0xfff5cc, shininess: 95 }));
+      body.position.y = 0.14;
+      const foam = new THREE.Mesh(new THREE.SphereGeometry(0.45, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), foamMat);
+      foam.scale.y = 0.45;
+      foam.position.y = 1.36;
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.055, 10, 20, Math.PI), brass);
+      handle.rotation.z = Math.PI / 2;
+      handle.position.set(-0.4, 0.76, 0);
+      mug.add(puck, glow, body, foam, handle);
+      mug.position.set(-4.8, -1.16, idx === 0 ? -0.88 : 0.88);
       g.add(mug);
       this.raceMugs.push(mug);
     });
@@ -1337,55 +1459,62 @@ const arena3D = {
   },
 
   buildDuelScene() {
-    // CLEANER & MORE INTENSE GOLDEN BUZZER STUDIO REACTOR ARENA!
+    // ULTRA-CLEAN LUXURY GAME-SHOW GOLDEN BUZZER ARENA!
     const g = new THREE.Group();
-    const brass = new THREE.MeshPhongMaterial({ color: 0xd49c24, specular: 0xfff0b0, shininess: 96 });
-    const obsidian = new THREE.MeshPhongMaterial({ color: 0x120608, specular: 0x552222, shininess: 68 });
+    const brass = new THREE.MeshPhongMaterial({ color: 0xdca42c, specular: 0xfff8d6, shininess: 118 });
+    const obsidian = new THREE.MeshPhongMaterial({ color: 0x140609, specular: 0x6b2c32, shininess: 85 });
 
-    // Central Floating Reactor Core Orb + Twin Counter-Rotating Brass Gyro Rings
-    this.duelBeaconMat = new THREE.MeshPhongMaterial({ color: 0x3a070b, emissive: 0x800f18, emissiveIntensity: 0.75, shininess: 120, specular: 0xffffff });
-    this.duelCoreMesh = new THREE.Mesh(new THREE.SphereGeometry(1.48, 36, 26), this.duelBeaconMat);
+    // Central Floating Crystal Orb (silky 48x36 sphere) + Sleek Gimbal Rings + Minimalist Floor Pedestal
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.48, 0.45, 40), obsidian);
+    ped.position.set(0, -2.02, 0);
+    const pedRing = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.05, 10, 44), brass);
+    pedRing.rotation.x = Math.PI / 2;
+    pedRing.position.set(0, -1.78, 0);
+    g.add(ped, pedRing);
+
+    this.duelBeaconMat = new THREE.MeshPhongMaterial({ color: 0x3a070b, emissive: 0x800f18, emissiveIntensity: 0.78, shininess: 145, specular: 0xffffff });
+    this.duelCoreMesh = new THREE.Mesh(new THREE.SphereGeometry(1.42, 48, 36), this.duelBeaconMat);
     this.duelCoreMesh.position.set(0, 0.15, 0);
     g.add(this.duelCoreMesh);
 
-    this.duelHaloOuter = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.085, 12, 56), brass);
+    this.duelHaloOuter = new THREE.Mesh(new THREE.TorusGeometry(2.08, 0.065, 14, 64), brass);
     this.duelHaloOuter.position.set(0, 0.15, 0);
     g.add(this.duelHaloOuter);
 
-    this.duelHaloInner = new THREE.Mesh(new THREE.TorusGeometry(1.82, 0.055, 10, 48), brass);
+    this.duelHaloInner = new THREE.Mesh(new THREE.TorusGeometry(1.76, 0.04, 12, 56), brass);
     this.duelHaloInner.position.set(0, 0.15, 0);
     this.duelHaloInner.rotation.x = Math.PI / 3;
     g.add(this.duelHaloInner);
 
-    // Expanding Golden Shockwave Ring on GOLD trigger!
     this.duelShockMat = new THREE.MeshBasicMaterial({ color: 0xffe082, transparent: true, opacity: 0, side: THREE.DoubleSide });
-    this.duelShockRing = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.82, 48), this.duelShockMat);
+    this.duelShockRing = new THREE.Mesh(new THREE.RingGeometry(1.42, 1.78, 56), this.duelShockMat);
     this.duelShockRing.position.set(0, 0.15, 0.25);
     g.add(this.duelShockRing);
 
-    // Sleek Obsidian Score Pillars with 2 Physical 3D Victory Orbs per Player!
+    // Sleek Chamfered Obsidian Score Pillars with Recessed Victory Bulbs
     [0xff3b4e, 0x38bdf8].forEach((col, idx) => {
       const x = idx === 0 ? -3.45 : 3.45;
-      const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.92, 2.2, 24), obsidian);
-      pod.position.set(x, -1.2, 0.25);
-      g.add(pod);
-      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.06, 8, 28), brass);
+      const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.84, 2.15, 36), obsidian);
+      pod.position.set(x, -1.18, 0.25);
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.055, 10, 36), brass);
       collar.rotation.x = Math.PI / 2;
       collar.position.set(x, -0.1, 0.25);
-      g.add(collar);
+      const foot = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.05, 10, 36), brass);
+      foot.rotation.x = Math.PI / 2;
+      foot.position.set(x, -2.2, 0.25);
+      g.add(pod, collar, foot);
 
-      const domeMat = new THREE.MeshPhongMaterial({ color: col, emissive: col, emissiveIntensity: 0.45, shininess: 110 });
-      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.54, 24, 18), domeMat);
-      dome.position.set(x, 0.14, 0.25);
+      const domeMat = new THREE.MeshPhongMaterial({ color: col, emissive: col, emissiveIntensity: 0.48, shininess: 130, specular: 0xffffff });
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 24), domeMat);
+      dome.position.set(x, 0.12, 0.25);
       g.add(dome);
       this.duelPillars.push({ dome, domeMat });
 
-      // 2 Best-of-3 Victory Light Orbs stacked on the front of each pillar
       this.duelScoreBulbs[idx] = [];
       for (let b = 0; b < 2; b++) {
         const bMat = new THREE.MeshBasicMaterial({ color: 0x2b1214 });
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), bMat);
-        bulb.position.set(x, -0.78 - b * 0.56, 1.02);
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 14), bMat);
+        bulb.position.set(x, -0.76 - b * 0.54, 0.96);
         g.add(bulb);
         this.duelScoreBulbs[idx].push(bMat);
       }
@@ -1931,6 +2060,26 @@ function runDuelHeartbeat() {
   gameData.duelBeatTimer = setTimeout(runDuelHeartbeat, nextGap);
 }
 
+function triggerDuelFakeColour(colName) {
+  if (state.phase !== 'active' || state.gameId !== 'duel' || gameData.duelSignal === 'scored') return;
+  if (gameData.duelTimerId) { clearTimeout(gameData.duelTimerId); gameData.duelTimerId = null; }
+  gameData.duelSignal = 'fake';
+  const map = {
+    purple: { c: 0x7c3aed, e: 0xa855f7, f: 340, title: '🟣 FAKEOUT!!' },
+    cyan:   { c: 0x06b6d4, e: 0x22d3ee, f: 490, title: '🔵 HOLD IT!!' },
+    green:  { c: 0x16a34a, e: 0x4ade80, f: 415, title: '🟢 NOT GOLD!!' },
+    red:    { c: 0x3a070b, e: 0x8a0e19, f: 220, title: '🔴 STEADY...' }
+  };
+  const cfg = map[colName] || map.purple;
+  arena3D.duelBeaconMat.color.setHex(cfg.c);
+  arena3D.duelBeaconMat.emissive.setHex(cfg.e);
+  arena3D.duelBeaconMat.emissiveIntensity = colName === 'red' ? 0.78 : 1.25;
+  playTone(cfg.f, 0.15, 'sine', 0.14);
+  setCallout(cfg.title, colName === 'red' ? 'WAIT FOR BLAZING GOLD!' : 'NOT GOLD — DON\'T BUZZ!');
+  if (colName === 'red') gameData.duelSignal = 'wait';
+  pushH2HState();
+}
+
 function scheduleNextDuelSignal() {
   clearDuelTimers();
   gameData.duelSignal = 'wait';
@@ -1938,22 +2087,23 @@ function scheduleNextDuelSignal() {
   setCallout(`⚡ ROUND ${gameData.duelRound} — STEADY...`, `SCORE ${gameData.duelWins[0]} - ${gameData.duelWins[1]} • ONLY BUZZ ON BLAZING GOLD!`);
   arena3D.duelBeaconMat.color.setHex(0x3a070b);
   arena3D.duelBeaconMat.emissive.setHex(0x8a0e19);
+  arena3D.duelBeaconMat.emissiveIntensity = 0.78;
   runDuelHeartbeat();
+  pushH2HState();
 
-  // 55% chance of a cheeky fakeout flash (purple or cyan!) to keep players sweating!
+  // If Host Manual Mode is ON, wait for the host's live colour taps from Remote.html!
+  if (gameData.duelHostControl) return;
+
+  // Auto mode fallback (when playing without host manual mode)
   const doFake = Math.random() < 0.55;
   const delay1 = 1600 + Math.random() * 2400;
   gameData.duelTimerId = setTimeout(() => {
-    if (state.phase !== 'active' || state.gameId !== 'duel') return;
+    if (state.phase !== 'active' || state.gameId !== 'duel' || gameData.duelHostControl) return;
     if (doFake) {
-      gameData.duelSignal = 'fake';
-      const isCyan = Math.random() < 0.5;
-      arena3D.duelBeaconMat.color.setHex(isCyan ? 0x06b6d4 : 0x7c3aed);
-      arena3D.duelBeaconMat.emissive.setHex(isCyan ? 0x22d3ee : 0xa855f7);
-      playTone(isCyan ? 490 : 340, 0.14, 'sine', 0.13);
-      setCallout(isCyan ? '🔵 HOLD IT!!' : '🟣 FAKEOUT!!', 'NOT GOLD — DON\'T BUZZ!');
+      const cols = ['purple', 'cyan', 'green'];
+      triggerDuelFakeColour(cols[Math.floor(Math.random() * cols.length)]);
       gameData.duelTimerId = setTimeout(() => {
-        if (state.phase !== 'active' || state.gameId !== 'duel') return;
+        if (state.phase !== 'active' || state.gameId !== 'duel' || gameData.duelHostControl) return;
         triggerDuelGo();
       }, 850 + Math.random() * 1450);
     } else {
@@ -2264,6 +2414,19 @@ function startRemoteListener() {
           else if (cmd.action === 'randomPlayers') handleRandomButton();
           else if (cmd.action === 'revoke') clearPhonePairs();
           else if (cmd.action === 'awardPints') awardPendingPintsToEpos();
+          else if (cmd.action && cmd.action.startsWith('duelHost|')) {
+            gameData.duelHostControl = (cmd.action.split('|')[1] === '1');
+            showToast(gameData.duelHostControl ? '🎛️ GOLDEN BUZZER: HOST MANUAL CONTROL' : '🤖 GOLDEN BUZZER: AUTO MODE', true);
+            pushH2HState();
+          } else if (cmd.action && cmd.action.startsWith('duelColor|')) {
+            const c = cmd.action.split('|')[1];
+            gameData.duelHostControl = true;
+            if (c === 'gold') {
+              if (state.phase === 'active' && state.gameId === 'duel') triggerDuelGo();
+            } else {
+              triggerDuelFakeColour(c);
+            }
+          }
           else if (cmd.action && cmd.action.startsWith('format|')) setMatchFormat(cmd.action.split('|')[1]);
           else if (cmd.action && cmd.action.startsWith('selectGame|')) selectGame(cmd.action.split('|')[1]);
           else if (cmd.action && cmd.action.startsWith('pair|')) {
@@ -2318,7 +2481,19 @@ function loopConfetti() {
 
 window.__H2H = {
   onFastTap(ev) {
-    if (!ev || ev.source !== 'H2H' || !ev.code) return;
+    if (!ev) return;
+    // Instant ~30ms Host Golden Buzzer Colour trigger from Remote.html!
+    if (ev.source === 'H2H_HOST_COLOR') {
+      if (projectorSessionPin && String(ev.pin) !== String(projectorSessionPin)) return;
+      gameData.duelHostControl = true;
+      if (ev.color === 'gold') {
+        if (state.phase === 'active' && state.gameId === 'duel') triggerDuelGo();
+      } else {
+        triggerDuelFakeColour(ev.color);
+      }
+      return;
+    }
+    if (ev.source !== 'H2H' || !ev.code) return;
     const slot = parseInt(ev.slot, 10);
     const expected = slot === 1 ? state.p1PhoneCode : (slot === 2 ? state.p2PhoneCode : null);
     if (!expected || String(ev.code) !== String(expected)) return;

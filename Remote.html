@@ -523,49 +523,75 @@ function injectHeadToHeadRemoteUI() {
         panel.id = 'controls-h2h';
         panel.style.display = 'none';
         panel.innerHTML = `
-          <div style="background:linear-gradient(160deg,#2a070b,#120204); border:1.5px solid var(--accent-gold); border-radius:14px; padding:12px; margin-bottom:12px; text-align:center;">
-            <div style="font-size:0.78em; color:var(--accent-gold); letter-spacing:2.2px; margin-bottom:4px;">⚔️ HEAD TO HEAD LIVE ARENA</div>
-            <div id="h2h-remote-matchup" style="font-size:1.25em; font-weight:bold; color:#fff; letter-spacing:1px;">PLAYER 1 VS PLAYER 2</div>
-            <div id="h2h-remote-meta" style="font-size:0.86em; color:#ffe082; letter-spacing:1.4px; margin-top:3px;">🍺 PERFECT PINT POUR • IDLE</div>
-          </div>
-
-          <div class="section-title">🎮 SELECT 3D GAME</div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
-            <button id="h2h-g-pint" class="remote-btn" style="padding:11px 6px;" onclick="sendH2HGame('pint')">🍺 PINT POUR</button>
-            <button id="h2h-g-race" class="remote-btn" style="padding:11px 6px;" onclick="sendH2HGame('race')">🐎 PINT RACE</button>
-            <button id="h2h-g-duel" class="remote-btn" style="padding:11px 6px;" onclick="sendH2HGame('duel')">⚡ GOLDEN BUZZER</button>
-            <button id="h2h-g-clock" class="remote-btn" style="padding:11px 6px;" onclick="sendH2HGame('clock')">💣 STOP CLOCK</button>
-          </div>
-
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
-            <button id="h2h-fmt-single" class="remote-btn" style="padding:9px 6px; font-size:0.9em;" onclick="fireCommand('h2h', 'format|single')">🍺 SINGLE PINT</button>
-            <button id="h2h-fmt-king" class="remote-btn" style="padding:9px 6px; font-size:0.9em;" onclick="fireCommand('h2h', 'format|king')">👑 KING OF SPILL</button>
-          </div>
-
-          <button class="aw-send-cta" style="margin-bottom:8px; font-size:1.22em;" onclick="fireCommand('h2h', 'start')">▶ START / NEXT ROUND</button>
-          <button onclick="fireCommand('h2h', 'awardPints')" style="width:100%; margin-bottom:10px; padding:11px; border-radius:10px; border:1.5px solid #fde68a; background:linear-gradient(180deg,#f59e0b,#c2410c); color:#fff; font-family:'Oswald'; font-size:1.05em; font-weight:bold; letter-spacing:1.5px; cursor:pointer;">🍺 SEND WON PINTS TO EPOS</button>
-
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
-            <button class="remote-btn btn-stage" style="padding:11px 6px;" onclick="fireCommand('h2h', 'randomPlayers')">🎲 RANDOM / NEXT</button>
-            <button class="remote-btn btn-danger" style="padding:11px 6px;" onclick="fireCommand('h2h', 'reset')">🔄 RESET GAME</button>
-          </div>
-
-          <div style="background:rgba(10,2,4,0.85); border:1px solid rgba(255,213,79,0.35); border-radius:12px; padding:10px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <span style="color:var(--accent-gold); font-size:0.88em; letter-spacing:1.6px;">📱 PAIR PHONE BUZZERS (H-CODES)</span>
-              <button onclick="fireCommand('h2h','revoke')" style="background:#2a1012; color:#ff8a80; border:1px solid #8a0e0e; border-radius:6px; padding:3px 9px; font-family:'Oswald'; font-size:0.75em; cursor:pointer;">CLEAR</button>
+          <!-- COMPACT LIVE MATCHUP BAR -->
+          <div style="background:linear-gradient(160deg,#2a070b,#120204); border:1.5px solid var(--accent-gold); border-radius:14px; padding:10px 12px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+              <span id="h2h-remote-meta" style="font-size:0.78em; color:var(--accent-gold); letter-spacing:1.6px;">🍺 PINT POUR • IDLE</span>
+              <button type="button" id="h2h-phone-drawer-btn" onclick="toggleH2HPhoneDrawer()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,213,79,0.45); color:#ffe082; border-radius:999px; padding:3px 10px; font-family:'Oswald'; font-size:0.76em; letter-spacing:1px; cursor:pointer;">📱 BUZZERS (0/2)</button>
             </div>
-            <div style="display:flex; gap:6px; margin-bottom:7px; align-items:center;">
-              <span style="color:#ff8a95; font-size:0.9em; min-width:34px; font-weight:bold;">🔴 P1</span>
-              <input type="number" id="h2h-pair-p1" placeholder="3 digits" style="flex:1; padding:8px; border-radius:7px; border:1.5px solid #ff5252; background:#140507; color:#fff; font-family:'Oswald'; font-size:1.05em; text-align:center;">
-              <button onclick="pairH2HFromRemote(1)" style="background:#ff3b4e; color:#fff; border:none; border-radius:7px; padding:8px 14px; font-family:'Oswald'; font-weight:bold; cursor:pointer;">PAIR</button>
+            <div id="h2h-remote-matchup" style="font-size:1.18em; font-weight:bold; color:#fff; letter-spacing:0.8px; text-align:center;">PLAYER 1  VS  PLAYER 2</div>
+          </div>
+
+          <!-- COLLAPSIBLE PHONE PAIRING DRAWER (HIDDEN UNTIL TAPPED!) -->
+          <div id="h2h-phone-drawer" style="display:none; background:rgba(10,2,4,0.92); border:1.5px solid rgba(255,213,79,0.45); border-radius:12px; padding:10px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
+              <span style="color:var(--accent-gold); font-size:0.84em; letter-spacing:1.4px;">📱 PAIR 3-DIGIT H-CODES</span>
+              <button onclick="fireCommand('h2h','revoke')" style="background:#2a1012; color:#ff8a80; border:1px solid #8a0e0e; border-radius:6px; padding:3px 9px; font-family:'Oswald'; font-size:0.74em; cursor:pointer;">CLEAR BOTH</button>
+            </div>
+            <div style="display:flex; gap:6px; margin-bottom:6px; align-items:center;">
+              <span style="color:#ff8a95; font-size:0.88em; min-width:32px; font-weight:bold;">🔴 P1</span>
+              <input type="number" id="h2h-pair-p1" placeholder="e.g. 482" style="flex:1; padding:7px; border-radius:7px; border:1.5px solid #ff5252; background:#140507; color:#fff; font-family:'Oswald'; font-size:1.05em; text-align:center;">
+              <button onclick="pairH2HFromRemote(1)" style="background:#ff3b4e; color:#fff; border:none; border-radius:7px; padding:7px 14px; font-family:'Oswald'; font-weight:bold; cursor:pointer;">PAIR</button>
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
-              <span style="color:#7dd3fc; font-size:0.9em; min-width:34px; font-weight:bold;">🔵 P2</span>
-              <input type="number" id="h2h-pair-p2" placeholder="3 digits" style="flex:1; padding:8px; border-radius:7px; border:1.5px solid #38bdf8; background:#140507; color:#fff; font-family:'Oswald'; font-size:1.05em; text-align:center;">
-              <button onclick="pairH2HFromRemote(2)" style="background:#0284c7; color:#fff; border:none; border-radius:7px; padding:8px 14px; font-family:'Oswald'; font-weight:bold; cursor:pointer;">PAIR</button>
+              <span style="color:#7dd3fc; font-size:0.88em; min-width:32px; font-weight:bold;">🔵 P2</span>
+              <input type="number" id="h2h-pair-p2" placeholder="e.g. 719" style="flex:1; padding:7px; border-radius:7px; border:1.5px solid #38bdf8; background:#140507; color:#fff; font-family:'Oswald'; font-size:1.05em; text-align:center;">
+              <button onclick="pairH2HFromRemote(2)" style="background:#0284c7; color:#fff; border:none; border-radius:7px; padding:7px 14px; font-family:'Oswald'; font-weight:bold; cursor:pointer;">PAIR</button>
             </div>
-            <div id="h2h-remote-phones-status" style="margin-top:7px; font-size:0.8em; color:#aaa; text-align:center; letter-spacing:1.2px;">P1: UNPAIRED • P2: UNPAIRED</div>
+            <div id="h2h-remote-phones-status" style="margin-top:6px; font-size:0.78em; color:#aaa; text-align:center; letter-spacing:1.1px;">P1: UNPAIRED • P2: UNPAIRED</div>
+          </div>
+
+          <!-- CLEAN 4-GAME PILL STRIP -->
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:8px;">
+            <button id="h2h-g-pint" class="remote-btn" style="padding:9px 2px; font-size:0.84em; gap:3px;" onclick="sendH2HGame('pint')">🍺<span>PINT</span></button>
+            <button id="h2h-g-race" class="remote-btn" style="padding:9px 2px; font-size:0.84em; gap:3px;" onclick="sendH2HGame('race')">🐎<span>RACE</span></button>
+            <button id="h2h-g-duel" class="remote-btn" style="padding:9px 2px; font-size:0.84em; gap:3px;" onclick="sendH2HGame('duel')">⚡<span>GOLD</span></button>
+            <button id="h2h-g-clock" class="remote-btn" style="padding:9px 2px; font-size:0.84em; gap:3px;" onclick="sendH2HGame('clock')">💣<span>CLOCK</span></button>
+          </div>
+
+          <!-- CLEAN 2-PILL FORMAT STRIP -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px;">
+            <button id="h2h-fmt-single" class="remote-btn" style="padding:8px 4px; font-size:0.86em; flex-direction:row;" onclick="fireCommand('h2h', 'format|single')">🍺 1 PINT</button>
+            <button id="h2h-fmt-king" class="remote-btn" style="padding:8px 4px; font-size:0.86em; flex-direction:row;" onclick="fireCommand('h2h', 'format|king')">👑 KING (3)</button>
+          </div>
+
+          <!-- MAIN START CTA -->
+          <button id="h2h-start-cta" class="aw-send-cta" style="margin-bottom:10px; font-size:1.25em; padding:13px;" onclick="fireCommand('h2h', 'start')">▶ START ROUND</button>
+
+          <!-- GOLDEN BUZZER LIVE HOST DIRECTOR (ONLY SHOWN WHEN GOLDEN BUZZER IS SELECTED!) -->
+          <div id="h2h-duel-director" style="display:none; background:linear-gradient(165deg,#24060c,#100204); border:1.5px solid #ffd54f; border-radius:14px; padding:10px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="color:#ffd54f; font-size:0.84em; letter-spacing:1.6px; font-weight:bold;">🎛️ LIVE BALL COLOURS</span>
+              <div style="display:flex; gap:4px;">
+                <button id="h2h-duel-m-host" onclick="fireCommand('h2h','duelHost|1')" style="background:#ffd54f; color:#160902; border:none; border-radius:6px; padding:3px 9px; font-family:'Oswald'; font-size:0.74em; font-weight:bold; cursor:pointer;">HOST</button>
+                <button id="h2h-duel-m-auto" onclick="fireCommand('h2h','duelHost|0')" style="background:#261012; color:#aaa; border:1px solid #555; border-radius:6px; padding:3px 9px; font-family:'Oswald'; font-size:0.74em; font-weight:bold; cursor:pointer;">AUTO</button>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px;">
+              <button onpointerdown="fireH2HDuelColor(event,'purple')" style="background:linear-gradient(180deg,#9333ea,#581c87); color:#fff; border:1.5px solid #d8b4fe; border-radius:10px; padding:12px 4px; font-family:'Oswald'; font-size:0.95em; font-weight:bold; letter-spacing:1px; cursor:pointer;">🟣 FAKE</button>
+              <button onpointerdown="fireH2HDuelColor(event,'cyan')" style="background:linear-gradient(180deg,#06b6d4,#155e75); color:#fff; border:1.5px solid #a5f3fc; border-radius:10px; padding:12px 4px; font-family:'Oswald'; font-size:0.95em; font-weight:bold; letter-spacing:1px; cursor:pointer;">🔵 FAKE</button>
+              <button onpointerdown="fireH2HDuelColor(event,'green')" style="background:linear-gradient(180deg,#22c55e,#166534); color:#fff; border:1.5px solid #bbf7d0; border-radius:10px; padding:12px 4px; font-family:'Oswald'; font-size:0.95em; font-weight:bold; letter-spacing:1px; cursor:pointer;">🟢 FAKE</button>
+            </div>
+            <button onpointerdown="fireH2HDuelColor(event,'gold')" style="width:100%; background:linear-gradient(180deg,#fff3b0,#f5b301); color:#160902; border:2px solid #ffffff; border-radius:11px; padding:14px; font-family:'Oswald'; font-size:1.28em; font-weight:bold; letter-spacing:2.2px; cursor:pointer; box-shadow:0 4px 0 #8d6100, 0 0 24px rgba(255,213,79,0.5);">🌟 FLASH GOLD NOW!!</button>
+          </div>
+
+          <!-- SMART PINT AWARD BUTTON (ONLY APPEARS WHEN PINTS ARE WON!) -->
+          <button id="h2h-award-cta" onclick="fireCommand('h2h', 'awardPints')" style="display:none; width:100%; margin-bottom:10px; padding:11px; border-radius:10px; border:1.5px solid #fde68a; background:linear-gradient(180deg,#f59e0b,#c2410c); color:#fff; font-family:'Oswald'; font-size:1.05em; font-weight:bold; letter-spacing:1.5px; cursor:pointer;">🍺 SEND WON PINTS TO EPOS</button>
+
+          <!-- SIMPLE 2-BUTTON FOOTER -->
+          <div style="display:grid; grid-template-columns:1.25fr 0.75fr; gap:8px;">
+            <button class="remote-btn btn-stage" style="padding:11px 6px; flex-direction:row;" onclick="fireCommand('h2h', 'randomPlayers')">🎲 SPIN NAMES</button>
+            <button class="remote-btn btn-danger" style="padding:11px 6px; flex-direction:row;" onclick="fireCommand('h2h', 'reset')">🔄 RESET</button>
           </div>
         `;
         if (cMym && cMym.parentNode) cMym.parentNode.insertBefore(panel, cMym.nextSibling);
@@ -573,9 +599,29 @@ function injectHeadToHeadRemoteUI() {
     }
 }
 
+function toggleH2HPhoneDrawer() {
+    const d = document.getElementById('h2h-phone-drawer');
+    if (d) d.style.display = (d.style.display === 'none') ? 'block' : 'none';
+}
+
+function fireH2HDuelColor(e, color) {
+    if (e) e.preventDefault();
+    if (navigator.vibrate) navigator.vibrate(color === 'gold' ? [40, 20, 60] : 30);
+    // Instant ~30ms WebSocket trigger straight into HeadToHead.html!
+    fetch(MYM_FAST_FB_URL + "mymBuzzer/tap.json", {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source: 'H2H_HOST_COLOR', color: color, pin: validPin, ts: Date.now() })
+    }).catch(() => fireCommand('h2h', 'duelColor|' + color));
+}
+
 function sendH2HGame(gameId) {
     if (navigator.vibrate) navigator.vibrate(25);
     fireCommand('h2h', 'selectGame|' + gameId);
+    // When host selects Golden Buzzer from their phone, auto-enable Host Manual Colour Control!
+    if (gameId === 'duel') {
+        setTimeout(() => fireCommand('h2h', 'duelHost|1'), 220);
+    }
 }
 
 function pairH2HFromRemote(slot) {
@@ -1002,18 +1048,56 @@ function startRemoteSync() {
                 const mEl = document.getElementById('h2h-remote-matchup');
                 const metaEl = document.getElementById('h2h-remote-meta');
                 const phEl = document.getElementById('h2h-remote-phones-status');
-                const gNames = { pint: '🍺 PERFECT PINT POUR', race: '🐎 PINT-SLIDE RACE', duel: '⚡ HIGH-NOON DUEL', clock: '💣 STOP THE CLOCK' };
+                const phBtn = document.getElementById('h2h-phone-drawer-btn');
+                const duelDir = document.getElementById('h2h-duel-director');
+                const awardBtn = document.getElementById('h2h-award-cta');
+                const startBtn = document.getElementById('h2h-start-cta');
+                const gNames = { pint: '🍺 PINT POUR', race: '🐎 PINT RACE', duel: '⚡ GOLDEN BUZZER', clock: '💣 STOP CLOCK' };
+
                 if (mEl) mEl.innerText = `🔴 ${h2hData.p1Name || 'P1'} (${h2hData.p1Score || 0})  VS  🔵 ${h2hData.p2Name || 'P2'} (${h2hData.p2Score || 0})`;
-                if (metaEl) metaEl.innerText = `${gNames[h2hData.gameId] || '⚔️ HEAD TO HEAD'} • ${(h2hData.phase || 'IDLE').toUpperCase()}`;
+                if (metaEl) metaEl.innerText = `${gNames[h2hData.gameId] || '⚔️ H2H'} • ${(h2hData.phase || 'IDLE').toUpperCase()}`;
+
                 ['pint', 'race', 'duel', 'clock'].forEach(gid => {
                     const b = document.getElementById('h2h-g-' + gid);
                     if (!b) return;
                     const act = (h2hData.gameId === gid);
                     b.style.borderColor = act ? 'var(--accent-gold)' : 'rgba(255,215,0,0.22)';
                     b.style.color = act ? 'var(--accent-gold)' : 'var(--text-light)';
+                    b.style.background = act ? 'rgba(255,213,79,0.16)' : '';
                 });
+
+                const isKing = (h2hData.matchFormat === 'king');
+                const fS = document.getElementById('h2h-fmt-single');
+                const fK = document.getElementById('h2h-fmt-king');
+                if (fS) { fS.style.borderColor = !isKing ? '#4ade80' : 'rgba(255,215,0,0.2)'; fS.style.color = !isKing ? '#86efac' : '#aaa'; }
+                if (fK) { fK.style.borderColor = isKing ? '#ffd54f' : 'rgba(255,215,0,0.2)'; fK.style.color = isKing ? '#ffd54f' : '#aaa'; }
+
+                if (duelDir) duelDir.style.display = (h2hData.gameId === 'duel') ? 'block' : 'none';
+                const mHost = document.getElementById('h2h-duel-m-host');
+                const mAuto = document.getElementById('h2h-duel-m-auto');
+                if (mHost && mAuto) {
+                    const hc = Boolean(h2hData.duelHostControl);
+                    mHost.style.background = hc ? '#ffd54f' : '#261012'; mHost.style.color = hc ? '#160902' : '#aaa';
+                    mAuto.style.background = !hc ? '#4ade80' : '#261012'; mAuto.style.color = !hc ? '#0a2010' : '#aaa';
+                }
+
+                if (startBtn) {
+                    startBtn.innerText = h2hData.phase === 'over' ? '🔄 NEXT ROUND / PLAY AGAIN' : (h2hData.phase === 'active' ? '⚡ ROUND IN PROGRESS' : '▶ START ROUND');
+                }
+                if (awardBtn) {
+                    const pp = h2hData.pendingPints || 0;
+                    awardBtn.style.display = pp > 0 ? 'block' : 'none';
+                    if (pp > 0) awardBtn.innerText = `🍺 SEND ${pp} ${pp === 1 ? 'PINT' : 'PINTS'} TO ${h2hData.winner || 'WINNER'}`;
+                }
+
+                const b = h2hData.buzzers || {};
+                const countPaired = (b.p1 ? 1 : 0) + (b.p2 ? 1 : 0);
+                if (phBtn) {
+                    phBtn.innerText = `📱 BUZZERS (${countPaired}/2)`;
+                    phBtn.style.borderColor = countPaired === 2 ? '#4ade80' : 'rgba(255,213,79,0.45)';
+                    phBtn.style.color = countPaired === 2 ? '#86efac' : '#ffe082';
+                }
                 if (phEl) {
-                    const b = h2hData.buzzers || {};
                     const s1 = b.p1 ? '🟢 ' + String(b.p1).replace('H', 'H-') : 'UNPAIRED';
                     const s2 = b.p2 ? '🟢 ' + String(b.p2).replace('H', 'H-') : 'UNPAIRED';
                     phEl.innerText = `P1: ${s1}  •  P2: ${s2}`;
