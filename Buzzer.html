@@ -496,8 +496,10 @@ html, body {
   function sendH2HEvent(action) {
     if (!isAuthorized || !activeH2HSlot) return;
     tapSeq++;
-    const path = activeH2HSlot === 1 ? 'h2hBuzzer/p1' : 'h2hBuzzer/p2';
-    set(ref(db, path), {
+    // Use proven writable path mymBuzzer/tap with source:'H2H' (ignored by Make Your Mark!)
+    set(ref(db, 'mymBuzzer/tap'), {
+      source: 'H2H',
+      slot: activeH2HSlot,
       code: myH2HCode,
       action: action,
       seq: tapSeq,
@@ -540,11 +542,11 @@ html, body {
   bigBtn.addEventListener('contextmenu', e => e.preventDefault());
   bigBtn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
+    try { bigBtn.setPointerCapture(e.pointerId); } catch (_) {}
     fireBuzzerTap();
   });
   bigBtn.addEventListener('pointerup', releaseH2HBuzzer);
   bigBtn.addEventListener('pointercancel', releaseH2HBuzzer);
-  bigBtn.addEventListener('pointerleave', releaseH2HBuzzer);
 </script>
 </body>
 </html>

@@ -12,9 +12,7 @@
   --accent-gold: #ffd54f;
   --accent-bright: #fff3b0;
   --p1-red: #ff3b4e;
-  --p1-dark: #8e0f18;
   --p2-blue: #38bdf8;
-  --p2-dark: #0c4a6e;
   --green: #2ecc71;
 }
 * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
@@ -28,37 +26,68 @@ html, body {
 }
 
 /* 3D STAGE CANVAS */
-#h2h-3d-viewport {
-  position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 4;
-  pointer-events: none;
-}
+#h2h-3d-viewport { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 4; pointer-events: none; }
 #h2h-3d-viewport canvas { display: block; width: 100% !important; height: 100% !important; }
 #confetti-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 95; }
 
-/* TOP CHROME & GAMES DROPDOWN */
+/* ==========================================
+   ZERO-OVERLAP CHROMEBOOK-FRIENDLY TOP BAR
+   ========================================== */
+.top-chrome-bar {
+  position: fixed; top: 10px; left: 16px; right: 16px; z-index: 30000;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
+  pointer-events: none;
+}
+.top-chrome-bar > * { pointer-events: auto; }
+
+.stage-tools { display: flex; gap: 6px; align-items: center; justify-self: start; flex-wrap: nowrap; }
+.tool-pill {
+  background: linear-gradient(180deg, rgba(40, 10, 14, 0.92), rgba(16, 4, 6, 0.96));
+  border: 1.5px solid rgba(255, 213, 79, 0.52); color: var(--accent-gold);
+  font-family: 'Oswald', sans-serif; font-size: clamp(0.72rem, 0.95vw, 0.86rem); letter-spacing: 1.2px;
+  padding: 6px 12px; border-radius: 30px; cursor: pointer; text-transform: uppercase;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.55); transition: all 0.16s; white-space: nowrap;
+}
+.tool-pill:hover { background: var(--accent-gold); color: #160902; }
+.tool-pill.connected { border-color: #4ade80; color: #86efac; }
+
+.header-banner {
+  justify-self: center;
+  background: linear-gradient(180deg, #b71c1c 0%, #6e0910 100%);
+  border: 2px solid var(--accent-gold); border-radius: 14px;
+  padding: 4px 24px;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.75), 0 0 22px rgba(255,213,79,0.22);
+  display: flex; align-items: center; gap: 10px; white-space: nowrap;
+}
+.header-sub { font-size: 0.68rem; letter-spacing: 3px; color: var(--accent-gold); opacity: 0.9; }
+.header-title {
+  margin: 0; font-family: 'Luckiest Guy', cursive; font-size: clamp(1.25rem, 1.85vw, 1.65rem); letter-spacing: 2.5px;
+  color: #fff; text-shadow: 0 2px 0 #7a5406, 0 5px 12px rgba(0,0,0,0.8); line-height: 1.1;
+}
+
 .game-selector {
-  position: fixed; top: 16px; right: 24px;
-  background: rgba(12, 3, 5, 0.85); backdrop-filter: blur(12px);
-  border-radius: 40px; padding: 5px; display: flex; gap: 4px;
-  border: 1px solid rgba(255, 213, 79, 0.3); z-index: 30000;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  justify-self: end;
+  background: rgba(12, 3, 5, 0.88); backdrop-filter: blur(12px);
+  border-radius: 40px; padding: 4px; display: flex; gap: 3px;
+  border: 1px solid rgba(255, 213, 79, 0.3);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65); white-space: nowrap;
 }
 .game-link {
   text-decoration: none; color: rgba(255, 255, 255, 0.68);
-  font-family: 'Oswald', sans-serif; font-size: 0.88em; letter-spacing: 1.5px;
-  padding: 7px 18px; border-radius: 30px; transition: all 0.2s; text-transform: uppercase;
+  font-family: 'Oswald', sans-serif; font-size: clamp(0.72rem, 0.92vw, 0.86rem); letter-spacing: 1.2px;
+  padding: 6px 13px; border-radius: 30px; transition: all 0.2s; text-transform: uppercase;
 }
 .game-link:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
 .game-dropdown { position: relative; display: flex; align-items: center; }
 .game-dropdown-btn {
   background: linear-gradient(180deg, #ffe082, #f5b301);
   border: none; color: #1c0c02; font-weight: 700;
-  font-family: 'Oswald', sans-serif; font-size: 0.88em; letter-spacing: 1.5px;
-  padding: 7px 18px; border-radius: 30px; cursor: pointer; text-transform: uppercase;
-  box-shadow: 0 2px 14px rgba(255, 213, 79, 0.45);
+  font-family: 'Oswald', sans-serif; font-size: clamp(0.72rem, 0.92vw, 0.86rem); letter-spacing: 1.2px;
+  padding: 6px 14px; border-radius: 30px; cursor: pointer; text-transform: uppercase;
+  box-shadow: 0 2px 12px rgba(255, 213, 79, 0.45);
 }
 .game-dropdown-menu {
-  display: none; position: absolute; top: calc(100% + 8px); right: 0; min-width: 210px; padding: 6px;
+  display: none; position: absolute; top: calc(100% + 8px); right: 0; min-width: 205px; padding: 6px;
   background: linear-gradient(180deg, rgba(32, 6, 10, 0.98), rgba(14, 2, 4, 0.99));
   border: 1.5px solid rgba(255, 213, 79, 0.58); border-radius: 16px;
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85); flex-direction: column; gap: 4px; z-index: 35000;
@@ -73,135 +102,169 @@ html, body {
 .game-dropdown-item:hover { background: rgba(255, 213, 79, 0.2); color: #ffe082; }
 .game-dropdown-item.active-item { background: rgba(255, 213, 79, 0.22); color: #ffd54f; font-weight: 700; }
 
-/* TOP-LEFT TOOLS */
-.stage-tools {
-  position: fixed; top: 16px; left: 24px; display: flex; gap: 8px; z-index: 25000; align-items: center;
+/* ROW 2: GAME MODE TABS & CALLOUT (CLEAN STACKED COLUMN — ZERO OVERLAP!) */
+.center-top-stack {
+  position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 20;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  width: min(680px, 56vw); pointer-events: none;
 }
-.tool-pill {
-  background: linear-gradient(180deg, rgba(40, 10, 14, 0.9), rgba(16, 4, 6, 0.95));
-  border: 1.5px solid rgba(255, 213, 79, 0.55); color: var(--accent-gold);
-  font-family: 'Oswald', sans-serif; font-size: 0.86em; letter-spacing: 1.4px;
-  padding: 8px 16px; border-radius: 30px; cursor: pointer; text-transform: uppercase;
-  box-shadow: 0 6px 18px rgba(0,0,0,0.55); transition: all 0.16s;
-}
-.tool-pill:hover { background: var(--accent-gold); color: #160902; }
-.tool-pill.connected { border-color: #4ade80; color: #86efac; }
-
-/* HEADER & GAME TABS */
-.top-header {
-  position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 20;
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-}
-.header-banner {
-  background: linear-gradient(180deg, #b71c1c 0%, #6e0910 100%);
-  border: 2.5px solid var(--accent-gold); border-radius: 14px; padding: 6px 34px;
-  box-shadow: 0 12px 30px rgba(0,0,0,0.75), 0 0 28px rgba(255,213,79,0.22);
-  text-align: center;
-}
-.header-sub { font-size: 0.72rem; letter-spacing: 4px; color: var(--accent-gold); display: block; line-height: 1; }
-.header-title {
-  margin: 0; font-family: 'Luckiest Guy', cursive; font-size: 1.95rem; letter-spacing: 3px;
-  color: #fff; text-shadow: 0 3px 0 #7a5406, 0 6px 14px rgba(0,0,0,0.8); line-height: 1.1;
-}
-
 .mode-tabs {
-  display: flex; gap: 6px; background: rgba(10, 2, 4, 0.88);
-  border: 1.5px solid rgba(255, 213, 79, 0.38); border-radius: 999px; padding: 4px;
-  box-shadow: 0 10px 26px rgba(0,0,0,0.65);
+  pointer-events: auto;
+  display: flex; gap: 5px; background: rgba(10, 2, 4, 0.9);
+  border: 1.5px solid rgba(255, 213, 79, 0.4); border-radius: 999px; padding: 3px;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.65);
 }
 .mode-tab {
   background: transparent; border: none; color: rgba(255,255,255,0.72);
-  font-family: 'Oswald', sans-serif; font-size: 0.92rem; letter-spacing: 1.4px;
-  padding: 7px 16px; border-radius: 999px; cursor: pointer; text-transform: uppercase;
-  transition: all 0.16s; font-weight: 600;
+  font-family: 'Oswald', sans-serif; font-size: clamp(0.76rem, 1vw, 0.92rem); letter-spacing: 1.2px;
+  padding: 5px 14px; border-radius: 999px; cursor: pointer; text-transform: uppercase;
+  transition: all 0.16s; font-weight: 600; white-space: nowrap;
 }
 .mode-tab:hover { color: #fff; background: rgba(255,255,255,0.1); }
 .mode-tab.active {
   background: linear-gradient(180deg, #ffe082, #d49617); color: #160902; font-weight: 700;
-  box-shadow: 0 0 18px rgba(255, 213, 79, 0.45);
+  box-shadow: 0 0 14px rgba(255, 213, 79, 0.45);
 }
 
-/* SIDE PLAYER SCOREBOARD CARDS */
+#center-callout { text-align: center; pointer-events: none; width: 100%; margin-top: 2px; }
+#callout-main {
+  font-family: 'Luckiest Guy', cursive; font-size: clamp(1.35rem, 2.4vw, 2.25rem);
+  color: var(--accent-gold); letter-spacing: 2.5px; line-height: 1.05;
+  text-shadow: 0 3px 0 #5a3800, 0 8px 22px rgba(0, 0, 0, 0.92);
+}
+#callout-sub {
+  margin-top: 2px; font-size: clamp(0.74rem, 1.02vw, 0.92rem); letter-spacing: 1.6px;
+  color: rgba(255, 255, 255, 0.88); text-transform: uppercase;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.92);
+}
+
+/* SIDE PLAYER SCOREBOARD CARDS (WITH INLINE PER-GAME NAME SELECTOR!) */
 .player-card {
-  position: fixed; top: 130px; width: 252px; z-index: 18;
-  background: linear-gradient(165deg, rgba(26, 6, 10, 0.92), rgba(10, 2, 4, 0.95));
-  border-radius: 18px; padding: 14px 16px;
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.78);
-  transition: transform 0.18s, box-shadow 0.2s;
+  position: fixed; top: 104px; width: clamp(204px, 18.5vw, 258px); z-index: 18;
+  background: linear-gradient(165deg, rgba(26, 6, 10, 0.93), rgba(10, 2, 4, 0.96));
+  border-radius: 16px; padding: 11px 13px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.78);
+  transition: transform 0.16s, box-shadow 0.2s;
 }
-.player-card.p1 { left: 24px; border: 2.5px solid var(--p1-red); box-shadow: 0 16px 38px rgba(0,0,0,0.78), 0 0 24px rgba(255, 59, 78, 0.25); }
-.player-card.p2 { right: 24px; border: 2.5px solid var(--p2-blue); box-shadow: 0 16px 38px rgba(0,0,0,0.78), 0 0 24px rgba(56, 189, 248, 0.25); }
-.player-card.pressing { transform: scale(1.04); }
-.player-card.p1.pressing { box-shadow: 0 0 40px rgba(255, 59, 78, 0.85); }
-.player-card.p2.pressing { box-shadow: 0 0 40px rgba(56, 189, 248, 0.85); }
-.player-card.winner-card { border-color: var(--accent-gold); box-shadow: 0 0 45px rgba(255, 213, 79, 0.85); transform: scale(1.06); }
+.player-card.p1 { left: 16px; border: 2px solid var(--p1-red); box-shadow: 0 14px 34px rgba(0,0,0,0.78), 0 0 22px rgba(255, 59, 78, 0.25); }
+.player-card.p2 { right: 16px; border: 2px solid var(--p2-blue); box-shadow: 0 14px 34px rgba(0,0,0,0.78), 0 0 22px rgba(56, 189, 248, 0.25); }
+.player-card.pressing { transform: scale(1.03); }
+.player-card.p1.pressing { box-shadow: 0 0 38px rgba(255, 59, 78, 0.85); }
+.player-card.p2.pressing { box-shadow: 0 0 38px rgba(56, 189, 248, 0.85); }
+.player-card.winner-card { border-color: var(--accent-gold); box-shadow: 0 0 42px rgba(255, 213, 79, 0.85); transform: scale(1.04); }
 
-.pc-tag { font-size: 0.78rem; letter-spacing: 2.5px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+.pc-tag { font-size: 0.74rem; letter-spacing: 2px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
 .p1 .pc-tag { color: #ff8a95; }
 .p2 .pc-tag { color: #7dd3fc; }
 .pc-name {
-  font-size: 1.65rem; font-weight: 700; letter-spacing: 1px; color: #fff;
-  margin: 4px 0 8px 0; text-transform: uppercase; line-height: 1.08;
+  font-size: clamp(1.22rem, 1.55vw, 1.55rem); font-weight: 700; letter-spacing: 0.8px; color: #fff;
+  margin: 3px 0 6px 0; text-transform: uppercase; line-height: 1.08;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+
+/* Inline Per-Game Name Picker inside each Player Card */
+.pc-picker-row {
+  display: flex; gap: 4px; margin-bottom: 7px; align-items: center;
+  transition: opacity 0.2s, max-height 0.2s;
+}
+body.round-active .pc-picker-row { opacity: 0; pointer-events: none; max-height: 0; margin-bottom: 0; overflow: hidden; }
+.pc-select {
+  flex: 1; min-width: 0; padding: 4px 6px; border-radius: 7px;
+  background: rgba(8, 2, 4, 0.92); color: #ffe082;
+  border: 1px solid rgba(255, 213, 79, 0.42);
+  font-family: 'Oswald', sans-serif; font-size: 0.8rem; letter-spacing: 0.5px;
+  outline: none; cursor: pointer;
+}
+.pc-mini-btn {
+  background: rgba(255, 213, 79, 0.14); border: 1px solid rgba(255, 213, 79, 0.42);
+  color: #ffe082; border-radius: 7px; padding: 4px 7px; font-size: 0.8rem;
+  cursor: pointer; flex-shrink: 0; line-height: 1.1;
+}
+.pc-mini-btn:hover { background: var(--accent-gold); color: #160902; }
+
 .pc-metric {
-  background: rgba(0, 0, 0, 0.52); border: 1px solid rgba(255, 213, 79, 0.28);
-  border-radius: 10px; padding: 8px 10px; text-align: center;
-  font-size: 1.55rem; font-weight: 700; color: var(--accent-bright); letter-spacing: 1.5px;
+  background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 213, 79, 0.28);
+  border-radius: 9px; padding: 6px 8px; text-align: center;
+  font-size: clamp(1.2rem, 1.55vw, 1.5rem); font-weight: 700; color: var(--accent-bright); letter-spacing: 1.2px;
 }
 .pc-status {
-  margin-top: 8px; font-size: 0.82rem; letter-spacing: 1.4px; text-align: center;
-  color: rgba(255, 255, 255, 0.72); text-transform: uppercase; min-height: 20px;
+  margin-top: 6px; font-size: 0.78rem; letter-spacing: 1.2px; text-align: center;
+  color: rgba(255, 255, 255, 0.74); text-transform: uppercase; min-height: 18px;
 }
-.pc-input-pill {
-  margin-top: 8px; display: flex; justify-content: center; gap: 6px; flex-wrap: wrap;
-}
+.pc-input-pill { margin-top: 6px; display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; }
 .pc-chip {
-  font-size: 0.72rem; letter-spacing: 1.1px; padding: 2px 8px; border-radius: 999px;
+  font-size: 0.68rem; letter-spacing: 0.9px; padding: 2px 7px; border-radius: 999px;
   background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2);
   color: rgba(255, 255, 255, 0.78); text-transform: uppercase;
 }
 .pc-chip.live { background: rgba(46, 204, 113, 0.22); border-color: #4ade80; color: #bbf7d0; }
+.pc-test-btn {
+  margin-top: 8px; width: 100%; padding: 7px 6px; border-radius: 9px;
+  font-family: 'Oswald', sans-serif; font-size: 0.88rem; font-weight: 700;
+  letter-spacing: 1.6px; text-transform: uppercase; cursor: pointer;
+  color: #fff; border: 1.5px solid rgba(255,255,255,0.4);
+  touch-action: none; transition: transform 0.06s;
+}
+.pc-test-btn:active { transform: scale(0.95); }
+.p1 .pc-test-btn { background: linear-gradient(180deg, #ff4b5c, #b91c1c); }
+.p2 .pc-test-btn { background: linear-gradient(180deg, #38bdf8, #0369a1); }
 
-/* CENTER HUD & CALLOUT BANNER */
-#center-callout {
-  position: fixed; top: 124px; left: 50%; transform: translateX(-50%); z-index: 19;
-  text-align: center; pointer-events: none; width: min(640px, 50vw);
+/* ALWAYS-VISIBLE ON-SCREEN QR CARD (MATCHING MAKE YOUR MARK!) */
+#stage-qr-card {
+  position: fixed; bottom: 14px; right: 16px; z-index: 22;
+  width: clamp(190px, 16.5vw, 232px);
+  background: linear-gradient(165deg, rgba(32, 6, 10, 0.94), rgba(12, 2, 4, 0.97));
+  border: 2px solid rgba(255, 213, 79, 0.68); border-radius: 16px;
+  padding: 10px 10px 9px 10px; text-align: center;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.82), 0 0 22px rgba(255, 213, 79, 0.18);
+  cursor: pointer; transition: opacity 0.25s, transform 0.2s;
 }
-#callout-main {
-  font-family: 'Luckiest Guy', cursive; font-size: clamp(2.1rem, 3.8vw, 3.3rem);
-  color: var(--accent-gold); letter-spacing: 3px; line-height: 1.05;
-  text-shadow: 0 4px 0 #5a3800, 0 10px 26px rgba(0, 0, 0, 0.92);
+#stage-qr-card:hover { transform: translateY(-2px); border-color: #fff3b0; }
+body.round-active #stage-qr-card { opacity: 0.12; pointer-events: none; }
+.sq-title { font-size: 0.8rem; letter-spacing: 2px; color: var(--accent-gold); font-weight: 700; margin-bottom: 6px; }
+.sq-img-wrap {
+  background: #fff; border-radius: 10px; padding: 6px; display: inline-block;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5); margin-bottom: 6px;
 }
-#callout-sub {
-  margin-top: 4px; font-size: 1.02rem; letter-spacing: 2.2px; color: rgba(255, 255, 255, 0.88);
-  text-transform: uppercase; text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+.sq-img-wrap img { width: clamp(92px, 8.2vw, 122px); height: clamp(92px, 8.2vw, 122px); display: block; }
+.sq-sub { font-size: 0.74rem; color: rgba(255,255,255,0.84); letter-spacing: 0.9px; line-height: 1.28; }
+.sq-status {
+  margin-top: 6px; font-size: 0.7rem; letter-spacing: 1px; padding: 3px 8px; border-radius: 999px;
+  background: rgba(0,0,0,0.55); border: 1px solid rgba(255,213,79,0.35); color: #ffe082;
 }
 
 /* BOTTOM HOST DOCK */
 .bottom-dock {
-  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 25;
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
-  background: rgba(12, 2, 4, 0.9); border: 1.5px solid rgba(255, 213, 79, 0.45);
-  border-radius: 999px; padding: 8px 14px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
+  position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 25;
+  display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; justify-content: center;
+  background: rgba(12, 2, 4, 0.92); border: 1.5px solid rgba(255, 213, 79, 0.45);
+  border-radius: 999px; padding: 6px 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
 }
 .dock-btn {
-  border-radius: 999px; padding: 9px 22px; font-family: 'Oswald', sans-serif;
-  font-size: 1.02rem; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase;
-  cursor: pointer; transition: transform 0.1s, filter 0.15s; border: 2px solid transparent;
+  border-radius: 999px; padding: 7px 18px; font-family: 'Oswald', sans-serif;
+  font-size: clamp(0.84rem, 1.05vw, 1rem); font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+  cursor: pointer; transition: transform 0.1s, filter 0.15s; border: 2px solid transparent; white-space: nowrap;
 }
 .dock-btn:active { transform: scale(0.95); }
 .dock-primary {
   background: linear-gradient(180deg, #ffe082, #d49617); color: #160902; border-color: #fff8dc;
-  box-shadow: 0 4px 0 #8d6100, 0 8px 20px rgba(0,0,0,0.55);
+  box-shadow: 0 3px 0 #8d6100, 0 6px 16px rgba(0,0,0,0.55);
 }
-.dock-secondary {
-  background: rgba(255, 255, 255, 0.08); color: #fff; border-color: rgba(255, 213, 79, 0.4);
-}
+.dock-secondary { background: rgba(255, 255, 255, 0.08); color: #fff; border-color: rgba(255, 213, 79, 0.4); }
 .dock-secondary:hover { background: rgba(255, 213, 79, 0.18); color: var(--accent-bright); }
 
-/* MODALS (PLAYER PICKER & BUZZER PAIRING) */
+/* EXTRA COMPACT CHROMEBOOK TUNING (720p / 768p HEIGHTS) */
+@media (max-height: 820px) {
+  .top-chrome-bar { top: 8px; }
+  .center-top-stack { top: 52px; gap: 3px; }
+  .player-card { top: 96px; padding: 9px 11px; }
+  #stage-qr-card { padding: 8px 8px 7px 8px; }
+  .sq-img-wrap img { width: 88px; height: 88px; }
+  .bottom-dock { bottom: 10px; padding: 5px 10px; }
+}
+
+/* MODALS */
 .modal-overlay {
   display: none; position: fixed; inset: 0; z-index: 50000;
   background: rgba(6, 1, 2, 0.86); backdrop-filter: blur(8px);
@@ -210,24 +273,21 @@ html, body {
 .modal-overlay.open { display: flex; }
 .modal-card {
   width: min(680px, 95vw); background: linear-gradient(165deg, #2d070c, #100204);
-  border: 2.5px solid var(--accent-gold); border-radius: 22px; padding: 24px 26px;
+  border: 2.5px solid var(--accent-gold); border-radius: 22px; padding: 22px 24px;
   box-shadow: 0 28px 75px rgba(0,0,0,0.92); text-align: center;
 }
-.modal-title { margin: 0 0 6px 0; font-size: 1.85rem; color: var(--accent-gold); letter-spacing: 3px; text-transform: uppercase; }
-.modal-sub { color: rgba(255,255,255,0.68); font-size: 0.92rem; letter-spacing: 1.4px; margin-bottom: 18px; text-transform: uppercase; }
+.modal-title { margin: 0 0 6px 0; font-size: 1.75rem; color: var(--accent-gold); letter-spacing: 3px; text-transform: uppercase; }
+.modal-sub { color: rgba(255,255,255,0.68); font-size: 0.9rem; letter-spacing: 1.2px; margin-bottom: 16px; text-transform: uppercase; }
 .vs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
-.vs-box {
-  background: rgba(0,0,0,0.45); border-radius: 14px; padding: 14px; text-align: left;
-}
+.vs-box { background: rgba(0,0,0,0.45); border-radius: 14px; padding: 12px; text-align: left; }
 .vs-box.p1 { border: 2px solid var(--p1-red); }
 .vs-box.p2 { border: 2px solid var(--p2-blue); }
-.vs-box label { display: block; font-size: 0.84rem; letter-spacing: 2px; margin-bottom: 6px; font-weight: 700; text-transform: uppercase; }
+.vs-box label { display: block; font-size: 0.82rem; letter-spacing: 1.8px; margin-bottom: 6px; font-weight: 700; text-transform: uppercase; }
 .vs-box select, .vs-box input {
-  width: 100%; padding: 9px 11px; margin-bottom: 8px; border-radius: 8px;
+  width: 100%; padding: 8px 10px; margin-bottom: 8px; border-radius: 8px;
   background: #140507; color: #fff; border: 1.5px solid rgba(255,213,79,0.35);
-  font-family: 'Oswald', sans-serif; font-size: 1.05rem; letter-spacing: 1px; outline: none;
+  font-family: 'Oswald', sans-serif; font-size: 1rem; letter-spacing: 1px; outline: none;
 }
-.vs-box input:focus, .vs-box select:focus { border-color: var(--accent-gold); }
 
 /* TV INTRO GATE */
 #tv-intro-gate {
@@ -235,15 +295,15 @@ html, body {
   background: radial-gradient(ellipse 70% 55% at 50% 30%, rgba(165, 22, 30, 0.65), #090102 80%);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
-.gate-title { font-family: 'Luckiest Guy', cursive; font-size: 4rem; color: #fff; letter-spacing: 5px; margin: 0 0 18px 0; text-shadow: 0 4px 0 #c58f17; }
+.gate-title { font-family: 'Luckiest Guy', cursive; font-size: 3.8rem; color: #fff; letter-spacing: 5px; margin: 0 0 18px 0; text-shadow: 0 4px 0 #c58f17; }
 .gate-box { background: rgba(20, 4, 6, 0.95); border: 2px solid var(--accent-gold); border-radius: 22px; padding: 30px 44px; display: flex; flex-direction: column; gap: 16px; align-items: center; }
 .gate-input { width: 220px; text-align: center; font-size: 2.8rem; letter-spacing: 14px; padding: 8px; border-radius: 12px; border: 2px solid rgba(255,213,79,0.5); background: #000; color: var(--accent-gold); font-family: 'Oswald', sans-serif; outline: none; }
 
 /* TOAST */
 #toast-container {
-  position: fixed; top: 82px; left: 50%; transform: translateX(-50%) translateY(-20px);
+  position: fixed; top: 58px; left: 50%; transform: translateX(-50%) translateY(-20px);
   background: rgba(14, 3, 5, 0.96); border: 2px solid #4ade80; border-radius: 999px;
-  padding: 9px 24px; color: #fff; font-size: 1rem; letter-spacing: 1.6px; text-transform: uppercase;
+  padding: 8px 22px; color: #fff; font-size: 0.95rem; letter-spacing: 1.5px; text-transform: uppercase;
   opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 90000;
 }
 #toast-container.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -263,45 +323,54 @@ html, body {
 <canvas id="confetti-canvas"></canvas>
 <div id="toast-container"></div>
 
-<div class="stage-tools">
-  <button class="tool-pill" onclick="openPlayersModal()">👥 PLAYERS</button>
-  <button class="tool-pill" onclick="openPairModal()">📱 PAIR BUZZERS</button>
-  <div class="tool-pill" id="usb-buzz-pill">🎮 USB BUZZ: IDLE</div>
-</div>
+<!-- ROW 1: ZERO-OVERLAP TOP BAR -->
+<div class="top-chrome-bar">
+  <div class="stage-tools">
+    <button class="tool-pill" onclick="openPlayersModal()">👥 PLAYERS</button>
+    <button class="tool-pill" onclick="openPairModal()">📱 PAIR</button>
+    <div class="tool-pill" id="usb-buzz-pill">🎮 USB: IDLE</div>
+  </div>
 
-<div class="game-selector">
-  <a href="MembersDraw.html" class="game-link">MEMBERS DRAW</a>
-  <a href="index.html" class="game-link">FRIDAY CLUB</a>
-  <div class="game-dropdown" id="games-nav-dropdown">
-    <button type="button" class="game-dropdown-btn" onclick="this.parentElement.classList.toggle('open')">🎮 GAMES ▾</button>
-    <div class="game-dropdown-menu">
-      <a href="MakeYourMark.html" class="game-dropdown-item">⚡ MAKE YOUR MARK!</a>
-      <a href="HeadToHead.html" class="game-dropdown-item active-item">⚔️ HEAD TO HEAD</a>
+  <div class="header-banner">
+    <h1 class="header-title">⚔️ HEAD TO HEAD</h1>
+  </div>
+
+  <div class="game-selector">
+    <a href="MembersDraw.html" class="game-link">MEMBERS</a>
+    <a href="index.html" class="game-link">FRIDAY CLUB</a>
+    <div class="game-dropdown" id="games-nav-dropdown">
+      <button type="button" class="game-dropdown-btn" onclick="this.parentElement.classList.toggle('open')">🎮 GAMES ▾</button>
+      <div class="game-dropdown-menu">
+        <a href="MakeYourMark.html" class="game-dropdown-item">⚡ MAKE YOUR MARK!</a>
+        <a href="HeadToHead.html" class="game-dropdown-item active-item">⚔️ HEAD TO HEAD</a>
+      </div>
     </div>
   </div>
 </div>
 
-<div class="top-header">
-  <div class="header-banner">
-    <span class="header-sub">THE GATE INN • FRIDAY CLUB</span>
-    <h1 class="header-title">⚔️ HEAD TO HEAD</h1>
-  </div>
+<!-- ROW 2 & 3: MODE PILLS + CALLOUT -->
+<div class="center-top-stack">
   <div class="mode-tabs">
     <button class="mode-tab active" data-game="pint" onclick="selectGame('pint')">🍺 Pint Pour</button>
     <button class="mode-tab" data-game="race" onclick="selectGame('race')">🐎 Pint Race</button>
     <button class="mode-tab" data-game="duel" onclick="selectGame('duel')">⚡ High-Noon</button>
     <button class="mode-tab" data-game="clock" onclick="selectGame('clock')">💣 Stop Clock</button>
   </div>
+  <div id="center-callout">
+    <div id="callout-main">🍺 PERFECT PINT POUR</div>
+    <div id="callout-sub">HOLD BUZZER TO POUR — RELEASE RIGHT ON THE GOLD LINE!</div>
+  </div>
 </div>
 
-<div id="center-callout">
-  <div id="callout-main">PERFECT PINT POUR</div>
-  <div id="callout-sub">HOLD YOUR BUZZER TO POUR — RELEASE RIGHT ON THE GOLD LINE!</div>
-</div>
-
+<!-- LEFT: PLAYER 1 CARD WITH INLINE PER-GAME NAME SELECTOR -->
 <div class="player-card p1" id="card-p1">
-  <div class="pc-tag"><span>🔴 PLAYER 1</span><span id="p1-score-tag">0 PTS</span></div>
+  <div class="pc-tag"><span>🔴 PLAYER 1</span><span id="p1-score-tag">0 WINS</span></div>
   <div class="pc-name" id="p1-name-display">PLAYER 1</div>
+  <div class="pc-picker-row">
+    <select id="p1-inline-select" class="pc-select" onchange="onInlinePlayerPick(1, this.value); this.blur();" title="Pick Player 1 for this game"></select>
+    <button type="button" class="pc-mini-btn" onclick="pickRandomOnePlayer(1); this.blur();" title="Random Player 1">🎲</button>
+    <button type="button" class="pc-mini-btn" onclick="promptCustomPlayer(1); this.blur();" title="Type Custom Name">✏️</button>
+  </div>
   <div class="pc-metric" id="p1-metric">READY</div>
   <div class="pc-status" id="p1-status">HOLD TO POUR</div>
   <div class="pc-input-pill">
@@ -309,11 +378,18 @@ html, body {
     <span class="pc-chip" id="p1-buzz-chip">BUZZ #1</span>
     <span class="pc-chip" id="p1-phone-chip">PHONE: --</span>
   </div>
+  <button type="button" class="pc-test-btn" onpointerdown="event.preventDefault(); onPlayerDown(0)" onpointerup="onPlayerUp(0)" onpointercancel="onPlayerUp(0)" onpointerleave="onPlayerUp(0)">🔴 P1 BUZZ / HOLD</button>
 </div>
 
+<!-- RIGHT: PLAYER 2 CARD WITH INLINE PER-GAME NAME SELECTOR -->
 <div class="player-card p2" id="card-p2">
-  <div class="pc-tag"><span>🔵 PLAYER 2</span><span id="p2-score-tag">0 PTS</span></div>
+  <div class="pc-tag"><span>🔵 PLAYER 2</span><span id="p2-score-tag">0 WINS</span></div>
   <div class="pc-name" id="p2-name-display">PLAYER 2</div>
+  <div class="pc-picker-row">
+    <select id="p2-inline-select" class="pc-select" onchange="onInlinePlayerPick(2, this.value); this.blur();" title="Pick Player 2 for this game"></select>
+    <button type="button" class="pc-mini-btn" onclick="pickRandomOnePlayer(2); this.blur();" title="Random Player 2">🎲</button>
+    <button type="button" class="pc-mini-btn" onclick="promptCustomPlayer(2); this.blur();" title="Type Custom Name">✏️</button>
+  </div>
   <div class="pc-metric" id="p2-metric">READY</div>
   <div class="pc-status" id="p2-status">HOLD TO POUR</div>
   <div class="pc-input-pill">
@@ -321,8 +397,18 @@ html, body {
     <span class="pc-chip" id="p2-buzz-chip">BUZZ #2</span>
     <span class="pc-chip" id="p2-phone-chip">PHONE: --</span>
   </div>
+  <button type="button" class="pc-test-btn" onpointerdown="event.preventDefault(); onPlayerDown(1)" onpointerup="onPlayerUp(1)" onpointercancel="onPlayerUp(1)" onpointerleave="onPlayerUp(1)">🔵 P2 BUZZ / HOLD</button>
 </div>
 
+<!-- ALWAYS-VISIBLE SCANNABLE QR CARD (LIKE MAKE YOUR MARK!) -->
+<div id="stage-qr-card" onclick="openPairModal()" title="Click to enter player H-codes">
+  <div class="sq-title">📱 PHONE BUZZER</div>
+  <div class="sq-img-wrap"><img id="stage-qr-img" src="" alt="Scan for H2H Buzzer"></div>
+  <div class="sq-sub">SCAN TO GET YOUR<br><b style="color:var(--accent-gold);">H-CODE BUZZER</b></div>
+  <div class="sq-status" id="stage-qr-status">CLICK TO PAIR P1 / P2</div>
+</div>
+
+<!-- BOTTOM HOST DOCK -->
 <div class="bottom-dock">
   <button class="dock-btn dock-secondary" onclick="pickRandomTwoPlayers()">🎲 RANDOM 2</button>
   <button class="dock-btn dock-primary" id="main-action-btn" onclick="handleMainAction()">▶ START ROUND (SPACE)</button>
@@ -332,8 +418,8 @@ html, body {
 <!-- PLAYERS MODAL -->
 <div class="modal-overlay" id="players-modal" onclick="if(event.target===this) closePlayersModal()">
   <div class="modal-card">
-    <h2 class="modal-title">👥 SELECT CONTESTANTS</h2>
-    <div class="modal-sub">Pick from tonight's ticket holders or type custom names</div>
+    <h2 class="modal-title" id="players-modal-title">👥 SELECT CONTESTANTS</h2>
+    <div class="modal-sub">Each game saves its own matchup — pick from tonight's tickets or type names</div>
     <div class="vs-grid">
       <div class="vs-box p1">
         <label style="color:#ff8a95;">🔴 Player 1 (Crimson / Key A / Buzz #1)</label>
@@ -346,7 +432,7 @@ html, body {
         <input type="text" id="p2-custom" placeholder="Type Player 2 name...">
       </div>
     </div>
-    <div style="display:flex; gap:10px; justify-content:center;">
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
       <button class="dock-btn dock-secondary" onclick="pickRandomTwoPlayers(true)">🎲 RANDOM 2 TICKETS</button>
       <button class="dock-btn dock-primary" onclick="savePlayersFromModal()">✅ LOCK IN PLAYERS</button>
       <button class="dock-btn dock-secondary" onclick="closePlayersModal()">CLOSE</button>
@@ -358,10 +444,10 @@ html, body {
 <div class="modal-overlay" id="pair-modal" onclick="if(event.target===this) closePairModal()">
   <div class="modal-card">
     <h2 class="modal-title">📱 PAIR MOBILE BUZZERS</h2>
-    <div class="modal-sub">Scan QR or open Buzzer.html → tap "Head To Head" → enter each 3-digit H-code below</div>
+    <div class="modal-sub">Players scan the QR code → get a 3-digit H-code → enter below to link P1 &amp; P2</div>
     <div style="display:flex; gap:18px; align-items:center; justify-content:center; margin-bottom:16px; flex-wrap:wrap;">
       <div style="background:#fff; padding:10px; border-radius:14px;">
-        <img id="h2h-qr-img" src="" alt="Buzzer QR" style="width:140px; height:140px; display:block;">
+        <img id="h2h-qr-img" src="" alt="Buzzer QR" style="width:146px; height:146px; display:block;">
       </div>
       <div style="flex:1; min-width:260px; display:flex; flex-direction:column; gap:10px;">
         <div class="vs-box p1" style="padding:10px 12px;">
@@ -390,51 +476,40 @@ html, body {
 <script>
 const API_URL = "https://script.google.com/a/gateinnwinsford.com/macros/s/AKfycbwX84Y6p9mRo2SUeUOrBaiFjqaI_yQ26K2kE5wO0bofcEYUlOXEnZF7q_RZTYu0Yynb/exec";
 const FB_BASE_URL = "https://friday-club-ticker-default-rtdb.europe-west1.firebasedatabase.app/";
-const FAST_FB_URL = "https://make-your-mark-remote-default-rtdb.europe-west1.firebasedatabase.app/";
 
 let projectorSessionPin = sessionStorage.getItem('hostPin') || null;
 let sessionToken = sessionStorage.getItem('sessionToken') || null;
 let allUniquePlayers = [];
 
+// Per-game independent rosters & scores so every game keeps its own name selection!
+const perGameRoster = {
+  pint:  { p1: 'PLAYER 1', p2: 'PLAYER 2', s1: 0, s2: 0 },
+  race:  { p1: 'PLAYER 1', p2: 'PLAYER 2', s1: 0, s2: 0 },
+  duel:  { p1: 'PLAYER 1', p2: 'PLAYER 2', s1: 0, s2: 0 },
+  clock: { p1: 'PLAYER 1', p2: 'PLAYER 2', s1: 0, s2: 0 }
+};
+
 const state = {
   gameId: 'pint', // pint | race | duel | clock
-  phase: 'idle',  // idle | countdown | active | reveal | over
+  phase: 'idle',  // idle | countdown | active | over
   p1Name: 'PLAYER 1',
   p2Name: 'PLAYER 2',
   p1Score: 0,
   p2Score: 0,
-  p1PhoneCode: null, // e.g. 'H482'
+  p1PhoneCode: null,
   p2PhoneCode: null,
   winner: null
 };
 
-// Per-game live runtime state
 const gameData = {
-  // Pint Pour
-  pintFill: [0, 0],        // 0..1.25 (1.00 = perfect target, >1.04 = overflow bust!)
-  pintDone: [false, false],
-  pintBust: [false, false],
-  pintHolding: [false, false],
-  pintStarted: [false, false],
-  // Race
-  racePos: [0, 0],         // 0..100
-  raceVel: [0, 0],
-  // High-Noon Duel
-  duelRound: 1,
-  duelWins: [0, 0],
-  duelSignal: 'wait',      // wait | fake | go | scored
-  duelTimerId: null,
-  duelGoPerfMs: 0,
-  // Invisible Stopwatch
-  clockStartMs: 0,
-  clockElapsed: 0,
-  clockStops: [null, null], // seconds
-  clockTarget: 10.00,
-  clockHideAt: 4.00
+  pintFill: [0, 0], pintDone: [false, false], pintBust: [false, false], pintHolding: [false, false], pintStarted: [false, false],
+  racePos: [0, 0], raceVel: [0, 0],
+  duelRound: 1, duelWins: [0, 0], duelSignal: 'wait', duelTimerId: null, duelGoPerfMs: 0,
+  clockStartMs: 0, clockElapsed: 0, clockStops: [null, null], clockTarget: 10.00, clockHideAt: 4.00
 };
 
 // ==========================================
-// WEB AUDIO SYNTH SFX (INSTANT ZERO-DELAY!)
+// WEB AUDIO SYNTH SFX
 // ==========================================
 let audioCtx = null;
 function initAudio() {
@@ -459,18 +534,21 @@ function playTone(freq, dur = 0.12, type = 'triangle', vol = 0.14, endFreq = nul
 function playFanfare() {
   [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.28, 'triangle', 0.16), i * 95));
 }
-function playBustSound() {
-  playTone(220, 0.38, 'sawtooth', 0.15, 75);
-}
-function playBell() {
-  playTone(1320, 0.45, 'sine', 0.22);
-  playTone(1980, 0.35, 'triangle', 0.12);
-}
+function playBustSound() { playTone(220, 0.38, 'sawtooth', 0.15, 75); }
+function playBell() { playTone(1320, 0.45, 'sine', 0.22); playTone(1980, 0.35, 'triangle', 0.12); }
 
 // ==========================================
-// FIREBASE PROXY WRITE & PIN GATE
+// FIREBASE PROXY & PIN GATE
 // ==========================================
 function proxyFirebaseWrite(path, method, payload) {
+  // Ultra-fast direct write if sessionToken is available; fallback to Apps Script proxy
+  const tok = sessionToken || sessionStorage.getItem('sessionToken');
+  if (tok) {
+    const url = FB_BASE_URL + path + "?auth=" + encodeURIComponent(tok);
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (payload !== undefined) opts.body = JSON.stringify(payload);
+    return fetch(url, opts).catch(() => {});
+  }
   const pin = projectorSessionPin || sessionStorage.getItem('hostPin');
   if (!pin) return Promise.resolve();
   return fetch(API_URL, {
@@ -510,8 +588,25 @@ function showToast(msg, ok = true) {
 }
 
 // ==========================================
-// LOAD FRIDAY CLUB TICKET HOLDERS
+// PER-GAME PLAYER ROSTER & INLINE SELECTORS
 // ==========================================
+function syncActiveRosterToState() {
+  const r = perGameRoster[state.gameId];
+  state.p1Name = r.p1;
+  state.p2Name = r.p2;
+  state.p1Score = r.s1;
+  state.p2Score = r.s2;
+  updatePlayerCards();
+}
+
+function saveStateToActiveRoster() {
+  const r = perGameRoster[state.gameId];
+  r.p1 = state.p1Name;
+  r.p2 = state.p2Name;
+  r.s1 = state.p1Score;
+  r.s2 = state.p2Score;
+}
+
 function loadPlayersList() {
   fetch(API_URL + "?action=getFridayNames")
     .then(r => r.json())
@@ -525,7 +620,7 @@ function loadPlayersList() {
         if (n && !seen.has(k)) { seen.add(k); allUniquePlayers.push(n); }
       });
       allUniquePlayers.sort();
-      populatePlayerSelects();
+      populateAllPlayerSelects();
       if (state.p1Name === 'PLAYER 1' && allUniquePlayers.length >= 2) {
         pickRandomTwoPlayers(false);
       }
@@ -533,13 +628,56 @@ function loadPlayersList() {
     }).catch(() => {});
 }
 
-function populatePlayerSelects() {
-  ['p1-select', 'p2-select'].forEach((id, idx) => {
+function populateAllPlayerSelects() {
+  const opts = allUniquePlayers.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`).join('');
+  ['p1-select', 'p2-select'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (sel) sel.innerHTML = `<option value="">-- Friday Club Tickets (${allUniquePlayers.length}) --</option>` + opts;
+  });
+  ['p1-inline-select', 'p2-inline-select'].forEach((id, idx) => {
     const sel = document.getElementById(id);
     if (!sel) return;
-    sel.innerHTML = `<option value="">-- Pick Friday Club Ticket Holder (${allUniquePlayers.length}) --</option>` +
-      allUniquePlayers.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`).join('');
+    sel.innerHTML = `<option value="">▾ Pick Player (${allUniquePlayers.length})</option>` + opts;
+    const curName = idx === 0 ? state.p1Name : state.p2Name;
+    const match = allUniquePlayers.find(n => n.toUpperCase() === curName.toUpperCase());
+    if (match) sel.value = match;
   });
+}
+
+function onInlinePlayerPick(slot, name) {
+  if (!name) return;
+  if (slot === 1) state.p1Name = name.toUpperCase();
+  else state.p2Name = name.toUpperCase();
+  saveStateToActiveRoster();
+  updatePlayerCards();
+  playTone(slot === 1 ? 560 : 680, 0.08, 'triangle', 0.1);
+  pushH2HState();
+}
+
+function pickRandomOnePlayer(slot) {
+  if (allUniquePlayers.length === 0) { showToast('NO TICKET HOLDERS LOADED YET', false); return; }
+  const otherName = (slot === 1 ? state.p2Name : state.p1Name).toUpperCase();
+  const candidates = allUniquePlayers.filter(n => n.toUpperCase() !== otherName);
+  const pool = candidates.length > 0 ? candidates : allUniquePlayers;
+  const pick = pool[Math.floor(Math.random() * pool.length)].toUpperCase();
+  if (slot === 1) state.p1Name = pick;
+  else state.p2Name = pick;
+  saveStateToActiveRoster();
+  updatePlayerCards();
+  playTone(720, 0.09, 'triangle', 0.11, 960);
+  pushH2HState();
+}
+
+function promptCustomPlayer(slot) {
+  const cur = slot === 1 ? state.p1Name : state.p2Name;
+  const val = window.prompt(`Enter Player ${slot} name for ${GAME_INFO[state.gameId].short}:`, cur);
+  if (val && val.trim()) {
+    if (slot === 1) state.p1Name = val.trim().toUpperCase();
+    else state.p2Name = val.trim().toUpperCase();
+    saveStateToActiveRoster();
+    updatePlayerCards();
+    pushH2HState();
+  }
 }
 
 function pickRandomTwoPlayers(fromModal = false) {
@@ -555,18 +693,20 @@ function pickRandomTwoPlayers(fromModal = false) {
     state.p1Name = 'CONTESTANT 1';
     state.p2Name = 'CONTESTANT 2';
   }
+  saveStateToActiveRoster();
   if (fromModal) {
     document.getElementById('p1-custom').value = state.p1Name;
     document.getElementById('p2-custom').value = state.p2Name;
   }
   updatePlayerCards();
   playTone(740, 0.1, 'triangle', 0.12, 980);
-  showToast(`MATCHUP: ${state.p1Name} VS ${state.p2Name}`, true);
+  showToast(`${GAME_INFO[state.gameId].short}: ${state.p1Name} VS ${state.p2Name}`, true);
   pushH2HState();
 }
 
 function openPlayersModal() {
-  populatePlayerSelects();
+  populateAllPlayerSelects();
+  document.getElementById('players-modal-title').innerText = `👥 PLAYERS — ${GAME_INFO[state.gameId].short}`;
   document.getElementById('p1-custom').value = state.p1Name;
   document.getElementById('p2-custom').value = state.p2Name;
   document.getElementById('players-modal').classList.add('open');
@@ -577,18 +717,22 @@ function savePlayersFromModal() {
   const n2 = document.getElementById('p2-custom').value.trim();
   if (n1) state.p1Name = n1.toUpperCase();
   if (n2) state.p2Name = n2.toUpperCase();
+  saveStateToActiveRoster();
   updatePlayerCards();
   closePlayersModal();
   pushH2HState();
 }
 
 // ==========================================
-// MOBILE PHONE BUZZER PAIRING (SAME Buzzer.html!)
+// MOBILE PHONE BUZZER QR & PAIRING
 // ==========================================
 function setupQR() {
   const baseUrl = window.location.href.replace(/HeadToHead\.html.*$/i, 'Buzzer.html?mode=h2h');
-  const qrImg = document.getElementById('h2h-qr-img');
-  if (qrImg) qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(baseUrl)}`;
+  const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(baseUrl)}`;
+  const modalQr = document.getElementById('h2h-qr-img');
+  const stageQr = document.getElementById('stage-qr-img');
+  if (modalQr) modalQr.src = qrSrc;
+  if (stageQr) stageQr.src = qrSrc;
 }
 function openPairModal() {
   setupQR();
@@ -637,24 +781,19 @@ function pushH2HState() {
 }
 
 // ==========================================
-// 3D ARENA ENGINE (FOUR DISTINCT 3D GAMES!)
+// 3D ARENA ENGINE (CHROMEBOOK-SCALED FRAMING!)
 // ==========================================
 const arena3D = {
   scene: null, camera: null, renderer: null, clock: null,
   groups: {},
-  // Pint Pour objects
   pintLiquid: [], pintFoam: [], pintTap: [], pintStream: [], pintSpill: [],
-  // Race objects
   raceMugs: [],
-  // Duel objects
   duelBeaconMat: null, duelPillars: [],
-  // Clock objects
-  clockCanvas: null, clockCtx: null, clockTex: null, clockFuse: null, clockSpark: null,
-  // Sparks
+  clockCanvas: null, clockCtx: null, clockTex: null, clockFuse: null,
   sparks: [],
-  _camTarget: new THREE.Vector3(0, 1.8, 12.2),
-  _lookTarget: new THREE.Vector3(0, 0.2, 0),
-  _lookCur: new THREE.Vector3(0, 0.2, 0),
+  _camTarget: new THREE.Vector3(0, 1.4, 13.8),
+  _lookTarget: new THREE.Vector3(0, 0.35, 0),
+  _lookCur: new THREE.Vector3(0, 0.35, 0),
 
   init() {
     const vp = document.getElementById('h2h-3d-viewport');
@@ -680,17 +819,16 @@ const arena3D = {
     rimR.position.set(5.5, 2.5, 4);
     this.scene.add(rimR);
 
-    // Shared Studio Floor
     const floorMat = new THREE.MeshPhongMaterial({ color: 0x220709, specular: 0x663322, shininess: 48 });
-    const floor = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 9.2, 0.4, 48), floorMat);
-    floor.position.y = -2.35;
+    const floor = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.9, 0.38, 48), floorMat);
+    floor.position.y = -2.45;
     this.scene.add(floor);
     const floorRing = new THREE.Mesh(
-      new THREE.TorusGeometry(8.5, 0.08, 10, 64),
+      new THREE.TorusGeometry(8.2, 0.08, 10, 64),
       new THREE.MeshPhongMaterial({ color: 0xd49c24, specular: 0xfff0b0, shininess: 85 })
     );
     floorRing.rotation.x = Math.PI / 2;
-    floorRing.position.y = -2.14;
+    floorRing.position.y = -2.24;
     this.scene.add(floorRing);
 
     this.buildPintScene();
@@ -703,6 +841,7 @@ const arena3D = {
       this.camera.aspect = window.innerWidth / window.innerHeight;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(window.innerWidth, window.innerHeight);
+      this.showGameGroup(state.gameId);
     });
     this.loop();
   },
@@ -715,72 +854,60 @@ const arena3D = {
     const aleMat = new THREE.MeshPhongMaterial({ color: 0xf59e0b, emissive: 0x451a03, specular: 0xffecb3, shininess: 75 });
     const foamMat = new THREE.MeshPhongMaterial({ color: 0xfffbeb, specular: 0xffffff, shininess: 20 });
 
-    // Mahogany Pub Bar Counter
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.5, 2.8), wood);
-    bar.position.set(0, -2.0, 0);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.48, 2.6), wood);
+    bar.position.set(0, -2.08, 0);
     g.add(bar);
 
-    [-2.5, 2.5].forEach((x, idx) => {
+    [-2.25, 2.25].forEach((x, idx) => {
       const teamCol = idx === 0 ? 0xff3b4e : 0x38bdf8;
-      // Team glowing coaster
-      const coaster = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.18, 0.1, 28), new THREE.MeshPhongMaterial({ color: teamCol, emissive: teamCol, emissiveIntensity: 0.35 }));
-      coaster.position.set(x, -1.72, 0);
+      const coaster = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 1.14, 0.1, 28), new THREE.MeshPhongMaterial({ color: teamCol, emissive: teamCol, emissiveIntensity: 0.35 }));
+      coaster.position.set(x, -1.8, 0);
       g.add(coaster);
 
-      // Tapered 3D Pint Glass shell (height = 3.2)
-      const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.72, 3.2, 28, 1, true), glassMat);
-      glass.position.set(x, -0.08, 0);
+      const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.7, 3.05, 28, 1, true), glassMat);
+      glass.position.set(x, -0.22, 0);
       g.add(glass);
 
-      // Glowing Gold Target Fill Line Ring (at 96% height = y +1.28)
-      const targetRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.94, 0.045, 10, 36),
-        new THREE.MeshBasicMaterial({ color: 0xffd54f })
-      );
+      const targetRing = new THREE.Mesh(new THREE.TorusGeometry(0.91, 0.045, 10, 36), new THREE.MeshBasicMaterial({ color: 0xffd54f }));
       targetRing.rotation.x = Math.PI / 2;
-      targetRing.position.set(x, 1.18, 0);
+      targetRing.position.set(x, 0.98, 0);
       g.add(targetRing);
 
-      // Liquid cylinder (scales Y from 0.01 to 1.0)
-      const liqGeo = new THREE.CylinderGeometry(0.86, 0.68, 2.85, 24);
-      liqGeo.translate(0, 1.425, 0);
+      const liqGeo = new THREE.CylinderGeometry(0.83, 0.66, 2.72, 24);
+      liqGeo.translate(0, 1.36, 0);
       const liq = new THREE.Mesh(liqGeo, aleMat.clone());
-      liq.position.set(x, -1.64, 0);
+      liq.position.set(x, -1.72, 0);
       liq.scale.y = 0.01;
       liq.visible = false;
       g.add(liq);
       this.pintLiquid.push(liq);
 
-      // Creamy Foam Head
-      const foam = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.85, 0.28, 24), foamMat);
-      foam.position.set(x, -1.5, 0);
+      const foam = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.82, 0.26, 24), foamMat);
+      foam.position.set(x, -1.58, 0);
       foam.visible = false;
       g.add(foam);
       this.pintFoam.push(foam);
 
-      // Overflow Foam Spill Disc
-      const spill = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.55, 0.14, 24), foamMat);
-      spill.position.set(x, -1.7, 0);
+      const spill = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.48, 0.14, 24), foamMat);
+      spill.position.set(x, -1.78, 0);
       spill.visible = false;
       g.add(spill);
       this.pintSpill.push(spill);
 
-      // Overhead Brass Tap Spout + Pull Handle
-      const tapBody = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.85, 14), brass);
-      tapBody.position.set(x, 2.55, 0);
+      const tapBody = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.75, 14), brass);
+      tapBody.position.set(x, 2.15, 0);
       g.add(tapBody);
 
       const handlePivot = new THREE.Group();
-      handlePivot.position.set(x, 2.85, 0);
-      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.05, 0.95, 12), new THREE.MeshPhongMaterial({ color: teamCol, shininess: 85 }));
-      handle.position.y = 0.48;
+      handlePivot.position.set(x, 2.42, 0);
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.05, 0.85, 12), new THREE.MeshPhongMaterial({ color: teamCol, shininess: 85 }));
+      handle.position.y = 0.42;
       handlePivot.add(handle);
       g.add(handlePivot);
       this.pintTap.push(handlePivot);
 
-      // Beer Pour Stream
-      const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 3.8, 10), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
-      stream.position.set(x, 0.45, 0);
+      const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.085, 3.55, 10), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+      stream.position.set(x, 0.22, 0);
       stream.visible = false;
       g.add(stream);
       this.pintStream.push(stream);
@@ -795,19 +922,16 @@ const arena3D = {
     const trackMat = new THREE.MeshPhongMaterial({ color: 0x3b120c, specular: 0x8a4b2a, shininess: 55 });
     const brass = new THREE.MeshPhongMaterial({ color: 0xd49c24, specular: 0xfff0b0, shininess: 90 });
 
-    // Long pub bar race track (runs from X = -5.5 to X = +5.5)
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.35, 3.8), trackMat);
-    deck.position.set(0, -1.25, 0);
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.35, 3.6), trackMat);
+    deck.position.set(0, -1.35, 0);
     g.add(deck);
 
-    // Brass guard rails + center divider
-    [-1.85, 0, 1.85].forEach(z => {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.14, 0.12), brass);
-      rail.position.set(0, -1.0, z);
+    [-1.75, 0, 1.75].forEach(z => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.14, 0.12), brass);
+      rail.position.set(0, -1.1, z);
       g.add(rail);
     });
 
-    // Checkered Finish Line Arch at X = +5.1
     const finCanvas = document.createElement('canvas');
     finCanvas.width = 64; finCanvas.height = 512;
     const fctx = finCanvas.getContext('2d');
@@ -817,37 +941,35 @@ const arena3D = {
       fctx.fillStyle = i % 2 === 0 ? '#111111' : '#ffffff';
       fctx.fillRect(32, i * 32, 32, 32);
     }
-    const finStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 3.7), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(finCanvas) }));
+    const finStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 3.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(finCanvas) }));
     finStrip.rotation.x = -Math.PI / 2;
-    finStrip.position.set(5.1, -1.06, 0);
+    finStrip.position.set(4.8, -1.16, 0);
     g.add(finStrip);
 
-    // Finish Archway
-    [-1.9, 1.9].forEach(z => {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 2.8, 12), brass);
-      post.position.set(5.1, 0.3, z);
+    [-1.8, 1.8].forEach(z => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 2.5, 12), brass);
+      post.position.set(4.8, 0.05, z);
       g.add(post);
     });
-    const crossbar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.38, 4.1), brass);
-    crossbar.position.set(5.1, 1.65, 0);
+    const crossbar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.34, 3.9), brass);
+    crossbar.position.set(4.8, 1.3, 0);
     g.add(crossbar);
 
-    // Twin 3D Racing Pint Mugs (P1 Crimson lane Z=-0.92, P2 Blue lane Z=+0.92)
     [0xff3b4e, 0x38bdf8].forEach((col, idx) => {
       const mug = new THREE.Group();
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.58, 0.22, 20), new THREE.MeshPhongMaterial({ color: col, emissive: col, emissiveIntensity: 0.45 }));
-      base.position.y = 0.11;
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.54, 0.2, 20), new THREE.MeshPhongMaterial({ color: col, emissive: col, emissiveIntensity: 0.45 }));
+      base.position.y = 0.1;
       mug.add(base);
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.42, 1.15, 20), new THREE.MeshPhongMaterial({ color: 0xf59e0b, specular: 0xfff5cc, shininess: 85 }));
-      body.position.y = 0.78;
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.39, 1.08, 20), new THREE.MeshPhongMaterial({ color: 0xf59e0b, specular: 0xfff5cc, shininess: 85 }));
+      body.position.y = 0.72;
       mug.add(body);
-      const foam = new THREE.Mesh(new THREE.CylinderGeometry(0.49, 0.47, 0.26, 20), new THREE.MeshPhongMaterial({ color: 0xfffdf0 }));
-      foam.position.y = 1.42;
+      const foam = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.44, 0.24, 20), new THREE.MeshPhongMaterial({ color: 0xfffdf0 }));
+      foam.position.y = 1.32;
       mug.add(foam);
-      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.07, 8, 16), brass);
-      handle.position.set(-0.46, 0.78, 0);
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.065, 8, 16), brass);
+      handle.position.set(-0.42, 0.72, 0);
       mug.add(handle);
-      mug.position.set(-5.1, -1.05, idx === 0 ? -0.92 : 0.92);
+      mug.position.set(-4.8, -1.15, idx === 0 ? -0.88 : 0.88);
       g.add(mug);
       this.raceMugs.push(mug);
     });
@@ -860,26 +982,24 @@ const arena3D = {
     const g = new THREE.Group();
     const brass = new THREE.MeshPhongMaterial({ color: 0xd49c24, specular: 0xfff0b0, shininess: 90 });
 
-    // Giant Central Studio Reaction Beacon Orb + Halo Ring
     this.duelBeaconMat = new THREE.MeshPhongMaterial({ color: 0x450a0a, emissive: 0x7f1d1d, emissiveIntensity: 0.7, shininess: 100 });
-    const orb = new THREE.Mesh(new THREE.SphereGeometry(1.55, 32, 24), this.duelBeaconMat);
-    orb.position.set(0, 0.35, 0);
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(1.42, 32, 24), this.duelBeaconMat);
+    orb.position.set(0, 0.05, 0);
     g.add(orb);
 
-    const halo = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.12, 12, 48), brass);
-    halo.position.set(0, 0.35, 0);
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(1.98, 0.11, 12, 48), brass);
+    halo.position.set(0, 0.05, 0);
     g.add(halo);
     this.duelHalo = halo;
 
-    // Twin Player Podiums with Reaction Lamps
     [0xff3b4e, 0x38bdf8].forEach((col, idx) => {
-      const x = idx === 0 ? -3.6 : 3.6;
-      const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 2.2, 20), new THREE.MeshPhongMaterial({ color: 0x26080c, specular: 0x662222, shininess: 40 }));
-      pod.position.set(x, -1.1, 0.3);
+      const x = idx === 0 ? -3.3 : 3.3;
+      const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 1.02, 2.05, 20), new THREE.MeshPhongMaterial({ color: 0x26080c, specular: 0x662222, shininess: 40 }));
+      pod.position.set(x, -1.25, 0.25);
       g.add(pod);
       const domeMat = new THREE.MeshPhongMaterial({ color: col, emissive: col, emissiveIntensity: 0.45, shininess: 95 });
-      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.62, 20, 16), domeMat);
-      dome.position.set(x, 0.25, 0.3);
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.56, 20, 16), domeMat);
+      dome.position.set(x, 0.02, 0.25);
       g.add(dome);
       this.duelPillars.push({ dome, domeMat });
     });
@@ -891,29 +1011,28 @@ const arena3D = {
   buildClockScene() {
     const g = new THREE.Group();
     const brass = new THREE.MeshPhongMaterial({ color: 0xd49c24, specular: 0xfff0b0, shininess: 90 });
-    const housing = new THREE.Mesh(new THREE.BoxGeometry(7.2, 3.2, 1.2), new THREE.MeshPhongMaterial({ color: 0x24060a, specular: 0x773333, shininess: 50 }));
-    housing.position.set(0, 0.2, -0.4);
+    const housing = new THREE.Mesh(new THREE.BoxGeometry(6.8, 3.0, 1.1), new THREE.MeshPhongMaterial({ color: 0x24060a, specular: 0x773333, shininess: 50 }));
+    housing.position.set(0, -0.1, -0.4);
     g.add(housing);
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(7.5, 3.5, 0.3), brass);
-    frame.position.set(0, 0.2, -0.8);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(7.1, 3.3, 0.3), brass);
+    frame.position.set(0, -0.1, -0.8);
     g.add(frame);
 
     this.clockCanvas = document.createElement('canvas');
     this.clockCanvas.width = 1024; this.clockCanvas.height = 420;
     this.clockCtx = this.clockCanvas.getContext('2d');
     this.clockTex = new THREE.CanvasTexture(this.clockCanvas);
-    const screen = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 2.65), new THREE.MeshBasicMaterial({ map: this.clockTex }));
-    screen.position.set(0, 0.2, 0.24);
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 2.48), new THREE.MeshBasicMaterial({ map: this.clockTex }));
+    screen.position.set(0, -0.1, 0.2);
     g.add(screen);
 
-    // Top Burning Fuse Bar
-    const fuseTrack = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.16, 0.16), new THREE.MeshBasicMaterial({ color: 0x331111 }));
-    fuseTrack.position.set(0, 2.08, 0.1);
+    const fuseTrack = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.16, 0.16), new THREE.MeshBasicMaterial({ color: 0x331111 }));
+    fuseTrack.position.set(0, 1.72, 0.1);
     g.add(fuseTrack);
-    const fuseGeo = new THREE.BoxGeometry(6.4, 0.2, 0.2);
-    fuseGeo.translate(3.2, 0, 0);
+    const fuseGeo = new THREE.BoxGeometry(6.0, 0.2, 0.2);
+    fuseGeo.translate(3.0, 0, 0);
     this.clockFuse = new THREE.Mesh(fuseGeo, new THREE.MeshBasicMaterial({ color: 0xffd54f }));
-    this.clockFuse.position.set(-3.2, 2.08, 0.12);
+    this.clockFuse.position.set(-3.0, 1.72, 0.12);
     g.add(this.clockFuse);
 
     this.drawClockScreen('00.00', 'TARGET: 10.00s', '#ffd54f');
@@ -942,10 +1061,13 @@ const arena3D = {
 
   showGameGroup(id) {
     Object.keys(this.groups).forEach(k => { this.groups[k].visible = (k === id); });
-    if (id === 'pint') { this._camTarget.set(0, 1.35, 11.4); this._lookTarget.set(0, 0.2, 0); }
-    else if (id === 'race') { this._camTarget.set(0, 3.6, 11.8); this._lookTarget.set(0, -0.5, 0); }
-    else if (id === 'duel') { this._camTarget.set(0, 1.2, 11.2); this._lookTarget.set(0, 0.2, 0); }
-    else if (id === 'clock') { this._camTarget.set(0, 0.8, 11.6); this._lookTarget.set(0, 0.2, 0); }
+    // Pull camera back slightly on compact Chromebook screens (height <= 820px) so 3D props NEVER overlap titles!
+    const compact = window.innerHeight <= 820 || window.innerWidth <= 1400;
+    const zPad = compact ? 2.4 : 0.8;
+    if (id === 'pint')       { this._camTarget.set(0, 1.35, 12.6 + zPad); this._lookTarget.set(0, 0.55, 0); }
+    else if (id === 'race')  { this._camTarget.set(0, 3.85, 13.0 + zPad); this._lookTarget.set(0, 0.15, 0); }
+    else if (id === 'duel')  { this._camTarget.set(0, 1.25, 12.2 + zPad); this._lookTarget.set(0, 0.45, 0); }
+    else if (id === 'clock') { this._camTarget.set(0, 0.95, 12.4 + zPad); this._lookTarget.set(0, 0.42, 0); }
   },
 
   spawnSparks(x, y, z, col = 0xffd54f) {
@@ -967,11 +1089,8 @@ const arena3D = {
     requestAnimationFrame(() => this.loop());
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const t = this.clock.elapsedTime;
-
-    // Update active game physics & visuals
     updateGameTick(dt, t);
 
-    // Sparks
     for (let i = this.sparks.length - 1; i >= 0; i--) {
       const s = this.sparks[i];
       s.life -= dt * 1.2;
@@ -994,27 +1113,29 @@ const arena3D = {
     this._lookCur.lerp(this._lookTarget, lerp);
     this.camera.lookAt(this._lookCur);
     this.renderer.render(this.scene, this.camera);
-
     pollUsbBuzzers();
   }
 };
 
 // ==========================================
-// GAME SELECTION, STATE & LOOP LOGIC
+// GAME SELECTION & FLOW
 // ==========================================
 const GAME_INFO = {
-  pint:  { title: '🍺 PERFECT PINT POUR', sub: 'HOLD BUZZER TO POUR — RELEASE RIGHT ON THE GOLD LINE (100%)!', idleHint: 'HOLD TO POUR' },
-  race:  { title: '🐎 PUB PINT-SLIDE RACE', sub: 'MASH YOUR BUZZER AS FAST AS YOU CAN TO REACH THE FINISH LINE!', idleHint: 'TAP FAST!' },
-  duel:  { title: '⚡ HIGH-NOON BUZZER DUEL', sub: 'WAIT FOR THE GOLD FLASH & BELL — DON\'T FALL FOR FAKEOUTS! (BEST OF 3)', idleHint: 'WAIT FOR GOLD!' },
-  clock: { title: '💣 INVISIBLE STOPWATCH', sub: 'CLOCK BLACKS OUT AT 4.00s — BUZZ CLOSEST TO 10.00 SECONDS!', idleHint: 'AIM FOR 10.00s' }
+  pint:  { short: 'PINT POUR', title: '🍺 PERFECT PINT POUR', sub: 'HOLD BUZZER TO POUR — RELEASE RIGHT ON THE GOLD LINE (100%)!', idleHint: 'HOLD TO POUR' },
+  race:  { short: 'PINT RACE', title: '🐎 PUB PINT-SLIDE RACE', sub: 'MASH YOUR BUZZER AS FAST AS YOU CAN TO REACH THE FINISH LINE!', idleHint: 'TAP FAST!' },
+  duel:  { short: 'HIGH-NOON', title: '⚡ HIGH-NOON BUZZER DUEL', sub: 'WAIT FOR THE GOLD FLASH & BELL — DON\'T FALL FOR FAKEOUTS! (BEST OF 3)', idleHint: 'WAIT FOR GOLD!' },
+  clock: { short: 'STOP CLOCK', title: '💣 INVISIBLE STOPWATCH', sub: 'CLOCK BLACKS OUT AT 4.00s — BUZZ CLOSEST TO 10.00 SECONDS!', idleHint: 'AIM FOR 10.00s' }
 };
 
 function selectGame(id) {
   if (!GAME_INFO[id]) return;
+  saveStateToActiveRoster();
   if (gameData.duelTimerId) { clearTimeout(gameData.duelTimerId); gameData.duelTimerId = null; }
   state.gameId = id;
   document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.game === id));
   arena3D.showGameGroup(id);
+  syncActiveRosterToState();
+  populateAllPlayerSelects();
   resetCurrentGame();
   pushH2HState();
 }
@@ -1023,6 +1144,7 @@ function resetCurrentGame() {
   if (gameData.duelTimerId) { clearTimeout(gameData.duelTimerId); gameData.duelTimerId = null; }
   state.phase = 'idle';
   state.winner = null;
+  document.body.classList.remove('round-active');
   stopConfetti();
   document.getElementById('card-p1').classList.remove('winner-card', 'pressing');
   document.getElementById('card-p2').classList.remove('winner-card', 'pressing');
@@ -1031,7 +1153,6 @@ function resetCurrentGame() {
   setCallout(info.title, info.sub);
   document.getElementById('main-action-btn').innerText = '▶ START ROUND (SPACE)';
 
-  // Reset per-game state
   gameData.pintFill = [0, 0];
   gameData.pintDone = [false, false];
   gameData.pintBust = [false, false];
@@ -1047,8 +1168,8 @@ function resetCurrentGame() {
 
   gameData.racePos = [0, 0];
   gameData.raceVel = [0, 0];
-  if (arena3D.raceMugs[0]) arena3D.raceMugs[0].position.x = -5.1;
-  if (arena3D.raceMugs[1]) arena3D.raceMugs[1].position.x = -5.1;
+  if (arena3D.raceMugs[0]) arena3D.raceMugs[0].position.x = -4.8;
+  if (arena3D.raceMugs[1]) arena3D.raceMugs[1].position.x = -4.8;
 
   gameData.duelRound = 1;
   gameData.duelWins = [0, 0];
@@ -1079,6 +1200,12 @@ function updatePlayerCards() {
   document.getElementById('p2-name-display').innerText = state.p2Name;
   document.getElementById('p1-score-tag').innerText = `${state.p1Score} WINS`;
   document.getElementById('p2-score-tag').innerText = `${state.p2Score} WINS`;
+
+  const s1 = document.getElementById('p1-inline-select');
+  const s2 = document.getElementById('p2-inline-select');
+  if (s1) { const m1 = allUniquePlayers.find(n => n.toUpperCase() === state.p1Name.toUpperCase()); s1.value = m1 || ''; }
+  if (s2) { const m2 = allUniquePlayers.find(n => n.toUpperCase() === state.p2Name.toUpperCase()); s2.value = m2 || ''; }
+
   const c1 = document.getElementById('p1-phone-chip');
   const c2 = document.getElementById('p2-phone-chip');
   if (c1) {
@@ -1089,15 +1216,22 @@ function updatePlayerCards() {
     c2.innerText = state.p2PhoneCode ? `PHONE: H-${state.p2PhoneCode.slice(1)}` : 'PHONE: --';
     c2.classList.toggle('live', Boolean(state.p2PhoneCode));
   }
+  const sq = document.getElementById('stage-qr-status');
+  if (sq) {
+    const t1 = state.p1PhoneCode ? `P1: H-${state.p1PhoneCode.slice(1)}` : 'P1: --';
+    const t2 = state.p2PhoneCode ? `P2: H-${state.p2PhoneCode.slice(1)}` : 'P2: --';
+    sq.innerText = (state.p1PhoneCode || state.p2PhoneCode) ? `🟢 ${t1} • ${t2}` : 'CLICK TO PAIR P1 / P2';
+  }
 }
 
 function handleMainAction() {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   initAudio();
   if (state.phase === 'over') { resetCurrentGame(); return; }
   if (state.phase === 'active' || state.phase === 'countdown') return;
 
-  // 3-2-1 Countdown before action!
   state.phase = 'countdown';
+  document.body.classList.add('round-active');
   pushH2HState();
   let count = 3;
   const tickCount = () => {
@@ -1147,10 +1281,12 @@ function startActiveRound() {
 
 function declareMatchWinner(winnerIdx, reasonText) {
   state.phase = 'over';
+  document.body.classList.remove('round-active');
   if (winnerIdx === 0) { state.p1Score++; state.winner = state.p1Name; document.getElementById('card-p1').classList.add('winner-card'); }
   else if (winnerIdx === 1) { state.p2Score++; state.winner = state.p2Name; document.getElementById('card-p2').classList.add('winner-card'); }
   else { state.winner = 'DRAW'; }
 
+  saveStateToActiveRoster();
   updatePlayerCards();
   setCallout(winnerIdx === -1 ? '🤝 IT\'S A DRAW!' : `🏆 ${state.winner} WINS!`, reasonText);
   document.getElementById('main-action-btn').innerText = '🔄 PLAY AGAIN (SPACE)';
@@ -1160,13 +1296,15 @@ function declareMatchWinner(winnerIdx, reasonText) {
 }
 
 // ==========================================
-// UNIFIED PLAYER INPUT HANDLERS (0 = P1, 1 = P2)
+// UNIFIED PLAYER INPUT HANDLERS
 // ==========================================
 function onPlayerDown(idx) {
   document.getElementById(idx === 0 ? 'card-p1' : 'card-p2').classList.add('pressing');
   if (state.phase !== 'active') {
-    // Allow lobby buzz test feedback!
     playTone(idx === 0 ? 520 : 660, 0.08, 'triangle', 0.1);
+    if (state.phase === 'idle') {
+      document.getElementById(idx === 0 ? 'p1-status' : 'p2-status').innerText = '✅ BUZZER OK! PRESS START';
+    }
     return;
   }
 
@@ -1180,7 +1318,7 @@ function onPlayerDown(idx) {
     gameData.raceVel[idx] = Math.min(gameData.raceVel[idx] + 15.5, 42);
     playTone(idx === 0 ? 340 + gameData.racePos[idx] * 3 : 420 + gameData.racePos[idx] * 3, 0.05, 'triangle', 0.07);
     const m = arena3D.raceMugs[idx];
-    if (m) arena3D.spawnSparks(m.position.x - 0.5, -0.7, m.position.z, idx === 0 ? 0xff3b4e : 0x38bdf8);
+    if (m) arena3D.spawnSparks(m.position.x - 0.5, -0.8, m.position.z, idx === 0 ? 0xff3b4e : 0x38bdf8);
   }
   else if (state.gameId === 'duel') {
     if (gameData.duelSignal === 'scored') return;
@@ -1188,10 +1326,8 @@ function onPlayerDown(idx) {
       const rt = Math.max(1, Math.round(performance.now() - gameData.duelGoPerfMs));
       scoreDuelRound(idx, `⚡ ${rt}ms REACTION TIME!`);
     } else {
-      // False start! Opponent gets the point!
       playBustSound();
-      const opp = 1 - idx;
-      scoreDuelRound(opp, `🚨 FALSE START BY ${idx === 0 ? state.p1Name : state.p2Name}!`);
+      scoreDuelRound(1 - idx, `🚨 FALSE START BY ${idx === 0 ? state.p1Name : state.p2Name}!`);
     }
   }
   else if (state.gameId === 'clock') {
@@ -1201,9 +1337,7 @@ function onPlayerDown(idx) {
     playTone(idx === 0 ? 640 : 780, 0.12, 'triangle', 0.14);
     document.getElementById(idx === 0 ? 'p1-metric' : 'p2-metric').innerText = 'LOCKED IN';
     document.getElementById(idx === 0 ? 'p1-status' : 'p2-status').innerText = '⏳ WAITING FOR REVEAL...';
-    if (gameData.clockStops[0] !== null && gameData.clockStops[1] !== null) {
-      finishClockReveal();
-    }
+    if (gameData.clockStops[0] !== null && gameData.clockStops[1] !== null) finishClockReveal();
   }
 }
 
@@ -1223,9 +1357,6 @@ function onPlayerUp(idx) {
   }
 }
 
-// ==========================================
-// GAME-SPECIFIC RULES & 3D ANIMATION TICK
-// ==========================================
 function checkPintFinish() {
   if (!gameData.pintDone[0] || !gameData.pintDone[1]) return;
   const f1 = gameData.pintBust[0] ? -1 : gameData.pintFill[0];
@@ -1233,7 +1364,6 @@ function checkPintFinish() {
   const s1 = gameData.pintBust[0] ? 'BUST' : `${Math.round(f1 * 100)}%`;
   const s2 = gameData.pintBust[1] ? 'BUST' : `${Math.round(f2 * 100)}%`;
   const summary = `${state.p1Name}: ${s1}  •  ${state.p2Name}: ${s2}`;
-
   if (f1 < 0 && f2 < 0) declareMatchWinner(-1, 'BOTH PINTS OVERFLOWED! ' + summary);
   else if (f1 > f2) declareMatchWinner(0, summary);
   else if (f2 > f1) declareMatchWinner(1, summary);
@@ -1271,7 +1401,7 @@ function triggerDuelGo() {
   gameData.duelGoPerfMs = performance.now();
   arena3D.duelBeaconMat.color.setHex(0xffd54f);
   arena3D.duelBeaconMat.emissive.setHex(0xffc107);
-  arena3D.spawnSparks(0, 0.35, 0.5, 0xffd54f);
+  arena3D.spawnSparks(0, 0.1, 0.5, 0xffd54f);
   playBell();
   setCallout('🌟 BUZZ NOW!!', 'FIRST BUZZER WINS THE POINT!');
 }
@@ -1282,7 +1412,7 @@ function scoreDuelRound(winnerIdx, msg) {
   gameData.duelWins[winnerIdx]++;
   document.getElementById('p1-metric').innerText = `${gameData.duelWins[0]} / 2`;
   document.getElementById('p2-metric').innerText = `${gameData.duelWins[1]} / 2`;
-  arena3D.spawnSparks(winnerIdx === 0 ? -3.6 : 3.6, 0.5, 0.3, 0xffd54f);
+  arena3D.spawnSparks(winnerIdx === 0 ? -3.3 : 3.3, 0.3, 0.3, 0xffd54f);
   playTone(980, 0.2, 'triangle', 0.16, 1320);
 
   if (gameData.duelWins[winnerIdx] >= 2) {
@@ -1317,7 +1447,6 @@ function updateGameTick(dt, t) {
     for (let i = 0; i < 2; i++) {
       const pouring = (state.phase === 'active' && gameData.pintHolding[i] && !gameData.pintDone[i]);
       if (pouring) {
-        // Pour rate accelerates slightly for pub suspense (~3.2s to hit 100%)
         gameData.pintFill[i] += dt * (0.28 + gameData.pintFill[i] * 0.07);
         if (Math.random() < 0.25) playTone(260 + gameData.pintFill[i] * 380, 0.04, 'sine', 0.035);
         document.getElementById(i === 0 ? 'p1-metric' : 'p2-metric').innerText = Math.min(105, Math.round(gameData.pintFill[i] * 100)) + '%';
@@ -1328,7 +1457,7 @@ function updateGameTick(dt, t) {
           gameData.pintHolding[i] = false;
           playBustSound();
           arena3D.pintSpill[i].visible = true;
-          arena3D.spawnSparks(i === 0 ? -2.5 : 2.5, 1.4, 0, 0xffffff);
+          arena3D.spawnSparks(i === 0 ? -2.25 : 2.25, 1.2, 0, 0xffffff);
           document.getElementById(i === 0 ? 'p1-metric' : 'p2-metric').innerText = '💥 BUST!';
           document.getElementById(i === 0 ? 'p1-status' : 'p2-status').innerText = 'OVERFLOWED!';
           checkPintFinish();
@@ -1341,7 +1470,7 @@ function updateGameTick(dt, t) {
         liq.visible = f > 0.01;
         liq.scale.y = Math.max(0.01, f);
         foam.visible = f > 0.03;
-        foam.position.y = -1.64 + f * 2.85 + 0.1;
+        foam.position.y = -1.72 + f * 2.72 + 0.1;
       }
       if (arena3D.pintStream[i]) arena3D.pintStream[i].visible = pouring;
       if (arena3D.pintTap[i]) {
@@ -1357,7 +1486,7 @@ function updateGameTick(dt, t) {
         gameData.raceVel[i] *= Math.exp(-3.8 * dt);
         const mug = arena3D.raceMugs[i];
         if (mug) {
-          mug.position.x = -5.1 + (gameData.racePos[i] / 100) * 10.2;
+          mug.position.x = -4.8 + (gameData.racePos[i] / 100) * 9.6;
           mug.rotation.z = -Math.min(0.24, gameData.raceVel[i] * 0.008);
         }
         document.getElementById(i === 0 ? 'p1-metric' : 'p2-metric').innerText = Math.round(gameData.racePos[i]) + '%';
@@ -1370,8 +1499,7 @@ function updateGameTick(dt, t) {
   }
   else if (state.gameId === 'duel') {
     if (state.phase === 'active' && gameData.duelSignal === 'wait') {
-      const pulse = 0.55 + Math.sin(t * 7) * 0.3;
-      arena3D.duelBeaconMat.emissiveIntensity = pulse;
+      arena3D.duelBeaconMat.emissiveIntensity = 0.55 + Math.sin(t * 7) * 0.3;
     }
   }
   else if (state.gameId === 'clock') {
@@ -1391,7 +1519,7 @@ function updateGameTick(dt, t) {
 }
 
 // ==========================================
-// USB PLAYSTATION BUZZ! CONTROLLER POLLER (SUPPORTS PRESS & HOLD!)
+// USB BUZZ! CONTROLLERS & KEYBOARD BACKUP
 // ==========================================
 let usbPrev = [false, false];
 let usbConnected = false;
@@ -1400,16 +1528,16 @@ function pollUsbBuzzers() {
   const pads = navigator.getGamepads ? navigator.getGamepads() : [];
   let hasPad = false;
   let cur = [false, false];
-
   const activePads = [];
   for (let i = 0; i < pads.length; i++) { if (pads[i]) activePads.push(pads[i]); }
   if (activePads.length > 0) {
     hasPad = true;
     const p0 = activePads[0];
-    // PS Buzz! 4-in-1 dongle: Controller 1 = buttons 0..4, Controller 2 = buttons 5..9
+    // PS Buzz! 4-in-1 dongle: C1 (0..4) & C3 (10..14) -> P1, C2 (5..9) & C4 (15..19) -> P2
     for (let b = 0; b <= 4; b++) { if (p0.buttons[b] && p0.buttons[b].pressed) cur[0] = true; }
     for (let b = 5; b <= 9; b++) { if (p0.buttons[b] && p0.buttons[b].pressed) cur[1] = true; }
-    // Also support 2 separate USB gamepads!
+    for (let b = 10; b <= 14; b++) { if (p0.buttons[b] && p0.buttons[b].pressed) cur[0] = true; }
+    for (let b = 15; b <= 19; b++) { if (p0.buttons[b] && p0.buttons[b].pressed) cur[1] = true; }
     if (activePads.length > 1) {
       const p1 = activePads[1];
       for (let b = 0; b <= 4; b++) { if (p1.buttons[b] && p1.buttons[b].pressed) cur[1] = true; }
@@ -1421,7 +1549,7 @@ function pollUsbBuzzers() {
     const pill = document.getElementById('usb-buzz-pill');
     if (pill) {
       pill.classList.toggle('connected', hasPad);
-      pill.innerText = hasPad ? '🎮 USB BUZZ: READY' : '🎮 USB BUZZ: IDLE';
+      pill.innerText = hasPad ? '🎮 USB: READY' : '🎮 USB: IDLE';
     }
     document.getElementById('p1-buzz-chip').classList.toggle('live', hasPad);
     document.getElementById('p2-buzz-chip').classList.toggle('live', hasPad);
@@ -1434,9 +1562,6 @@ function pollUsbBuzzers() {
   }
 }
 
-// ==========================================
-// KEYBOARD BACKUP (P1 = A/Q, P2 = L/P, START = SPACE)
-// ==========================================
 const keysHeld = {};
 document.addEventListener('keydown', e => {
   const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
@@ -1490,6 +1615,7 @@ function startRemoteListener() {
             const p = cmd.action.split('|');
             if (p[1]) state.p1Name = p[1].toUpperCase();
             if (p[2]) state.p2Name = p[2].toUpperCase();
+            saveStateToActiveRoster();
             updatePlayerCards();
             pushH2HState();
           }
@@ -1533,9 +1659,10 @@ function loopConfetti() {
 }
 
 window.__H2H = {
-  onPhoneEvent(slot, ev) {
-    if (!ev || !ev.code) return;
-    const expected = slot === 1 ? state.p1PhoneCode : state.p2PhoneCode;
+  onFastTap(ev) {
+    if (!ev || ev.source !== 'H2H' || !ev.code) return;
+    const slot = parseInt(ev.slot, 10);
+    const expected = slot === 1 ? state.p1PhoneCode : (slot === 2 ? state.p2PhoneCode : null);
     if (!expected || String(ev.code) !== String(expected)) return;
     if (ev.action === 'down') onPlayerDown(slot - 1);
     else if (ev.action === 'up') onPlayerUp(slot - 1);
@@ -1546,6 +1673,7 @@ window.onload = function() {
   if (projectorSessionPin) {
     document.getElementById('tv-intro-gate').style.display = 'none';
   }
+  setupQR();
   arena3D.init();
   resetCurrentGame();
   loadPlayersList();
@@ -1553,20 +1681,15 @@ window.onload = function() {
 };
 </script>
 
-<!-- ULTRA-LOW-LATENCY WEBSOCKET LISTENER FOR P1 & P2 MOBILE BUZZERS (PRESS & RELEASE!) -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
   import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
   const app = initializeApp({ databaseURL: "https://make-your-mark-remote-default-rtdb.europe-west1.firebasedatabase.app/" }, 'h2hBuzzerListener');
   const db = getDatabase(app);
-  let skip1 = true, skip2 = true;
-  onValue(ref(db, 'h2hBuzzer/p1'), snap => {
-    if (skip1) { skip1 = false; return; }
-    if (snap.val() && window.__H2H) window.__H2H.onPhoneEvent(1, snap.val());
-  });
-  onValue(ref(db, 'h2hBuzzer/p2'), snap => {
-    if (skip2) { skip2 = false; return; }
-    if (snap.val() && window.__H2H) window.__H2H.onPhoneEvent(2, snap.val());
+  let skipInit = true;
+  onValue(ref(db, 'mymBuzzer/tap'), snap => {
+    if (skipInit) { skipInit = false; return; }
+    if (snap.val() && window.__H2H) window.__H2H.onFastTap(snap.val());
   });
 </script>
 </body>
