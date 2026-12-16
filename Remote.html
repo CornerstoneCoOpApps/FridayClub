@@ -1084,7 +1084,9 @@ function startRemoteSync() {
                 if (startBtn) {
                     startBtn.innerText = h2hData.phase === 'duel_pause'
                         ? '▶ CONTINUE TO NEXT ROUND'
-                        : (h2hData.phase === 'over' ? '🔄 NEXT MATCH / PLAY AGAIN' : (h2hData.phase === 'active' ? '⚡ ROUND IN PROGRESS' : '▶ START ROUND'));
+                        : (h2hData.phase === 'pint_pause'
+                            ? '▶ NEXT POUR ROUND'
+                            : (h2hData.phase === 'over' ? '🔄 NEXT MATCH / PLAY AGAIN' : (h2hData.phase === 'active' ? '⚡ ROUND IN PROGRESS' : '▶ START ROUND')));
                 }
                 if (awardBtn) {
                     const pp = h2hData.pendingPints || 0;

@@ -55,60 +55,84 @@ body.theme-pint #stage-backdrop::after {
   background: radial-gradient(circle at 50% 54%, transparent 38%, rgba(8, 2, 2, 0.72) 100%);
 }
 
-/* 2. PINT RACE: SUNLIT HORSE RACETRACK STADIUM & EMERALD TURF */
+/* 2. PINT RACE: SUNLIT HORSE RACETRACK WITH BLURRED GRANDSTAND CROWD & EMERALD TURF */
 body.theme-race #stage-backdrop {
   background:
-    radial-gradient(ellipse 65% 32% at 50% 10%, rgba(255, 245, 200, 0.42), transparent 68%),
-    linear-gradient(180deg, #163b68 0%, #2d6fa8 28%, #63a4cf 43%, #1b5e20 44%, #144d19 66%, #0c2b10 100%);
+    radial-gradient(ellipse 68% 36% at 50% 8%, rgba(255, 245, 210, 0.42), transparent 68%),
+    linear-gradient(180deg, #1b4372 0%, #3a7eb5 26%, #7fb5d9 40%, #2a6e2c 41%, #1b521f 64%, #3c2a1b 84%, #24170e 100%);
 }
 body.theme-race #stage-backdrop::before {
-  left: 0; right: 0; top: 43%; bottom: 0;
-  /* Crisp mowed racecourse turf stripes + white paddock running rail! */
+  left: -4vw; right: -4vw; top: 24%; height: 22%;
+  /* Blurred racetrack grandstand roof & lively colourful crowd bokeh! */
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0px, rgba(255, 255, 255, 0.9) 5px, transparent 5px, transparent 14px, rgba(255, 255, 255, 0.45) 14px, rgba(255, 255, 255, 0.45) 17px, transparent 17px),
-    repeating-linear-gradient(90deg, rgba(46, 160, 67, 0.24) 0px, rgba(46, 160, 67, 0.24) 48px, rgba(16, 85, 32, 0.28) 48px, rgba(16, 85, 32, 0.28) 96px);
+    radial-gradient(circle 7px at 6% 70%, rgba(255, 110, 110, 0.85), transparent 70%),
+    radial-gradient(circle 8px at 14% 62%, rgba(255, 220, 95, 0.85), transparent 70%),
+    radial-gradient(circle 7px at 23% 74%, rgba(110, 195, 255, 0.85), transparent 70%),
+    radial-gradient(circle 9px at 34% 64%, rgba(255, 255, 255, 0.82), transparent 70%),
+    radial-gradient(circle 8px at 45% 72%, rgba(255, 130, 85, 0.85), transparent 70%),
+    radial-gradient(circle 7px at 56% 65%, rgba(255, 230, 110, 0.85), transparent 70%),
+    radial-gradient(circle 9px at 67% 73%, rgba(130, 220, 160, 0.85), transparent 70%),
+    radial-gradient(circle 8px at 78% 63%, rgba(255, 115, 155, 0.85), transparent 70%),
+    radial-gradient(circle 7px at 88% 71%, rgba(120, 200, 255, 0.85), transparent 70%),
+    radial-gradient(circle 8px at 94% 66%, rgba(255, 240, 180, 0.85), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(25, 36, 48, 0.62) 0px, rgba(25, 36, 48, 0.62) 14px, rgba(58, 72, 88, 0.55) 14px, rgba(58, 72, 88, 0.55) 28px),
+    linear-gradient(180deg, rgba(16, 28, 42, 0.85) 0%, rgba(34, 48, 62, 0.72) 55%, rgba(22, 58, 26, 0.88) 100%);
+  filter: blur(4px);
+  opacity: 0.92;
 }
 body.theme-race #stage-backdrop::after {
   inset: 0;
-  background: radial-gradient(circle at 50% 48%, transparent 40%, rgba(5, 18, 10, 0.62) 100%);
+  background: radial-gradient(circle at 50% 52%, transparent 40%, rgba(12, 8, 5, 0.58) 100%);
 }
 
-/* 3. GOLDEN BUZZER: DARK INTENSE GAME-SHOW STUDIO WITH CONVERGING SPOTLIGHTS */
+/* 3. GOLDEN BUZZER: DARK INTENSE STUDIO WITH BLURRED AUDIENCE & SPOTLIGHTS */
 body.theme-duel #stage-backdrop {
   background:
-    radial-gradient(ellipse 52% 44% at 50% 50%, rgba(120, 14, 24, 0.32) 0%, #090205 64%, #020102 100%);
+    radial-gradient(ellipse 52% 44% at 50% 50%, rgba(115, 12, 22, 0.34) 0%, #080205 62%, #020102 100%);
 }
 body.theme-duel #stage-backdrop::before {
-  top: -12vh; left: -4vw; width: 58vw; height: 120vh;
-  background: conic-gradient(from 154deg at 22% 0%, transparent 0deg, rgba(255, 215, 85, 0.26) 11deg, transparent 22deg);
-  animation: duelSpotL 8s ease-in-out infinite alternate;
+  left: -4vw; right: -4vw; top: 38%; height: 28%;
+  /* Subtle blurred dark TV studio audience silhouettes & warm bokeh lights! */
+  background:
+    radial-gradient(circle 12px at 10% 42%, rgba(255, 210, 110, 0.22), transparent 70%),
+    radial-gradient(circle 10px at 26% 35%, rgba(255, 90, 110, 0.18), transparent 70%),
+    radial-gradient(circle 14px at 50% 28%, rgba(255, 225, 130, 0.2), transparent 70%),
+    radial-gradient(circle 10px at 74% 35%, rgba(90, 190, 255, 0.18), transparent 70%),
+    radial-gradient(circle 12px at 90% 42%, rgba(255, 210, 110, 0.22), transparent 70%),
+    repeating-radial-gradient(circle at 18px 100%, rgba(18, 8, 12, 0.92) 0px, rgba(18, 8, 12, 0.92) 14px, transparent 15px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 38px 46px;
+  filter: blur(5px);
+  opacity: 0.92;
 }
 body.theme-duel #stage-backdrop::after {
-  top: -12vh; right: -4vw; width: 58vw; height: 120vh;
-  background: conic-gradient(from 184deg at 78% 0%, transparent 0deg, rgba(255, 215, 85, 0.26) 11deg, transparent 22deg);
-  animation: duelSpotR 9s ease-in-out infinite alternate;
+  top: -12vh; left: -6vw; right: -6vw; height: 120vh;
+  background:
+    conic-gradient(from 154deg at 22% 0%, transparent 0deg, rgba(255, 215, 85, 0.22) 10deg, transparent 20deg),
+    conic-gradient(from 186deg at 78% 0%, transparent 0deg, rgba(255, 215, 85, 0.22) 10deg, transparent 20deg);
+  animation: duelSpotL 7s ease-in-out infinite alternate;
 }
-@keyframes duelSpotL { 0% { transform: rotate(-7deg); opacity: 0.65; } 100% { transform: rotate(8deg); opacity: 1; } }
-@keyframes duelSpotR { 0% { transform: rotate(7deg); opacity: 0.65; } 100% { transform: rotate(-8deg); opacity: 1; } }
+@keyframes duelSpotL { 0% { opacity: 0.65; } 100% { opacity: 1; } }
 
-/* 4. STOP THE CLOCK: PITCH-DARK STUDIO WITH INTENSE OVERHEAD TICKING SPOTLIGHT */
+/* 4. STOP THE CLOCK: ULTRA-DARK, SCARY, INTENSE SINGLE SPOTLIGHT VOID */
 body.theme-clock #stage-backdrop {
-  background: radial-gradient(ellipse 56% 52% at 50% 48%, rgba(45, 32, 12, 0.34) 0%, #050304 58%, #010101 100%);
+  background: radial-gradient(ellipse 44% 46% at 50% 48%, rgba(28, 22, 14, 0.42) 0%, #030203 48%, #000000 100%);
 }
 body.theme-clock #stage-backdrop::before {
-  top: -8vh; left: 50%; width: 70vw; height: 115vh; transform: translateX(-50%);
-  background: conic-gradient(from 164deg at 50% 0%, transparent 0deg, rgba(255, 224, 130, 0.24) 16deg, transparent 32deg);
-  animation: clockBeamPulse 2s ease-in-out infinite alternate;
+  top: -6vh; left: 50%; width: 52vw; height: 112vh; transform: translateX(-50%);
+  background: conic-gradient(from 168deg at 50% 0%, transparent 0deg, rgba(255, 232, 165, 0.30) 12deg, transparent 24deg);
+  filter: blur(6px);
+  animation: clockBeamPulse 1.8s ease-in-out infinite alternate;
 }
 body.theme-clock.clock-blackout #stage-backdrop::before {
-  background: conic-gradient(from 166deg at 50% 0%, transparent 0deg, rgba(255, 55, 65, 0.34) 14deg, transparent 28deg);
-  animation: clockBeamPulse 0.65s ease-in-out infinite alternate;
+  width: 40vw;
+  background: conic-gradient(from 170deg at 50% 0%, transparent 0deg, rgba(255, 32, 48, 0.44) 10deg, transparent 20deg);
+  animation: clockBeamPulse 0.52s ease-in-out infinite alternate;
 }
 body.theme-clock #stage-backdrop::after {
   inset: 0;
-  background: radial-gradient(circle at 50% 50%, transparent 25%, rgba(0, 0, 0, 0.9) 100%);
+  background: radial-gradient(circle at 50% 50%, transparent 18%, rgba(0, 0, 0, 0.96) 82%);
 }
-@keyframes clockBeamPulse { from { opacity: 0.55; } to { opacity: 1; } }
+@keyframes clockBeamPulse { from { opacity: 0.5; } to { opacity: 1; } }
 
 /* INTENSE HIGH-NOON VIGNETTE & GOLD STROBE OVERLAYS */
 #duel-vignette {
@@ -663,11 +687,13 @@ const state = {
 };
 
 const gameData = {
-  // Pint Pour (harder + settling foam inertia + real wave slosh + dramatic spill!)
+  // Pint Pour (slower, Best of 3, settling foam inertia + zero-overlap wavy slosh + spill!)
+  pintRound: 1,
+  pintWins: [0, 0],
   pintFill: [0, 0],
-  pintVel: [0, 0],        // settling inertia after release!
-  pintWave: [0, 0],       // slosh amplitude
-  pintSpillProg: [0, 0],  // 0..1 dramatic spill waterfall progress
+  pintVel: [0, 0],
+  pintWave: [0, 0],
+  pintSpillProg: [0, 0],
   pintDone: [false, false],
   pintSettling: [false, false],
   pintBust: [false, false],
@@ -675,15 +701,20 @@ const gameData = {
   pintStarted: [false, false],
   pintSurgeSeed: [0, 0],
 
-  // Race
+  // Race (longer distance + ` key toggles between 3D Horses and 3D Pint Mugs!)
   racePos: [0, 0],
   raceVel: [0, 0],
+  raceModel: 'horse',     // 'horse' | 'pint' (press ` key to toggle!)
+  raceCamPhase: 0,
 
-  // Intense High-Noon Golden Buzzer
+  // Intense High-Noon Golden Buzzer (truly random 0..4 multi-fakeouts + dynamic camera!)
   duelRound: 1,
   duelWins: [0, 0],
-  duelSignal: 'wait',     // wait | fake | go | scored
-  duelHostControl: false, // true = Host triggers fakeout colours & GOLD from Remote!
+  duelSignal: 'wait',
+  duelHostControl: false,
+  duelFakeoutsLeft: 0,
+  duelFocusPlayer: -1,    // -1 = center, 0 = P1 podium, 1 = P2 podium
+  duelPressAnim: [0, 0],  // physical button depress animation 0..1
   duelTimerId: null,
   duelBeatTimer: null,
   duelGoPerfMs: 0,
@@ -701,20 +732,27 @@ const gameData = {
 };
 
 // ==========================================
-// REAL GAME-SHOW & PUB AUDIO ENGINE (LOCAL CDN MP3s + REALISTIC BEER POUR + FALLBACKS!)
+// CUSTOM CURATED GAME-SHOW & PUB AUDIO ENGINE (ZERO LOUD CELEBRATE!)
 // ==========================================
 const sfxBank = {
-  celebrate: new Audio('assets/audio/celebrate.mp3'),
-  buzzer:    new Audio('assets/audio/buzzer.mp3'),
-  heartbeat: new Audio('assets/audio/heartbeat.mp3'),
-  sad:       new Audio('assets/audio/sad.mp3'),
-  ooh:       new Audio('assets/audio/ooh.mp3'),
-  whistle:   new Audio('assets/audio/whistle.mp3'),
-  drumroll:  new Audio('assets/audio/drumroll.mp3'),
-  // Optional drop-in MP3 slots: if you add these files into assets/audio/, they play automatically!
-  williamTellMp3: new Audio('assets/audio/william-tell.mp3'),
-  beerPourMp3:    new Audio('assets/audio/beer-pour.mp3'),
-  goldenBuzzerMp3:new Audio('assets/audio/golden-buzzer.mp3')
+  // User's custom added sound effects (URL-encoded for spaces!)
+  pintAmbience:     new Audio(encodeURI('assets/audio/Pint pour game background ambience.mp3')),
+  pintPour:         new Audio(encodeURI('assets/audio/Pint Pour Sound.mp3')),
+  pintDoubleFail:   new Audio(encodeURI('assets/audio/fail-wha-wha-version for double fail on pints.mp3')),
+  raceSelectTrumpet:new Audio(encodeURI('assets/audio/horse-racing-trumpet-game-selection.mp3')),
+  raceAmbience:     new Audio(encodeURI('assets/audio/Horse Racing Ambience for continuous play.mp3')),
+  williamTellMp3:   new Audio(encodeURI('assets/audio/william-tell-overture for game start.mp3')),
+  gallopRace:       new Audio(encodeURI('assets/audio/gallop-for-racing.mp3')),
+  goldenBuzzerStart:new Audio(encodeURI('assets/audio/GoldenBuzzer music for game start.mp3')),
+  goldenBuzzerDing: new Audio(encodeURI('assets/audio/button ding golden buzzer.mp3')),
+  clockStartMusic:  new Audio(encodeURI('assets/audio/clock music for game start.mp3')),
+  clockHeartbeat:   new Audio(encodeURI('assets/audio/heartbeat_background music for clock.mp3')),
+  // Shared SFX (celebrate.mp3 intentionally removed so wins stay crisp & pleasant!)
+  buzzer:           new Audio('assets/audio/buzzer.mp3'),
+  heartbeat:        new Audio('assets/audio/heartbeat.mp3'),
+  sad:              new Audio('assets/audio/sad.mp3'),
+  ooh:              new Audio('assets/audio/ooh.mp3'),
+  whistle:          new Audio('assets/audio/whistle.mp3')
 };
 const sfxReady = {};
 Object.keys(sfxBank).forEach(k => {
@@ -724,12 +762,41 @@ Object.keys(sfxBank).forEach(k => {
   a.addEventListener('error', () => { sfxReady[k] = false; });
   try { a.load(); } catch (_) {}
 });
-sfxBank.heartbeat.loop = true;
-sfxBank.heartbeat.volume = 0.78;
-sfxBank.beerPourMp3.loop = true;
+sfxBank.pintAmbience.loop = true;
+sfxBank.pintPour.loop = true;
+sfxBank.raceAmbience.loop = true;
+sfxBank.gallopRace.loop = true;
 sfxBank.williamTellMp3.loop = true;
+sfxBank.goldenBuzzerStart.loop = true;
+sfxBank.clockStartMusic.loop = true;
+sfxBank.clockHeartbeat.loop = true;
+sfxBank.heartbeat.loop = true;
 
-function playRealSfx(name, vol = 0.85, fallbackFn = null) {
+let currentAmbienceKey = null;
+function setGameAmbience(gameId) {
+  const want = gameId === 'pint' ? 'pintAmbience' : (gameId === 'race' ? 'raceAmbience' : null);
+  if (currentAmbienceKey && currentAmbienceKey !== want) stopRealLoop(currentAmbienceKey);
+  currentAmbienceKey = want;
+  if (want) {
+    const a = sfxBank[want];
+    if (a && a.paused) {
+      a.volume = want === 'pintAmbience' ? 0.24 : 0.26;
+      a.play().catch(() => {});
+    }
+  }
+}
+function stopAllRoundMusic() {
+  stopRealLoop('williamTellMp3');
+  stopRealLoop('gallopRace');
+  stopRealLoop('goldenBuzzerStart');
+  stopRealLoop('clockStartMusic');
+  stopRealLoop('clockHeartbeat');
+  stopRealLoop('heartbeat');
+  beerPourAudio.stop();
+  williamTell.stop();
+}
+
+function playRealSfx(name, vol = 0.72, fallbackFn = null) {
   const a = sfxBank[name];
   if (a && sfxReady[name] !== false) {
     try {
@@ -749,14 +816,13 @@ function stopRealLoop(name) {
   try { a.pause(); a.currentTime = 0; } catch (_) {}
 }
 
-// Continuous Realistic Pub Tap Pour + Rising Carbonation Fizz Synthesizer (used if beer-pour.mp3 isn't added)
 const beerPourAudio = {
-  active: false, src: null, bp: null, fizzBp: null, gain: null,
+  active: false, src: null, bp: null, gain: null,
   start() {
     if (this.active) return;
     this.active = true;
-    if (sfxReady.beerPourMp3) {
-      playRealSfx('beerPourMp3', 0.8);
+    if (sfxReady.pintPour !== false) {
+      playRealSfx('pintPour', 0.78);
       return;
     }
     try {
@@ -767,43 +833,30 @@ const beerPourAudio = {
       let b0 = 0, b1 = 0, b2 = 0;
       for (let i = 0; i < len; i++) {
         const w = Math.random() * 2 - 1;
-        b0 = 0.997 * b0 + w * 0.029;
-        b1 = 0.985 * b1 + w * 0.032;
-        b2 = 0.950 * b2 + w * 0.048;
+        b0 = 0.997 * b0 + w * 0.029; b1 = 0.985 * b1 + w * 0.032; b2 = 0.95 * b2 + w * 0.048;
         data[i] = (b0 + b1 + b2 + w * 0.09) * 1.4;
       }
       const src = audioCtx.createBufferSource();
       src.buffer = buf; src.loop = true;
       const bp = audioCtx.createBiquadFilter();
       bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = 1.9;
-      const fizz = audioCtx.createBiquadFilter();
-      fizz.type = 'highpass'; fizz.frequency.value = 2600;
       const gain = audioCtx.createGain();
       gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-      gain.gain.linearRampToValueAtTime(0.28, audioCtx.currentTime + 0.08);
-      const fizzGain = audioCtx.createGain();
-      fizzGain.gain.value = 0.14;
+      gain.gain.linearRampToValueAtTime(0.24, audioCtx.currentTime + 0.08);
       src.connect(bp); bp.connect(gain); gain.connect(audioCtx.destination);
-      src.connect(fizz); fizz.connect(fizzGain); fizzGain.connect(audioCtx.destination);
       src.start();
-      this.src = src; this.bp = bp; this.gain = gain; this.fizzGain = fizzGain;
+      this.src = src; this.bp = bp; this.gain = gain;
     } catch (_) {}
   },
   setFillPitch(fillNorm) {
-    // Authentic hollow-to-full glass pitch rise as liquid fills the pint!
-    if (this.bp && audioCtx) {
-      const f = 440 + Math.min(1.1, fillNorm) * 760;
-      this.bp.frequency.setTargetAtTime(f, audioCtx.currentTime, 0.05);
-    }
+    if (this.bp && audioCtx) this.bp.frequency.setTargetAtTime(440 + Math.min(1.1, fillNorm) * 760, audioCtx.currentTime, 0.05);
   },
   stop() {
     if (!this.active) return;
     this.active = false;
-    stopRealLoop('beerPourMp3');
+    stopRealLoop('pintPour');
     try {
-      if (this.gain && audioCtx) {
-        this.gain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.04);
-      }
+      if (this.gain && audioCtx) this.gain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.04);
       const s = this.src;
       setTimeout(() => { try { if (s) s.stop(); } catch (_) {} }, 90);
     } catch (_) {}
@@ -815,8 +868,9 @@ let audioCtx = null;
 function initAudio() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (audioCtx.state === 'suspended') audioCtx.resume();
+  setGameAmbience(state.gameId);
 }
-function playTone(freq, dur = 0.12, type = 'triangle', vol = 0.14, endFreq = null) {
+function playTone(freq, dur = 0.12, type = 'triangle', vol = 0.12, endFreq = null) {
   try {
     initAudio();
     const osc = audioCtx.createOscillator();
@@ -832,60 +886,43 @@ function playTone(freq, dur = 0.12, type = 'triangle', vol = 0.14, endFreq = nul
   } catch (e) {}
 }
 function playFanfare() {
-  playRealSfx('celebrate', 0.82, () => {
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.3, 'triangle', 0.16), i * 90));
-  });
+  // Pleasant, crisp pub-friendly win chime (NO loud celebrate.mp3!)
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.24, 'triangle', 0.11), i * 85));
 }
 function playGoldenBuzzerImpact() {
-  if (sfxReady.goldenBuzzerMp3) { playRealSfx('goldenBuzzerMp3', 0.92); return; }
-  // Massive AGT-style Golden Buzzer sub-boom + shimmering brass chord + bell!
-  playTone(92, 0.65, 'sine', 0.34, 38);
-  [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(f => playTone(f, 0.72, 'triangle', 0.13));
-  playBell();
+  playRealSfx('goldenBuzzerDing', 0.82, () => playBell());
 }
-function playSpillSound() {
-  try {
-    initAudio();
-    const now = audioCtx.currentTime;
-    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.55, audioCtx.sampleRate);
-    const ch = buf.getChannelData(0);
-    for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.18));
-    const src = audioCtx.createBufferSource();
-    src.buffer = buf;
-    const filt = audioCtx.createBiquadFilter();
-    filt.type = 'bandpass'; filt.frequency.setValueAtTime(1400, now); filt.frequency.exponentialRampToValueAtTime(420, now + 0.5);
-    const g = audioCtx.createGain();
-    g.gain.setValueAtTime(0.24, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.54);
-    src.connect(filt); filt.connect(g); g.connect(audioCtx.destination);
-    src.start(now);
-  } catch (e) {}
-  playRealSfx('sad', 0.78, () => {
-    setTimeout(() => playTone(260, 0.24, 'sawtooth', 0.13, 185), 80);
-    setTimeout(() => playTone(185, 0.42, 'sawtooth', 0.14, 95), 300);
-  });
+function playSpillSound(isDouble = false) {
+  if (isDouble) {
+    playRealSfx('pintDoubleFail', 0.78, () => playRealSfx('sad', 0.65));
+    return;
+  }
+  playRealSfx('sad', 0.52, () => playTone(220, 0.35, 'sawtooth', 0.12, 95));
 }
 function playBustSound() {
-  playRealSfx('buzzer', 0.85, () => playTone(220, 0.38, 'sawtooth', 0.16, 75));
+  playRealSfx('buzzer', 0.72, () => playTone(220, 0.38, 'sawtooth', 0.14, 75));
 }
 function playBell() {
-  playTone(1318.5, 0.55, 'sine', 0.24);
-  playTone(1975.5, 0.42, 'triangle', 0.14);
-  playTone(2637.0, 0.3, 'sine', 0.08);
+  playTone(1318.5, 0.45, 'sine', 0.18);
+  playTone(1975.5, 0.35, 'triangle', 0.11);
 }
 function playClockTick(isTock) {
-  playTone(isTock ? 820 : 1080, 0.04, 'triangle', 0.14, isTock ? 420 : 560);
+  playTone(isTock ? 820 : 1080, 0.04, 'triangle', 0.12, isTock ? 420 : 560);
 }
-function startTensionHeartbeat() {
-  if (!playRealSfx('heartbeat', 0.78)) {
-    playHeartbeat(0.4);
+function startTensionHeartbeat(forClock = false) {
+  if (forClock) {
+    stopRealLoop('clockStartMusic');
+    playRealSfx('clockHeartbeat', 0.76, () => playRealSfx('heartbeat', 0.7));
+  } else {
+    playRealSfx('heartbeat', 0.62);
   }
 }
 function stopTensionHeartbeat() {
   stopRealLoop('heartbeat');
+  stopRealLoop('clockHeartbeat');
 }
 function playHeartbeat(intense = 0) {
-  playTone(74 + intense * 14, 0.11, 'sine', 0.22 + intense * 0.08, 42);
-  setTimeout(() => playTone(64 + intense * 12, 0.13, 'sine', 0.16 + intense * 0.06, 38), 145);
+  playTone(74 + intense * 14, 0.11, 'sine', 0.2 + intense * 0.06, 42);
 }
 
 // WILLIAM TELL OVERTURE: FINALE (ICONIC MAIN GALLOP THEME!)
@@ -922,8 +959,8 @@ const williamTell = {
     this.stop();
     initAudio();
     this.running = true;
-    if (sfxReady.williamTellMp3) {
-      playRealSfx('williamTellMp3', 0.85);
+    if (sfxReady.williamTellMp3 !== false) {
+      playRealSfx('williamTellMp3', 0.85, () => { this.step = 0; this.tick(); });
       return;
     }
     this.step = 0;
@@ -1362,17 +1399,75 @@ const arena3D = {
   // Pint Pour rich 3D objects
   pintGlassGroup: [], pintLiquid: [], pintFoam: [], pintWaveRing: [],
   pintBubbles: [], pintDrips: [], pintTap: [], pintStream: [], pintSpill: [],
-  // Race objects
-  raceMugs: [],
-  // Intense Golden Buzzer Duel objects
+  // Race objects (3D Horses + 3D Pint Mugs, toggled via ` key!)
+  raceMugs: [], raceHorses: [],
+  // Intense Golden Buzzer Duel objects (real depressed buzzer consoles!)
   duelBeaconMat: null, duelCoreMesh: null, duelHaloOuter: null, duelHaloInner: null,
   duelShockRing: null, duelShockMat: null, duelPillars: [], duelScoreBulbs: [[], []],
-  // Clock objects
-  clockCanvas: null, clockCtx: null, clockTex: null, clockFuse: null,
+  // Clock objects (dark intense volumetric spotlight!)
+  clockCanvas: null, clockCtx: null, clockTex: null, clockFuse: null, clockSpotMat: null, clockPoolMat: null,
   sparks: [],
   _camTarget: new THREE.Vector3(0, 1.4, 13.8),
   _lookTarget: new THREE.Vector3(0, 0.35, 0),
   _lookCur: new THREE.Vector3(0, 0.35, 0),
+
+  makeHardwoodTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    const planks = 8;
+    const pH = c.height / planks;
+    for (let i = 0; i < planks; i++) {
+      const shade = 68 + (i % 3) * 14 + Math.floor(Math.random() * 10);
+      const grad = ctx.createLinearGradient(0, i * pH, 0, (i + 1) * pH);
+      grad.addColorStop(0, `rgb(${shade + 22}, ${Math.round(shade * 0.56)}, ${Math.round(shade * 0.30)})`);
+      grad.addColorStop(0.5, `rgb(${shade + 8}, ${Math.round(shade * 0.48)}, ${Math.round(shade * 0.24)})`);
+      grad.addColorStop(1, `rgb(${shade - 6}, ${Math.round(shade * 0.38)}, ${Math.round(shade * 0.18)})`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, i * pH, c.width, pH);
+      // Fine oak woodgrain lines
+      ctx.strokeStyle = 'rgba(28, 12, 4, 0.22)';
+      ctx.lineWidth = 1.4;
+      for (let g = 0; g < 6; g++) {
+        const gy = i * pH + 6 + g * (pH / 6);
+        ctx.beginPath(); ctx.moveTo(0, gy);
+        ctx.bezierCurveTo(170, gy + ((i + g) % 2 ? 4 : -4), 340, gy + ((i + g) % 2 ? -3 : 3), 512, gy);
+        ctx.stroke();
+      }
+      // Plank seam
+      ctx.fillStyle = 'rgba(14, 6, 2, 0.72)';
+      ctx.fillRect(0, i * pH, c.width, 2.5);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 2);
+    return tex;
+  },
+
+  makeDirtTrackTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, '#7c5636');
+    g.addColorStop(0.5, '#6a472b');
+    g.addColorStop(1, '#583920');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+    // Subtle groomed dirt harrow tracks & sandy grit
+    for (let y = 0; y < 512; y += 12) {
+      ctx.fillStyle = y % 24 === 0 ? 'rgba(255,220,175,0.06)' : 'rgba(25,12,4,0.09)';
+      ctx.fillRect(0, y, 512, 5);
+    }
+    for (let i = 0; i < 1600; i++) {
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(225, 185, 140, 0.14)' : 'rgba(30, 16, 6, 0.16)';
+      ctx.fillRect(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 3, 2);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(4, 2);
+    return tex;
+  },
 
   init() {
     const vp = document.getElementById('h2h-3d-viewport');
@@ -1387,29 +1482,19 @@ const arena3D = {
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     vp.appendChild(this.renderer.domElement);
 
-    this.scene.add(new THREE.HemisphereLight(0xfff3d4, 0x260408, 0.85));
-    const key = new THREE.DirectionalLight(0xffecc2, 1.05);
-    key.position.set(5, 9, 10);
-    this.scene.add(key);
-    const rimL = new THREE.PointLight(0xff3b4e, 1.15, 18);
-    rimL.position.set(-5.5, 2.5, 4);
-    this.scene.add(rimL);
-    const rimR = new THREE.PointLight(0x38bdf8, 1.15, 18);
-    rimR.position.set(5.5, 2.5, 4);
-    this.scene.add(rimR);
+    this.hemiLight = new THREE.HemisphereLight(0xfff3d4, 0x26120c, 0.85);
+    this.scene.add(this.hemiLight);
+    this.keyLight = new THREE.DirectionalLight(0xffecc2, 1.05);
+    this.keyLight.position.set(5, 9, 10);
+    this.scene.add(this.keyLight);
+    this.rimL = new THREE.PointLight(0xff3b4e, 1.0, 18);
+    this.rimL.position.set(-5.5, 2.5, 4);
+    this.scene.add(this.rimL);
+    this.rimR = new THREE.PointLight(0x38bdf8, 1.0, 18);
+    this.rimR.position.set(5.5, 2.5, 4);
+    this.scene.add(this.rimR);
 
-    const floorMat = new THREE.MeshPhongMaterial({ color: 0x220709, specular: 0x663322, shininess: 48 });
-    const floor = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.9, 0.38, 48), floorMat);
-    floor.position.y = -2.45;
-    this.scene.add(floor);
-    const floorRing = new THREE.Mesh(
-      new THREE.TorusGeometry(8.2, 0.08, 10, 64),
-      new THREE.MeshPhongMaterial({ color: 0xd49c24, specular: 0xfff0b0, shininess: 85 })
-    );
-    floorRing.rotation.x = Math.PI / 2;
-    floorRing.position.y = -2.24;
-    this.scene.add(floorRing);
-
+    // No shared red floor — every game builds its own authentic floor surface!
     this.buildPintScene();
     this.buildRaceScene();
     this.buildDuelScene();
@@ -1425,61 +1510,72 @@ const arena3D = {
     this.loop();
   },
 
+  // Exact inner contour radius of the tulip glass at local height y (0..3.04) -> ZERO overlap!
+  getPintInnerRadius(y) {
+    const pts = [
+      [0.0, 0.66], [0.26, 0.68], [1.15, 0.75], [2.05, 0.89], [2.55, 0.95], [3.04, 0.91]
+    ];
+    if (y <= pts[0][0]) return pts[0][1] - 0.06;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [y0, r0] = pts[i], [y1, r1] = pts[i + 1];
+      if (y <= y1) {
+        const t = (y - y0) / (y1 - y0);
+        return (r0 + (r1 - r0) * t) - 0.055;
+      }
+    }
+    return 0.855;
+  },
+
   buildPintScene() {
-    // SLEEK STUDIO-BROADCAST BRITISH TULIP PINT GLASSES + CHROME/BRASS PUB FOUNTS!
+    // HARDWOOD OAK PUB BAR + ZERO-OVERLAP BRITISH TULIP PINTS + CHROME/BRASS FOUNTS!
     const g = new THREE.Group();
-    const brass = new THREE.MeshPhongMaterial({ color: 0xdca42c, specular: 0xfff8d6, shininess: 110 });
+    const brass = new THREE.MeshPhongMaterial({ color: 0xb98524, specular: 0xffeeb0, shininess: 92 });
     const chrome = new THREE.MeshPhongMaterial({ color: 0xe6edf5, specular: 0xffffff, shininess: 140 });
-    const wood = new THREE.MeshPhongMaterial({ color: 0x35100b, specular: 0x7c3b28, shininess: 62 });
-    const grateMat = new THREE.MeshPhongMaterial({ color: 0x1a1c20, specular: 0x778090, shininess: 85 });
+    const oakFloorMat = new THREE.MeshPhongMaterial({ map: this.makeHardwoodTexture(), specular: 0x5c361a, shininess: 46 });
+    const darkWalnut = new THREE.MeshPhongMaterial({ color: 0x26120b, specular: 0x4e2816, shininess: 55 });
+    const grateMat = new THREE.MeshPhongMaterial({ color: 0x16181c, specular: 0x6b7585, shininess: 85 });
     const glassMat = new THREE.MeshPhongMaterial({ color: 0xf4faff, transparent: true, opacity: 0.22, specular: 0xffffff, shininess: 150, side: THREE.DoubleSide, depthWrite: false });
     const glassBaseMat = new THREE.MeshPhongMaterial({ color: 0xe8f4ff, transparent: true, opacity: 0.44, specular: 0xffffff, shininess: 140 });
     const aleMat = new THREE.MeshPhongMaterial({ color: 0xf59e0b, emissive: 0x572202, specular: 0xffecb3, shininess: 92 });
     const foamMat = new THREE.MeshPhongMaterial({ color: 0xfffef7, emissive: 0x261e12, specular: 0xffffff, shininess: 35 });
     const bubbleMat = new THREE.MeshBasicMaterial({ color: 0xfff7cc, transparent: true, opacity: 0.78 });
 
-    // Sculpted British Tulip Pint Lathe Profile (smooth 40-segment curve!)
+    // Expansive Warm Hardwood Oak Bar Table Surface (replaces red floor completely!)
+    const oakCounter = new THREE.Mesh(new THREE.BoxGeometry(22, 0.5, 9.5), oakFloorMat);
+    oakCounter.position.set(0, -2.14, 0.5);
+    g.add(oakCounter);
+
+    // Sleek Dark-Walnut Bar Mat Frame + Recessed Brushed-Steel Drip Tray (NO glaring yellow slab!)
+    const matFrame = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.14, 2.35), darkWalnut);
+    matFrame.position.set(0, -1.84, 0);
+    g.add(matFrame);
+    const dripTray = new THREE.Mesh(new THREE.BoxGeometry(7.1, 0.08, 1.95), grateMat);
+    dripTray.position.set(0, -1.79, 0);
+    g.add(dripTray);
+    const frontRail = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 16, 16), brass);
+    frontRail.rotation.z = Math.PI / 2;
+    frontRail.position.set(0, -1.86, 2.3);
+    g.add(frontRail);
+
+    // Sculpted Tulip Pint Lathe Profile (inner liquid strictly smaller than glass wall!)
     const glassPts = [
-      new THREE.Vector2(0.66, 0.0),
-      new THREE.Vector2(0.68, 0.26),
-      new THREE.Vector2(0.75, 1.15),
-      new THREE.Vector2(0.89, 2.05),
-      new THREE.Vector2(0.95, 2.55), // classic tulip swell
-      new THREE.Vector2(0.91, 3.04)  // clean drinking lip
+      new THREE.Vector2(0.66, 0.0), new THREE.Vector2(0.68, 0.26), new THREE.Vector2(0.75, 1.15),
+      new THREE.Vector2(0.89, 2.05), new THREE.Vector2(0.95, 2.55), new THREE.Vector2(0.91, 3.04)
     ];
     const tulipGlassGeo = new THREE.LatheGeometry(glassPts, 40);
 
-    const liqPts = [
-      new THREE.Vector2(0.01, 0.0),
-      new THREE.Vector2(0.62, 0.0),
-      new THREE.Vector2(0.69, 1.0),
-      new THREE.Vector2(0.82, 1.85),
-      new THREE.Vector2(0.87, 2.35),
-      new THREE.Vector2(0.84, 2.66),
-      new THREE.Vector2(0.01, 2.66)
-    ];
-    const tulipLiqGeo = new THREE.LatheGeometry(liqPts, 36);
-
-    // Glossy Mahogany Bar Counter + Brushed Brass Front Rail + Recessed Drip Tray
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.44, 2.8), wood);
-    bar.position.set(0, -2.06, 0);
-    g.add(bar);
-    const barTrim = new THREE.Mesh(new THREE.BoxGeometry(9.46, 0.08, 2.86), brass);
-    barTrim.position.set(0, -1.82, 0);
-    g.add(barTrim);
-    const dripTray = new THREE.Mesh(new THREE.BoxGeometry(6.9, 0.06, 1.85), grateMat);
-    dripTray.position.set(0, -1.8, 0);
-    g.add(dripTray);
+    // Strictly inset liquid cylinder that grows cleanly inside the glass with zero wall clip at every height!
+    const liqGeo = new THREE.CylinderGeometry(0.97, 0.68, 2.56, 36);
+    liqGeo.translate(0, 1.28, 0);
 
     [-2.25, 2.25].forEach((x, idx) => {
       const teamCol = idx === 0 ? 0xff3b4e : 0x38bdf8;
-      // Clean recessed glowing coaster ring
-      const coaster = new THREE.Mesh(new THREE.CylinderGeometry(0.94, 1.0, 0.07, 36), new THREE.MeshPhongMaterial({ color: 0x160708, specular: 0x442222, shininess: 40 }));
-      coaster.position.set(x, -1.76, 0);
+      const coaster = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.98, 0.06, 36), new THREE.MeshPhongMaterial({ color: 0x160a08, shininess: 40 }));
+      coaster.position.set(x, -1.75, 0);
       g.add(coaster);
-      const glowRing = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.045, 10, 40), new THREE.MeshBasicMaterial({ color: teamCol }));
+      const glowRing = new THREE.Mesh(new THREE.TorusGeometry(0.94, 0.04, 10, 40), new THREE.MeshBasicMaterial({ color: teamCol }));
       glowRing.rotation.x = Math.PI / 2;
-      glowRing.position.set(x, -1.73, 0);
+      glowRing.position.set(x, -1.72, 0);
       g.add(glowRing);
 
       const glassGrp = new THREE.Group();
@@ -1487,60 +1583,55 @@ const arena3D = {
       g.add(glassGrp);
       this.pintGlassGroup.push(glassGrp);
 
-      // Thick crystal glass bottom puck
-      const basePuck = new THREE.Mesh(new THREE.CylinderGeometry(0.67, 0.65, 0.16, 36), glassBaseMat);
+      const basePuck = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.64, 0.16, 36), glassBaseMat);
       basePuck.position.y = 0.08;
       glassGrp.add(basePuck);
 
-      // Sculpted Tulip Pint Glass Shell + crisp polished rim
       const glass = new THREE.Mesh(tulipGlassGeo, glassMat);
       glass.renderOrder = 3;
       glassGrp.add(glass);
 
-      const rimLip = new THREE.Mesh(new THREE.TorusGeometry(0.91, 0.028, 10, 40), new THREE.MeshPhongMaterial({ color: 0xffffff, transparent: true, opacity: 0.65, shininess: 140 }));
+      const rimLip = new THREE.Mesh(new THREE.TorusGeometry(0.91, 0.026, 10, 40), new THREE.MeshPhongMaterial({ color: 0xffffff, transparent: true, opacity: 0.65, shininess: 140 }));
       rimLip.rotation.x = Math.PI / 2;
       rimLip.position.y = 3.04;
       glassGrp.add(rimLip);
 
-      // Sleek Glowing Gold Target Fill Band (y = 2.72)
-      const targetRing = new THREE.Mesh(new THREE.TorusGeometry(0.935, 0.038, 10, 44), new THREE.MeshBasicMaterial({ color: 0xffd54f }));
+      const targetRing = new THREE.Mesh(new THREE.TorusGeometry(0.935, 0.036, 10, 44), new THREE.MeshBasicMaterial({ color: 0xffd54f }));
       targetRing.rotation.x = Math.PI / 2;
       targetRing.position.y = 2.72;
       glassGrp.add(targetRing);
 
-      // Contoured Golden Ale Liquid
-      const liq = new THREE.Mesh(tulipLiqGeo, aleMat.clone());
+      // Liquid strictly fitted inside glass contour!
+      const liq = new THREE.Mesh(liqGeo, aleMat.clone());
       liq.position.y = 0.14;
-      liq.scale.y = 0.01;
+      liq.scale.set(0.64, 0.01, 0.64);
       liq.visible = false;
       glassGrp.add(liq);
       this.pintLiquid.push(liq);
 
-      // Sculpted Smooth Creamy Foam Crown (clean domed cushion instead of lumpy spheres!)
+      // Smooth Creamy Foam Crown (unit radius 1.0 -> scaled dynamically to exact inner glass radius!)
       const foam = new THREE.Group();
-      const foamBase = new THREE.Mesh(new THREE.CylinderGeometry(0.87, 0.84, 0.24, 36), foamMat);
-      const foamDome = new THREE.Mesh(new THREE.SphereGeometry(0.87, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.5), foamMat);
-      foamDome.scale.y = 0.26;
-      foamDome.position.y = 0.11;
+      const foamBase = new THREE.Mesh(new THREE.CylinderGeometry(0.98, 0.94, 0.22, 36), foamMat);
+      const foamDome = new THREE.Mesh(new THREE.SphereGeometry(0.98, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.5), foamMat);
+      foamDome.scale.y = 0.24;
+      foamDome.position.y = 0.1;
       foam.add(foamBase, foamDome);
       foam.visible = false;
       glassGrp.add(foam);
       this.pintFoam.push(foam);
 
-      // Rising Carbonation Bubbles
       const bList = [];
-      const bGeo = new THREE.SphereGeometry(0.038, 8, 8);
+      const bGeo = new THREE.SphereGeometry(0.036, 8, 8);
       for (let b = 0; b < 14; b++) {
         const bm = new THREE.Mesh(bGeo, bubbleMat);
         bm.visible = false;
         const ang = Math.random() * Math.PI * 2;
-        const rad = Math.random() * 0.54;
+        const rad = Math.random() * 0.52;
         glassGrp.add(bm);
-        bList.push({ mesh: bm, x: Math.cos(ang) * rad, z: Math.sin(ang) * rad, yNorm: Math.random(), speed: 0.75 + Math.random() * 0.85 });
+        bList.push({ mesh: bm, x: Math.cos(ang) * rad, z: Math.sin(ang) * rad, yNorm: Math.random(), speed: 0.65 + Math.random() * 0.8 });
       }
       this.pintBubbles.push(bList);
 
-      // Sleek Glossy Teardrop Foam Spill Cascades
       const drips = [];
       for (let d = 0; d < 10; d++) {
         const ang = (d / 10) * Math.PI * 2 + (d % 2) * 0.14;
@@ -1548,46 +1639,43 @@ const arena3D = {
         const trail = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.048, 1.0, 12), foamMat);
         trail.position.y = -0.5;
         const glob = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 10), foamMat);
-        glob.scale.y = 1.25;
-        glob.position.y = -1.0;
+        glob.scale.y = 1.25; glob.position.y = -1.0;
         dripGrp.add(trail, glob);
-        dripGrp.position.set(Math.cos(ang) * 0.94, 3.01, Math.sin(ang) * 0.94);
+        dripGrp.position.set(Math.cos(ang) * 0.93, 3.01, Math.sin(ang) * 0.93);
         dripGrp.visible = false;
         glassGrp.add(dripGrp);
         drips.push({ grp: dripGrp, trail, glob, ang, speed: 0.78 + (d % 4) * 0.2, maxLen: 1.6 + (d % 3) * 0.5, delay: (d % 5) * 0.05 });
       }
       this.pintDrips.push(drips);
 
-      // Smooth Expanding Bar Spill Puddle
-      const spill = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.54, 0.1, 36), foamMat);
-      spill.position.set(x, -1.75, 0);
+      const spill = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.54, 0.09, 36), foamMat);
+      spill.position.set(x, -1.73, 0);
       spill.scale.set(0.15, 1, 0.15);
       spill.visible = false;
       g.add(spill);
       this.pintSpill.push(spill);
 
-      // Sleek Pub Chrome & Brass Beer Tap Fount + Tapered Handle
-      const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.065, 0.42, 18), chrome);
+      const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.06, 0.42, 18), chrome);
       nozzle.position.set(x, 1.98, 0);
-      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.15, 0.34, 20), brass);
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.14, 0.34, 20), brass);
       collar.position.set(x, 2.3, 0);
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.18, 18, 14), brass);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.17, 18, 14), brass);
       cap.position.set(x, 2.48, 0);
       g.add(nozzle, collar, cap);
 
       const handlePivot = new THREE.Group();
       handlePivot.position.set(x, 2.48, 0);
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.3, 14), chrome);
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.038, 0.3, 14), chrome);
       stem.position.y = 0.18;
-      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.065, 0.62, 18), new THREE.MeshPhongMaterial({ color: teamCol, specular: 0xffffff, shininess: 110 }));
+      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.062, 0.62, 18), new THREE.MeshPhongMaterial({ color: teamCol, specular: 0xffffff, shininess: 110 }));
       grip.position.y = 0.62;
-      const finial = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), brass);
+      const finial = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), brass);
       finial.position.y = 0.94;
       handlePivot.add(stem, grip, finial);
       g.add(handlePivot);
       this.pintTap.push(handlePivot);
 
-      const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.078, 3.45, 14), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+      const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.072, 3.45, 14), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
       stream.position.set(x, 0.16, 0);
       stream.visible = false;
       g.add(stream);
@@ -1598,33 +1686,138 @@ const arena3D = {
     this.scene.add(g);
   },
 
+  buildRaceHorse(teamCol, coatHex) {
+    // Sleek Stylized 3D Galloping Racehorse + Jockey in Team Silks!
+    const root = new THREE.Group();
+    const coat = new THREE.MeshPhongMaterial({ color: coatHex, specular: 0x664422, shininess: 48 });
+    const mane = new THREE.MeshPhongMaterial({ color: 0x1a0e08, shininess: 24 });
+    const silks = new THREE.MeshPhongMaterial({ color: teamCol, emissive: teamCol, emissiveIntensity: 0.28, shininess: 75 });
+    const whiteMat = new THREE.MeshPhongMaterial({ color: 0xf8fafc, shininess: 40 });
+    const skin = new THREE.MeshPhongMaterial({ color: 0xf5cba7, shininess: 30 });
+
+    const bodyPivot = new THREE.Group();
+    bodyPivot.position.y = 0.88;
+    root.add(bodyPivot);
+
+    // Barrel torso + rounded chest & rump
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.31, 0.92, 16), coat);
+    torso.rotation.z = Math.PI / 2;
+    bodyPivot.add(torso);
+    const chest = new THREE.Mesh(new THREE.SphereGeometry(0.30, 14, 12), coat);
+    chest.position.x = 0.44;
+    const rump = new THREE.Mesh(new THREE.SphereGeometry(0.31, 14, 12), coat);
+    rump.position.x = -0.44;
+    bodyPivot.add(chest, rump);
+
+    // Saddle cloth in bright team colour
+    const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.64), silks);
+    saddle.position.set(-0.02, 0.14, 0);
+    bodyPivot.add(saddle);
+
+    // Neck + sculpted head + snout + ears
+    const neckGrp = new THREE.Group();
+    neckGrp.position.set(0.52, 0.16, 0);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 0.62, 14), coat);
+    neck.rotation.z = -0.58;
+    neck.position.set(0.16, 0.22, 0);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.22, 0.2), coat);
+    head.rotation.z = -0.35;
+    head.position.set(0.44, 0.44, 0);
+    const maneStrip = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.54, 0.08), mane);
+    maneStrip.rotation.z = -0.58;
+    maneStrip.position.set(0.06, 0.28, 0);
+    neckGrp.add(neck, head, maneStrip);
+    bodyPivot.add(neckGrp);
+
+    // Flowing tail
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.56, 10), mane);
+    tail.rotation.z = -1.1;
+    tail.position.set(-0.82, 0.06, 0);
+    bodyPivot.add(tail);
+
+    // Jockey crouched in racing stance!
+    const jTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.13, 0.44, 12), silks);
+    jTorso.rotation.z = -0.85;
+    jTorso.position.set(0.06, 0.48, 0);
+    const jHead = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), skin);
+    jHead.position.set(0.26, 0.66, 0);
+    const jHelmet = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.58), silks);
+    jHelmet.position.set(0.26, 0.68, 0);
+    const jLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.34, 8), whiteMat);
+    jLeg.position.set(-0.04, 0.24, 0.24);
+    const jLeg2 = jLeg.clone(); jLeg2.position.z = -0.24;
+    bodyPivot.add(jTorso, jHead, jHelmet, jLeg, jLeg2);
+
+    // 4 Articulated Galloping Legs!
+    const legGeo = new THREE.CylinderGeometry(0.075, 0.052, 0.72, 10);
+    legGeo.translate(0, -0.34, 0);
+    const makeLeg = (lx, lz) => {
+      const lp = new THREE.Group();
+      lp.position.set(lx, -0.1, lz);
+      const legMesh = new THREE.Mesh(legGeo, coat);
+      const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.068, 0.1, 8), mane);
+      hoof.position.y = -0.7;
+      lp.add(legMesh, hoof);
+      bodyPivot.add(lp);
+      return lp;
+    };
+    const legs = [
+      makeLeg(0.42, 0.18),  // Front-R
+      makeLeg(0.42, -0.18), // Front-L
+      makeLeg(-0.42, 0.18), // Back-R
+      makeLeg(-0.42, -0.18) // Back-L
+    ];
+
+    // Subtle glowing team base ring on dirt so P1 vs P2 is unmistakable!
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.04, 8, 28), new THREE.MeshBasicMaterial({ color: teamCol }));
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.05;
+    root.add(ring);
+
+    root.userData = { bodyPivot, neckGrp, tail, legs, stride: 0 };
+    return root;
+  },
+
   buildRaceScene() {
-    // SLEEK POLISHED MAHOGANY PUB BAR TRACK + SCULPTED TULIP RACING MUGS!
+    // TEXTURED DIRT RACETRACK + WHITE PADDOCK RAILS + 3D HORSES & 3D PINTS (` TO TOGGLE!)
     const g = new THREE.Group();
-    const trackMat = new THREE.MeshPhongMaterial({ color: 0x34100b, specular: 0x995836, shininess: 78 });
+    const dirtMat = new THREE.MeshPhongMaterial({ map: this.makeDirtTrackTexture(), specular: 0x3b2615, shininess: 14 });
+    const whiteRailMat = new THREE.MeshPhongMaterial({ color: 0xf4f6f8, specular: 0xffffff, shininess: 48 });
     const brass = new THREE.MeshPhongMaterial({ color: 0xdca42c, specular: 0xfff5c4, shininess: 110 });
     const foamMat = new THREE.MeshPhongMaterial({ color: 0xfffef6, specular: 0xffffff, shininess: 30 });
 
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.34, 3.7), trackMat);
-    deck.position.set(0, -1.35, 0);
-    g.add(deck);
+    // Wide Textured Sandy-Brown Racetrack Dirt Ground (ZERO red floor!)
+    const dirtGround = new THREE.Mesh(new THREE.BoxGeometry(28, 0.5, 11.5), dirtMat);
+    dirtGround.position.set(0, -1.42, 0.5);
+    g.add(dirtGround);
 
-    // Subtle brass distance markers along the track (25%, 50%, 75%)
-    [-2.4, 0, 2.4].forEach(x => {
-      const tick = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.02, 3.45), new THREE.MeshBasicMaterial({ color: 0x8a641c }));
-      tick.position.set(x, -1.17, 0);
+    // Distance furlong markers along the dirt track
+    [-4.5, -1.5, 1.5, 4.5].forEach(x => {
+      const tick = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.02, 3.8), new THREE.MeshBasicMaterial({ color: 0xd6bfa2, transparent: true, opacity: 0.4 }));
+      tick.position.set(x, -1.16, 0);
       g.add(tick);
     });
 
-    // Sleek rounded brass guard rails + center divider
-    [-1.78, 0, 1.78].forEach(z => {
-      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 11.6, 14), brass);
-      rail.rotation.z = Math.PI / 2;
-      rail.position.set(0, -1.08, z);
-      g.add(rail);
+    // Classic White Wooden Racetrack Paddock Rails + Posts!
+    [-1.95, 1.95].forEach(z => {
+      const topRail = new THREE.Mesh(new THREE.BoxGeometry(16.5, 0.11, 0.09), whiteRailMat);
+      topRail.position.set(0, -0.58, z);
+      const midRail = new THREE.Mesh(new THREE.BoxGeometry(16.5, 0.08, 0.08), whiteRailMat);
+      midRail.position.set(0, -0.92, z);
+      g.add(topRail, midRail);
+      for (let px = -7.5; px <= 7.5; px += 2.5) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.72, 0.12), whiteRailMat);
+        post.position.set(px, -0.82, z);
+        g.add(post);
+      }
     });
+    // Subtle center lane chalk line
+    const laneLine = new THREE.Mesh(new THREE.PlaneGeometry(14.5, 0.08), new THREE.MeshBasicMaterial({ color: 0xfff4e0, transparent: true, opacity: 0.55 }));
+    laneLine.rotation.x = -Math.PI / 2;
+    laneLine.position.set(0, -1.155, 0);
+    g.add(laneLine);
 
-    // Crisp Checkered Finish Line Strip + Studio Gantry Arch
+    // Crisp Checkered Finish Line Strip + Racetrack Finish Arch at X = +6.0
     const finCanvas = document.createElement('canvas');
     finCanvas.width = 64; finCanvas.height = 512;
     const fctx = finCanvas.getContext('2d');
@@ -1634,46 +1827,52 @@ const arena3D = {
       fctx.fillStyle = i % 2 === 0 ? '#111111' : '#ffffff';
       fctx.fillRect(32, i * 32, 32, 32);
     }
-    const finStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 3.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(finCanvas) }));
+    const finStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 3.8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(finCanvas) }));
     finStrip.rotation.x = -Math.PI / 2;
-    finStrip.position.set(4.8, -1.17, 0);
+    finStrip.position.set(6.0, -1.15, 0);
     g.add(finStrip);
 
-    [-1.82, 1.82].forEach(z => {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 2.45, 18), brass);
-      post.position.set(4.8, 0.04, z);
-      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), brass);
-      orb.position.set(4.8, 1.32, z);
-      g.add(post, orb);
+    [-2.02, 2.02].forEach(z => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 2.75, 18), whiteRailMat);
+      post.position.set(6.0, 0.2, z);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), brass);
+      cap.position.set(6.0, 1.62, z);
+      g.add(post, cap);
     });
-    const crossbar = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 3.7, 16), brass);
-    crossbar.rotation.x = Math.PI / 2;
-    crossbar.position.set(4.8, 1.28, 0);
+    const crossbar = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.34, 4.25), new THREE.MeshPhongMaterial({ color: 0x991b1b, shininess: 60 }));
+    crossbar.position.set(6.0, 1.48, 0);
     g.add(crossbar);
 
-    // Sculpted Tulip Racing Pint Mugs on glowing team pucks
+    // Build BOTH 3D Horses AND 3D Pint Mugs (toggled via ` key!)
     const mugPts = [
       new THREE.Vector2(0.01, 0), new THREE.Vector2(0.36, 0), new THREE.Vector2(0.42, 0.72),
       new THREE.Vector2(0.47, 1.05), new THREE.Vector2(0.44, 1.24), new THREE.Vector2(0.01, 1.24)
     ];
     const mugGeo = new THREE.LatheGeometry(mugPts, 32);
+    const coats = [0x7a3b18, 0x2e1f18]; // Chestnut P1 vs Dark Bay P2
     [0xff3b4e, 0x38bdf8].forEach((col, idx) => {
+      const laneZ = idx === 0 ? -0.94 : 0.94;
+      // 3D Horse
+      const horse = this.buildRaceHorse(col, coats[idx]);
+      horse.position.set(-6.0, -1.16, laneZ);
+      g.add(horse);
+      this.raceHorses.push(horse);
+
+      // 3D Pint Mug (hidden when in Horse mode!)
       const mug = new THREE.Group();
       const puck = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.56, 0.14, 32), new THREE.MeshPhongMaterial({ color: 0x160708, shininess: 40 }));
       puck.position.y = 0.07;
       const glow = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.045, 10, 32), new THREE.MeshBasicMaterial({ color: col }));
-      glow.rotation.x = Math.PI / 2;
-      glow.position.y = 0.12;
+      glow.rotation.x = Math.PI / 2; glow.position.y = 0.12;
       const body = new THREE.Mesh(mugGeo, new THREE.MeshPhongMaterial({ color: 0xf59e0b, emissive: 0x451a02, specular: 0xfff5cc, shininess: 95 }));
       body.position.y = 0.14;
       const foam = new THREE.Mesh(new THREE.SphereGeometry(0.45, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), foamMat);
-      foam.scale.y = 0.45;
-      foam.position.y = 1.36;
+      foam.scale.y = 0.45; foam.position.y = 1.36;
       const handle = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.055, 10, 20, Math.PI), brass);
-      handle.rotation.z = Math.PI / 2;
-      handle.position.set(-0.4, 0.76, 0);
+      handle.rotation.z = Math.PI / 2; handle.position.set(-0.4, 0.76, 0);
       mug.add(puck, glow, body, foam, handle);
-      mug.position.set(-4.8, -1.16, idx === 0 ? -0.88 : 0.88);
+      mug.position.set(-6.0, -1.16, laneZ);
+      mug.visible = false;
       g.add(mug);
       this.raceMugs.push(mug);
     });
@@ -1682,64 +1881,111 @@ const arena3D = {
     this.scene.add(g);
   },
 
+  syncRaceModelsVisibility() {
+    const isHorse = (gameData.raceModel === 'horse');
+    this.raceHorses.forEach(h => { if (h) h.visible = isHorse; });
+    this.raceMugs.forEach(m => { if (m) m.visible = !isHorse; });
+  },
+
   buildDuelScene() {
-    // ULTRA-CLEAN LUXURY GAME-SHOW GOLDEN BUZZER ARENA!
+    // KEEPS ICONIC RED STUDIO FLOOR + REAL RECESSED TV GAME-SHOW BUZZER CONSOLES!
     const g = new THREE.Group();
     const brass = new THREE.MeshPhongMaterial({ color: 0xdca42c, specular: 0xfff8d6, shininess: 118 });
-    const obsidian = new THREE.MeshPhongMaterial({ color: 0x140609, specular: 0x6b2c32, shininess: 85 });
+    const obsidian = new THREE.MeshPhongMaterial({ color: 0x130608, specular: 0x6b2c32, shininess: 88 });
+    const chrome = new THREE.MeshPhongMaterial({ color: 0xdce4ee, specular: 0xffffff, shininess: 135 });
 
-    // Central Floating Crystal Orb (silky 48x36 sphere) + Sleek Gimbal Rings + Minimalist Floor Pedestal
-    const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.48, 0.45, 40), obsidian);
+    // Iconic Crimson Studio Floor + Gold Trim Ring (ONLY on Golden Buzzer!)
+    const redFloor = new THREE.Mesh(
+      new THREE.CylinderGeometry(8.4, 9.1, 0.38, 48),
+      new THREE.MeshPhongMaterial({ color: 0x260609, specular: 0x662228, shininess: 52 })
+    );
+    redFloor.position.y = -2.42;
+    g.add(redFloor);
+    const goldRim = new THREE.Mesh(new THREE.TorusGeometry(8.4, 0.075, 10, 64), brass);
+    goldRim.rotation.x = Math.PI / 2;
+    goldRim.position.y = -2.22;
+    g.add(goldRim);
+
+    // Central Floating Crystal Orb + Sleek Gimbal Rings + Pedestal
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.44, 0.45, 40), obsidian);
     ped.position.set(0, -2.02, 0);
-    const pedRing = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.05, 10, 44), brass);
+    const pedRing = new THREE.Mesh(new THREE.TorusGeometry(1.16, 0.05, 10, 44), brass);
     pedRing.rotation.x = Math.PI / 2;
     pedRing.position.set(0, -1.78, 0);
     g.add(ped, pedRing);
 
     this.duelBeaconMat = new THREE.MeshPhongMaterial({ color: 0x3a070b, emissive: 0x800f18, emissiveIntensity: 0.78, shininess: 145, specular: 0xffffff });
     this.duelCoreMesh = new THREE.Mesh(new THREE.SphereGeometry(1.42, 48, 36), this.duelBeaconMat);
-    this.duelCoreMesh.position.set(0, 0.15, 0);
+    this.duelCoreMesh.position.set(0, 0.2, 0);
     g.add(this.duelCoreMesh);
 
     this.duelHaloOuter = new THREE.Mesh(new THREE.TorusGeometry(2.08, 0.065, 14, 64), brass);
-    this.duelHaloOuter.position.set(0, 0.15, 0);
+    this.duelHaloOuter.position.set(0, 0.2, 0);
     g.add(this.duelHaloOuter);
 
     this.duelHaloInner = new THREE.Mesh(new THREE.TorusGeometry(1.76, 0.04, 12, 56), brass);
-    this.duelHaloInner.position.set(0, 0.15, 0);
+    this.duelHaloInner.position.set(0, 0.2, 0);
     this.duelHaloInner.rotation.x = Math.PI / 3;
     g.add(this.duelHaloInner);
 
     this.duelShockMat = new THREE.MeshBasicMaterial({ color: 0xffe082, transparent: true, opacity: 0, side: THREE.DoubleSide });
     this.duelShockRing = new THREE.Mesh(new THREE.RingGeometry(1.42, 1.78, 56), this.duelShockMat);
-    this.duelShockRing.position.set(0, 0.15, 0.25);
+    this.duelShockRing.position.set(0, 0.2, 0.25);
     g.add(this.duelShockRing);
 
-    // Sleek Chamfered Obsidian Score Pillars with Recessed Victory Bulbs
+    // GLOW-UP: Real Sleek Angled TV Game-Show Buzzer Podiums with Flat-Domed Illuminated Plunger Buttons!
     [0xff3b4e, 0x38bdf8].forEach((col, idx) => {
       const x = idx === 0 ? -3.45 : 3.45;
-      const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.84, 2.15, 36), obsidian);
-      pod.position.set(x, -1.18, 0.25);
-      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.055, 10, 36), brass);
-      collar.rotation.x = Math.PI / 2;
-      collar.position.set(x, -0.1, 0.25);
-      const foot = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.05, 10, 36), brass);
-      foot.rotation.x = Math.PI / 2;
-      foot.position.set(x, -2.2, 0.25);
-      g.add(pod, collar, foot);
+      const podGrp = new THREE.Group();
+      podGrp.position.set(x, -2.22, 0.35);
+      g.add(podGrp);
 
-      const domeMat = new THREE.MeshPhongMaterial({ color: col, emissive: col, emissiveIntensity: 0.48, shininess: 130, specular: 0xffffff });
-      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 24), domeMat);
-      dome.position.set(x, 0.12, 0.25);
-      g.add(dome);
-      this.duelPillars.push({ dome, domeMat });
+      // Tapered obsidian pedestal column + brass foot & waist trim
+      const column = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.82, 2.05, 32), obsidian);
+      column.position.y = 1.025;
+      const foot = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.05, 10, 36), brass);
+      foot.rotation.x = Math.PI / 2; foot.position.y = 0.04;
+      podGrp.add(column, foot);
 
+      // Sleek Angled Console Head facing slightly toward viewer!
+      const consoleHead = new THREE.Group();
+      consoleHead.position.set(0, 2.08, 0);
+      consoleHead.rotation.x = 0.34;
+      podGrp.add(consoleHead);
+
+      const deck = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.72, 0.22, 32), obsidian);
+      const deckRim = new THREE.Mesh(new THREE.TorusGeometry(0.82, 0.048, 10, 36), brass);
+      deckRim.rotation.x = Math.PI / 2; deckRim.position.y = 0.11;
+      const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.60, 0.65, 0.12, 32), chrome);
+      bezel.position.y = 0.15;
+      consoleHead.add(deck, deckRim, bezel);
+
+      // Real Illuminated Flat-Domed Arcade Game-Show Push-Button Plunger!
+      const btnMat = new THREE.MeshPhongMaterial({ color: col, emissive: col, emissiveIntensity: 0.75, shininess: 145, specular: 0xffffff });
+      const plunger = new THREE.Group();
+      plunger.position.y = 0.22;
+      const btnStem = new THREE.Mesh(new THREE.CylinderGeometry(0.50, 0.52, 0.14, 32), btnMat);
+      const btnCap = new THREE.Mesh(new THREE.SphereGeometry(0.50, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.42), btnMat);
+      btnCap.scale.y = 0.36; btnCap.position.y = 0.06;
+      plunger.add(btnStem, btnCap);
+      consoleHead.add(plunger);
+
+      // Upward glow beam when pressed!
+      const beamMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+      const beam = new THREE.Mesh(new THREE.ConeGeometry(0.95, 3.6, 24, 1, true), beamMat);
+      beam.rotation.x = Math.PI;
+      beam.position.y = 2.0;
+      consoleHead.add(beam);
+
+      this.duelPillars.push({ plunger, btnMat, beamMat });
+
+      // Clean recessed LED score pips on front of column
       this.duelScoreBulbs[idx] = [];
       for (let b = 0; b < 2; b++) {
         const bMat = new THREE.MeshBasicMaterial({ color: 0x2b1214 });
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 14), bMat);
-        bulb.position.set(x, -0.76 - b * 0.54, 0.96);
-        g.add(bulb);
+        const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.08), bMat);
+        bulb.position.set(0, 1.42 - b * 0.38, 0.72);
+        podGrp.add(bulb);
         this.duelScoreBulbs[idx].push(bMat);
       }
     });
@@ -1749,27 +1995,60 @@ const arena3D = {
   },
 
   buildClockScene() {
+    // ULTRA-DARK, SCARY, INTENSE SINGLE-SPOTLIGHT MONOLITH!
     const g = new THREE.Group();
-    const brass = new THREE.MeshPhongMaterial({ color: 0xd49c24, specular: 0xfff0b0, shininess: 90 });
-    const housing = new THREE.Mesh(new THREE.BoxGeometry(6.8, 3.0, 1.1), new THREE.MeshPhongMaterial({ color: 0x24060a, specular: 0x773333, shininess: 50 }));
+    const gunmetal = new THREE.MeshPhongMaterial({ color: 0x101114, specular: 0x444852, shininess: 72 });
+    const darkBrass = new THREE.MeshPhongMaterial({ color: 0x856322, specular: 0xd4af37, shininess: 90 });
+
+    // Pitch-dark studio floor + soft illuminated spotlight pool directly beneath the clock!
+    const voidFloor = new THREE.Mesh(
+      new THREE.CircleGeometry(14, 48),
+      new THREE.MeshPhongMaterial({ color: 0x050506, specular: 0x18181b, shininess: 22 })
+    );
+    voidFloor.rotation.x = -Math.PI / 2;
+    voidFloor.position.y = -2.35;
+    g.add(voidFloor);
+
+    const poolCanvas = document.createElement('canvas');
+    poolCanvas.width = 256; poolCanvas.height = 256;
+    const pctx = poolCanvas.getContext('2d');
+    const pg = pctx.createRadialGradient(128, 128, 10, 128, 128, 124);
+    pg.addColorStop(0, 'rgba(255, 224, 150, 0.55)');
+    pg.addColorStop(0.55, 'rgba(255, 190, 90, 0.16)');
+    pg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    pctx.fillStyle = pg; pctx.fillRect(0, 0, 256, 256);
+    this.clockPoolMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(poolCanvas), color: 0xffdf99, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending });
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 5.5), this.clockPoolMat);
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.set(0, -2.32, 0.3);
+    g.add(pool);
+
+    // Overhead Volumetric 3D Spotlight Cone beaming right down on the dark clock!
+    this.clockSpotMat = new THREE.MeshBasicMaterial({ color: 0xffe099, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+    const spotCone = new THREE.Mesh(new THREE.ConeGeometry(4.4, 9.5, 32, 1, true), this.clockSpotMat);
+    spotCone.position.set(0, 2.5, 0.2);
+    g.add(spotCone);
+
+    // Ominous Sleek Obsidian-Gunmetal Monolith Clock Housing
+    const housing = new THREE.Mesh(new THREE.BoxGeometry(6.8, 3.0, 1.15), gunmetal);
     housing.position.set(0, -0.1, -0.4);
     g.add(housing);
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(7.1, 3.3, 0.3), brass);
-    frame.position.set(0, -0.1, -0.8);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(7.04, 3.24, 0.22), darkBrass);
+    frame.position.set(0, -0.1, -0.82);
     g.add(frame);
 
     this.clockCanvas = document.createElement('canvas');
     this.clockCanvas.width = 1024; this.clockCanvas.height = 420;
     this.clockCtx = this.clockCanvas.getContext('2d');
     this.clockTex = new THREE.CanvasTexture(this.clockCanvas);
-    const screen = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 2.48), new THREE.MeshBasicMaterial({ map: this.clockTex }));
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(6.28, 2.52), new THREE.MeshBasicMaterial({ map: this.clockTex }));
     screen.position.set(0, -0.1, 0.2);
     g.add(screen);
 
-    const fuseTrack = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.16, 0.16), new THREE.MeshBasicMaterial({ color: 0x331111 }));
+    const fuseTrack = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.14, 0.14), new THREE.MeshBasicMaterial({ color: 0x1a0808 }));
     fuseTrack.position.set(0, 1.72, 0.1);
     g.add(fuseTrack);
-    const fuseGeo = new THREE.BoxGeometry(6.0, 0.2, 0.2);
+    const fuseGeo = new THREE.BoxGeometry(6.0, 0.18, 0.18);
     fuseGeo.translate(3.0, 0, 0);
     this.clockFuse = new THREE.Mesh(fuseGeo, new THREE.MeshBasicMaterial({ color: 0xffd54f }));
     this.clockFuse.position.set(-3.0, 1.72, 0.12);
@@ -1803,10 +2082,17 @@ const arena3D = {
     Object.keys(this.groups).forEach(k => { this.groups[k].visible = (k === id); });
     const compact = window.innerHeight <= 820 || window.innerWidth <= 1400;
     const zPad = compact ? 2.4 : 0.8;
-    if (id === 'pint')       { this._camTarget.set(0, 1.35, 12.6 + zPad); this._lookTarget.set(0, 0.55, 0); }
-    else if (id === 'race')  { this._camTarget.set(0, 3.85, 13.0 + zPad); this._lookTarget.set(0, 0.15, 0); }
-    else if (id === 'duel')  { this._camTarget.set(0, 1.25, 12.2 + zPad); this._lookTarget.set(0, 0.45, 0); }
-    else if (id === 'clock') { this._camTarget.set(0, 0.95, 12.4 + zPad); this._lookTarget.set(0, 0.42, 0); }
+    // Dynamic theatrical studio lighting (Stop Clock drops into pitch-dark spotlight mode!)
+    const isClock = (id === 'clock');
+    if (this.hemiLight) this.hemiLight.intensity = isClock ? 0.16 : 0.85;
+    if (this.keyLight)  this.keyLight.intensity  = isClock ? 0.28 : 1.05;
+    if (this.rimL)      this.rimL.intensity      = isClock ? 0.18 : 1.0;
+    if (this.rimR)      this.rimR.intensity      = isClock ? 0.18 : 1.0;
+
+    if (id === 'pint')       { this._camTarget.set(0, 1.3, 12.6 + zPad); this._lookTarget.set(0, 0.45, 0); }
+    else if (id === 'race')  { this.syncRaceModelsVisibility(); this._camTarget.set(-0.4, 3.1, 15.6 + zPad); this._lookTarget.set(0, -0.35, 0); }
+    else if (id === 'duel')  { this._camTarget.set(0, 1.4, 12.6 + zPad); this._lookTarget.set(0, 0.1, 0); }
+    else if (id === 'clock') { this._camTarget.set(0, 0.72, 12.2 + zPad); this._lookTarget.set(0, 0.0, 0); }
   },
 
   spawnSparks(x, y, z, col = 0xffd54f, count = 30) {
@@ -1863,10 +2149,10 @@ const arena3D = {
 // GAME SELECTION & FLOW
 // ==========================================
 const GAME_INFO = {
-  pint:  { short: 'PINT POUR',     title: '🍺 PERFECT PINT POUR',     sub: 'NO PERCENTAGES! HOLD TO POUR — CUT EARLY FOR THE FOAM HEAD!', idleHint: 'HOLD TO POUR' },
-  race:  { short: 'PINT RACE',     title: '🐎 PUB PINT-SLIDE RACE',   sub: 'MASH YOUR BUZZER TO GALLOP DOWN THE BAR TO WILLIAM TELL!',    idleHint: 'TAP FAST!' },
-  duel:  { short: 'GOLDEN BUZZER', title: '⚡ GOLDEN BUZZER DUEL',    sub: 'WAIT FOR THE BLAZING GOLD FLASH — WATCH FOR FAKEOUTS! (BO3)', idleHint: 'WAIT FOR GOLD!' },
-  clock: { short: 'STOP CLOCK',    title: '💣 INVISIBLE STOPWATCH',   sub: 'CLOCK BLACKS OUT AT 4.00s — BUZZ CLOSEST TO 10.00 SECONDS!',  idleHint: 'AIM FOR 10.00s' }
+  pint:  { short: 'PINT POUR',     title: '🍺 PERFECT PINT POUR (BO3)', sub: 'BEST OF 3! NO PERCENTAGES — HOLD TO POUR, CUT EARLY FOR THE FOAM!', idleHint: 'HOLD TO POUR' },
+  race:  { short: 'HORSE RACE',    title: '🐎 GRAND NATIONAL RACE',     sub: 'MASH TO GALLOP! PRESS ` KEY TO SWITCH 3D HORSES / 3D PINTS!',       idleHint: 'TAP FAST!' },
+  duel:  { short: 'GOLDEN BUZZER', title: '⚡ GOLDEN BUZZER DUEL',      sub: 'WAIT FOR BLAZING GOLD — WATCH FOR MULTIPLE FAKEOUTS! (BO3)',         idleHint: 'WAIT FOR GOLD!' },
+  clock: { short: 'STOP CLOCK',    title: '💣 INVISIBLE STOPWATCH',     sub: 'DARKNESS AT 4.00s — TRUST YOUR HEARTBEAT & BUZZ AT 10.00s!',         idleHint: 'AIM FOR 10.00s' }
 };
 
 function clearDuelTimers() {
@@ -1879,14 +2165,14 @@ function selectGame(id) {
   const keepKing = (state.matchFormat === 'king' && state.kingName && state.kingStreak > 0);
   if (!keepKing) saveStateToActiveRoster();
   clearDuelTimers();
-  williamTell.stop();
-  beerPourAudio.stop();
-  stopTensionHeartbeat();
+  stopAllRoundMusic();
   state.gameId = id;
   document.body.classList.remove('theme-pint', 'theme-race', 'theme-duel', 'theme-clock', 'clock-blackout');
   document.body.classList.add('theme-' + id);
   document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.game === id));
   arena3D.showGameGroup(id);
+  setGameAmbience(id);
+  if (id === 'race') playRealSfx('raceSelectTrumpet', 0.68);
   if (keepKing) {
     // Keep Reigning King & streak locked in Slot 1 while changing games!
     state.p1Name = state.kingName;
@@ -1901,11 +2187,34 @@ function selectGame(id) {
   pushH2HState();
 }
 
+function resetSinglePintRound() {
+  beerPourAudio.stop();
+  gameData.pintFill = [0, 0];
+  gameData.pintVel = [0, 0];
+  gameData.pintWave = [0, 0];
+  gameData.pintSpillProg = [0, 0];
+  gameData.pintDone = [false, false];
+  gameData.pintSettling = [false, false];
+  gameData.pintBust = [false, false];
+  gameData.pintHolding = [false, false];
+  gameData.pintStarted = [false, false];
+  gameData.pintSurgeSeed = [Math.random() * 6.28, Math.random() * 6.28];
+
+  for (let i = 0; i < 2; i++) {
+    if (arena3D.pintGlassGroup[i]) arena3D.pintGlassGroup[i].rotation.set(0, 0, 0);
+    if (arena3D.pintLiquid[i]) { arena3D.pintLiquid[i].visible = false; arena3D.pintLiquid[i].scale.set(0.64, 0.01, 0.64); arena3D.pintLiquid[i].rotation.set(0, 0, 0); }
+    if (arena3D.pintFoam[i]) { arena3D.pintFoam[i].visible = false; arena3D.pintFoam[i].rotation.set(0, 0, 0); }
+    if (arena3D.pintStream[i]) arena3D.pintStream[i].visible = false;
+    if (arena3D.pintSpill[i]) { arena3D.pintSpill[i].visible = false; arena3D.pintSpill[i].scale.set(0.15, 1, 0.15); }
+    if (arena3D.pintTap[i]) arena3D.pintTap[i].rotation.x = 0;
+    if (arena3D.pintDrips[i]) arena3D.pintDrips[i].forEach(d => { d.grp.visible = false; });
+    if (arena3D.pintBubbles[i]) arena3D.pintBubbles[i].forEach(b => { b.mesh.visible = false; });
+  }
+}
+
 function resetCurrentGame(fullResetKing = false) {
   clearDuelTimers();
-  williamTell.stop();
-  beerPourAudio.stop();
-  stopTensionHeartbeat();
+  stopAllRoundMusic();
   state.phase = 'idle';
   state.winner = null;
   document.body.classList.remove('round-active', 'duel-tension', 'clock-blackout');
@@ -1926,47 +2235,52 @@ function resetCurrentGame(fullResetKing = false) {
   document.getElementById('main-action-btn').innerText = '▶ START ROUND (SPACE)';
   arena3D.showGameGroup(state.gameId);
 
-  // Reset Pint Pour + Drips + Bubbles + Spill Puddle
-  gameData.pintFill = [0, 0];
-  gameData.pintVel = [0, 0];
-  gameData.pintWave = [0, 0];
-  gameData.pintSpillProg = [0, 0];
-  gameData.pintDone = [false, false];
-  gameData.pintSettling = [false, false];
-  gameData.pintBust = [false, false];
-  gameData.pintHolding = [false, false];
-  gameData.pintStarted = [false, false];
-  gameData.pintSurgeSeed = [Math.random() * 6.28, Math.random() * 6.28];
+  // Reset Best-of-3 Pint Pour
+  gameData.pintRound = 1;
+  gameData.pintWins = [0, 0];
+  resetSinglePintRound();
 
-  for (let i = 0; i < 2; i++) {
-    if (arena3D.pintGlassGroup[i]) arena3D.pintGlassGroup[i].rotation.set(0, 0, 0);
-    if (arena3D.pintLiquid[i]) { arena3D.pintLiquid[i].visible = false; arena3D.pintLiquid[i].scale.y = 0.01; }
-    if (arena3D.pintFoam[i]) { arena3D.pintFoam[i].visible = false; arena3D.pintFoam[i].rotation.set(0, 0, 0); }
-    if (arena3D.pintStream[i]) arena3D.pintStream[i].visible = false;
-    if (arena3D.pintSpill[i]) { arena3D.pintSpill[i].visible = false; arena3D.pintSpill[i].scale.set(0.15, 1, 0.15); }
-    if (arena3D.pintTap[i]) arena3D.pintTap[i].rotation.x = 0;
-    if (arena3D.pintDrips[i]) arena3D.pintDrips[i].forEach(d => { d.grp.visible = false; });
-    if (arena3D.pintBubbles[i]) arena3D.pintBubbles[i].forEach(b => { b.mesh.visible = false; });
-  }
-
+  // Reset Race (Both 3D Horses & 3D Pint Mugs at X = -6.0!)
   gameData.racePos = [0, 0];
   gameData.raceVel = [0, 0];
-  if (arena3D.raceMugs[0]) { arena3D.raceMugs[0].position.x = -4.8; arena3D.raceMugs[0].rotation.z = 0; }
-  if (arena3D.raceMugs[1]) { arena3D.raceMugs[1].position.x = -4.8; arena3D.raceMugs[1].rotation.z = 0; }
+  for (let i = 0; i < 2; i++) {
+    if (arena3D.raceMugs[i]) { arena3D.raceMugs[i].position.x = -6.0; arena3D.raceMugs[i].rotation.z = 0; }
+    if (arena3D.raceHorses[i]) {
+      arena3D.raceHorses[i].position.x = -6.0;
+      const u = arena3D.raceHorses[i].userData;
+      if (u) {
+        u.stride = 0;
+        u.bodyPivot.position.y = 0.88;
+        u.bodyPivot.rotation.z = 0;
+        u.neckGrp.rotation.z = 0;
+        u.legs.forEach(l => { l.rotation.z = 0; });
+      }
+    }
+  }
+  arena3D.syncRaceModelsVisibility();
 
   gameData.duelRound = 1;
   gameData.duelWins = [0, 0];
   gameData.duelSignal = 'wait';
   gameData.duelShockScale = 0;
+  gameData.duelFocusPlayer = -1;
+  gameData.duelPressAnim = [0, 0];
   if (arena3D.duelShockMat) arena3D.duelShockMat.opacity = 0;
   if (arena3D.duelBeaconMat) { arena3D.duelBeaconMat.color.setHex(0x3a070b); arena3D.duelBeaconMat.emissive.setHex(0x800f18); }
   for (let p = 0; p < 2; p++) {
     if (arena3D.duelScoreBulbs[p]) arena3D.duelScoreBulbs[p].forEach(m => m.color.setHex(0x2b1214));
+    if (arena3D.duelPillars[p]) {
+      arena3D.duelPillars[p].plunger.position.y = 0.22;
+      arena3D.duelPillars[p].btnMat.emissiveIntensity = 0.75;
+      arena3D.duelPillars[p].beamMat.opacity = 0;
+    }
   }
 
   gameData.clockStartMs = 0;
   gameData.clockElapsed = 0;
   gameData.clockStops = [null, null];
+  if (arena3D.clockSpotMat) { arena3D.clockSpotMat.color.setHex(0xffe099); arena3D.clockSpotMat.opacity = 0.13; }
+  if (arena3D.clockPoolMat) { arena3D.clockPoolMat.color.setHex(0xffdf99); arena3D.clockPoolMat.opacity = 0.75; }
   arena3D.drawClockScreen('00.00', 'TARGET: 10.00s — BLACKOUT AT 4.00s', '#ffd54f');
   if (arena3D.clockFuse) arena3D.clockFuse.scale.x = 1;
 
@@ -2050,9 +2364,26 @@ function handleMainAction() {
   // Manual Host Continuation between Golden Buzzer rounds!
   if (state.phase === 'duel_pause' && state.gameId === 'duel') {
     state.phase = 'active';
+    gameData.duelFocusPlayer = -1;
     document.body.classList.add('round-active', 'duel-tension');
     document.getElementById('main-action-btn').innerText = `⚡ ROUND ${gameData.duelRound} LIVE...`;
+    playRealSfx('goldenBuzzerStart', 0.45);
     scheduleNextDuelSignal();
+    return;
+  }
+  // Manual Host Continuation between Best-of-3 Pint Pour rounds!
+  if (state.phase === 'pint_pause' && state.gameId === 'pint') {
+    resetSinglePintRound();
+    state.phase = 'active';
+    document.body.classList.add('round-active');
+    playBell();
+    document.getElementById('main-action-btn').innerText = `🍺 ROUND ${gameData.pintRound}/3 LIVE...`;
+    setCallout(`🍺 ROUND ${gameData.pintRound} OF 3 — POUR!`, `SCORE ${gameData.pintWins[0]} - ${gameData.pintWins[1]} • CUT EARLY BEFORE THE GOLD LINE!`);
+    document.getElementById('p1-metric').innerText = `${gameData.pintWins[0]} / 2`;
+    document.getElementById('p2-metric').innerText = `${gameData.pintWins[1]} / 2`;
+    document.getElementById('p1-status').innerText = 'HOLD BUTTON TO POUR';
+    document.getElementById('p2-status').innerText = 'HOLD BUTTON TO POUR';
+    pushH2HState();
     return;
   }
   if (state.phase === 'over') {
@@ -2090,10 +2421,10 @@ function startActiveRound() {
   document.getElementById('main-action-btn').innerText = '⚡ IN PROGRESS...';
 
   if (state.gameId === 'pint') {
-    // NO PERCENTAGES SHOWN — pure visual skill!
-    setCallout('🍺 POUR NOW!', 'WATCH THE GLASS — RELEASE JUST BEFORE THE GOLD LINE!');
-    document.getElementById('p1-metric').innerText = 'READY';
-    document.getElementById('p2-metric').innerText = 'READY';
+    // BEST OF 3 — NO PERCENTAGES SHOWN!
+    setCallout(`🍺 ROUND ${gameData.pintRound} OF 3 — POUR!`, `SCORE ${gameData.pintWins[0]} - ${gameData.pintWins[1]} • WATCH THE GLASS & CUT EARLY!`);
+    document.getElementById('p1-metric').innerText = `${gameData.pintWins[0]} / 2`;
+    document.getElementById('p2-metric').innerText = `${gameData.pintWins[1]} / 2`;
     document.getElementById('p1-status').innerText = 'HOLD BUTTON TO POUR';
     document.getElementById('p2-status').innerText = 'HOLD BUTTON TO POUR';
   } else if (state.gameId === 'race') {
@@ -2102,10 +2433,13 @@ function startActiveRound() {
     document.getElementById('p2-metric').innerText = '0%';
     document.getElementById('p1-status').innerText = 'MASH FAST!';
     document.getElementById('p2-status').innerText = 'MASH FAST!';
-    playRealSfx('whistle', 0.65);
+    playRealSfx('whistle', 0.6);
     williamTell.start();
+    playRealSfx('gallopRace', 0.45);
   } else if (state.gameId === 'duel') {
+    gameData.duelFocusPlayer = -1;
     document.body.classList.add('duel-tension');
+    playRealSfx('goldenBuzzerStart', 0.45);
     scheduleNextDuelSignal();
   } else if (state.gameId === 'clock') {
     gameData.clockStartMs = performance.now();
@@ -2113,20 +2447,21 @@ function startActiveRound() {
     gameData.clockLastHalfSec = -1;
     gameData.clockBlackoutTriggered = false;
     document.body.classList.remove('clock-blackout');
-    setCallout('💣 WATCH THE CLOCK!', 'IT BLACKS OUT AT 4.00s — BUZZ AT 10.00s!');
+    if (arena3D.clockSpotMat) { arena3D.clockSpotMat.color.setHex(0xffe099); arena3D.clockSpotMat.opacity = 0.14; }
+    if (arena3D.clockPoolMat) { arena3D.clockPoolMat.color.setHex(0xffdf99); arena3D.clockPoolMat.opacity = 0.78; }
+    setCallout('💣 WATCH THE CLOCK!', 'DARKNESS AT 4.00s — BUZZ AT 10.00s!');
     document.getElementById('p1-metric').innerText = 'RUNNING';
     document.getElementById('p2-metric').innerText = 'RUNNING';
     document.getElementById('p1-status').innerText = 'BUZZ AT 10.00s';
     document.getElementById('p2-status').innerText = 'BUZZ AT 10.00s';
+    playRealSfx('clockStartMusic', 0.52);
   }
   pushH2HState();
 }
 
 function declareMatchWinner(winnerIdx, reasonText) {
   clearDuelTimers();
-  williamTell.stop();
-  beerPourAudio.stop();
-  stopTensionHeartbeat();
+  stopAllRoundMusic();
   state.phase = 'over';
   document.body.classList.remove('round-active', 'duel-tension', 'clock-blackout');
 
@@ -2219,12 +2554,16 @@ function onPlayerDown(idx) {
     document.getElementById(idx === 0 ? 'p1-status' : 'p2-status').innerText = 'WATCH THE GOLD LINE!';
   }
   else if (state.gameId === 'race') {
-    gameData.raceVel[idx] = Math.min(gameData.raceVel[idx] + 15.5, 42);
-    playTone(idx === 0 ? 340 + gameData.racePos[idx] * 3 : 420 + gameData.racePos[idx] * 3, 0.05, 'triangle', 0.06);
-    const m = arena3D.raceMugs[idx];
-    if (m) arena3D.spawnSparks(m.position.x - 0.5, -0.8, m.position.z, idx === 0 ? 0xff3b4e : 0x38bdf8, 12);
+    // Longer, more intense race: smaller boost per tap so races take ~10–14 thrilling seconds!
+    gameData.raceVel[idx] = Math.min(gameData.raceVel[idx] + 7.2, 26);
+    playTone(idx === 0 ? 340 + gameData.racePos[idx] * 2.5 : 420 + gameData.racePos[idx] * 2.5, 0.045, 'triangle', 0.045);
+    const racer = (gameData.raceModel === 'horse') ? arena3D.raceHorses[idx] : arena3D.raceMugs[idx];
+    if (racer) arena3D.spawnSparks(racer.position.x - 0.65, -0.95, racer.position.z, 0xc9a275, 10);
   }
   else if (state.gameId === 'duel') {
+    // Physical 3D plunger slam + upward team beam + dynamic camera whip!
+    gameData.duelPressAnim[idx] = 1.0;
+    gameData.duelFocusPlayer = idx;
     if (gameData.duelSignal === 'scored') return;
     if (gameData.duelSignal === 'go') {
       const rt = Math.max(1, Math.round(performance.now() - gameData.duelGoPerfMs));
@@ -2253,9 +2592,9 @@ function onPlayerUp(idx) {
   if (state.gameId === 'pint' && gameData.pintHolding[idx]) {
     gameData.pintHolding[idx] = false;
     if (gameData.pintStarted[idx] && !gameData.pintDone[idx] && !gameData.pintSettling[idx]) {
-      // Real pub pint head settling inertia! Foam rises a tiny bit more after closing tap!
+      // Real pub pint head settling inertia (calibrated to slower pour speed!)
       gameData.pintSettling[idx] = true;
-      gameData.pintVel[idx] = 0.24;
+      gameData.pintVel[idx] = 0.14;
       document.getElementById(idx === 0 ? 'p1-metric' : 'p2-metric').innerText = 'SETTLING...';
       document.getElementById(idx === 0 ? 'p1-status' : 'p2-status').innerText = 'HOLD YOUR BREATH!';
       playTone(680, 0.11, 'triangle', 0.1, 880);
@@ -2275,7 +2614,8 @@ function triggerPintOverflow(idx) {
   gameData.pintHolding[idx] = false;
   gameData.pintSettling[idx] = false;
   gameData.pintSpillProg[idx] = 0.01;
-  playSpillSound();
+  // If BOTH spilled, let checkPintFinish play the hilarious double-fail wha-wha track!
+  if (!gameData.pintBust[1 - idx]) playSpillSound(false);
   arena3D.pintSpill[idx].visible = true;
   arena3D.spawnSparks(idx === 0 ? -2.25 : 2.25, 1.35, 0, 0xfffdf2, 46);
   document.getElementById(idx === 0 ? 'p1-metric' : 'p2-metric').innerText = '💥 SPILLED!';
@@ -2285,6 +2625,7 @@ function triggerPintOverflow(idx) {
 
 function checkPintFinish() {
   if (!gameData.pintDone[0] || !gameData.pintDone[1]) return;
+  beerPourAudio.stop();
   const f1 = gameData.pintBust[0] ? -1 : gameData.pintFill[0];
   const f2 = gameData.pintBust[1] ? -1 : gameData.pintFill[1];
   const s1 = gameData.pintBust[0] ? '💥 SPILLED' : `${(f1 * 100).toFixed(1)}%`;
@@ -2297,24 +2638,51 @@ function checkPintFinish() {
   document.getElementById('p2-status').innerText = gameData.pintBust[1] ? 'TOO MUCH FOAM!' : 'FINAL POUR';
 
   const summary = `${state.p1Name}: ${s1}  •  ${state.p2Name}: ${s2}`;
-  if (f1 < 0 && f2 < 0) declareMatchWinner(-1, 'BOTH PINTS SPILLED! ' + summary);
-  else if (f1 > f2) declareMatchWinner(0, summary);
-  else if (f2 > f1) declareMatchWinner(1, summary);
-  else declareMatchWinner(-1, 'EXACT TIE! ' + summary);
+
+  // Double spill -> play hilarious Fail Wha-Wha sound & replay the round!
+  if (f1 < 0 && f2 < 0) {
+    playSpillSound(true);
+    state.phase = 'pint_pause';
+    document.body.classList.remove('round-active');
+    setCallout('💥 DOUBLE SPILL — NO POINT!', `${summary} • HOST: REPLAY ROUND ${gameData.pintRound}!`);
+    document.getElementById('main-action-btn').innerText = `▶ REPLAY POUR (R${gameData.pintRound})`;
+    pushH2HState();
+    return;
+  }
+
+  // Exact dead tie -> replay round!
+  if (Math.abs(f1 - f2) < 0.0005) {
+    state.phase = 'pint_pause';
+    document.body.classList.remove('round-active');
+    setCallout('🤝 EXACT TIE — REPLAY ROUND!', `${summary} • SCORE STILL ${gameData.pintWins[0]} - ${gameData.pintWins[1]}`);
+    document.getElementById('main-action-btn').innerText = `▶ REPLAY POUR (R${gameData.pintRound})`;
+    pushH2HState();
+    return;
+  }
+
+  // Best of 3 scoring!
+  const roundWinner = (f1 > f2) ? 0 : 1;
+  gameData.pintWins[roundWinner]++;
+  const rwName = roundWinner === 0 ? state.p1Name : state.p2Name;
+  arena3D.spawnSparks(roundWinner === 0 ? -2.25 : 2.25, 0.8, 0.5, 0xffd54f, 36);
+
+  if (gameData.pintWins[roundWinner] >= 2) {
+    declareMatchWinner(roundWinner, `${summary} (BO3: ${gameData.pintWins[0]} - ${gameData.pintWins[1]})`);
+  } else {
+    playTone(880, 0.18, 'triangle', 0.14, 1175);
+    gameData.pintRound++;
+    state.phase = 'pint_pause';
+    document.body.classList.remove('round-active');
+    setCallout(`🍺 ${rwName} WINS POUR #${gameData.pintRound - 1}! (${gameData.pintWins[0]} - ${gameData.pintWins[1]})`, `${summary} • HOST: PRESS NEXT POUR!`);
+    document.getElementById('main-action-btn').innerText = `▶ NEXT POUR (R${gameData.pintRound})`;
+    pushH2HState();
+  }
 }
 
 // ==========================================
 // INTENSE GOLDEN BUZZER DUEL ENGINE
 // ==========================================
-function runDuelHeartbeat() {
-  if (state.phase !== 'active' || state.gameId !== 'duel' || (gameData.duelSignal !== 'wait' && gameData.duelSignal !== 'fake')) return;
-  const elapsed = (performance.now() - gameData.duelWaitStartMs) / 1000;
-  const intensity = Math.min(1, elapsed / 4.5);
-  playHeartbeat(intensity);
-  const nextGap = Math.max(420, 860 - intensity * 380);
-  gameData.duelBeatTimer = setTimeout(runDuelHeartbeat, nextGap);
-}
-
+let lastAutoFakeCol = '';
 function triggerDuelFakeColour(colName) {
   if (state.phase !== 'active' || state.gameId !== 'duel' || gameData.duelSignal === 'scored') return;
   if (gameData.duelTimerId) { clearTimeout(gameData.duelTimerId); gameData.duelTimerId = null; }
@@ -2323,14 +2691,15 @@ function triggerDuelFakeColour(colName) {
     purple: { c: 0x7c3aed, e: 0xa855f7, f: 340, title: '🟣 FAKEOUT!!' },
     cyan:   { c: 0x06b6d4, e: 0x22d3ee, f: 490, title: '🔵 HOLD IT!!' },
     green:  { c: 0x16a34a, e: 0x4ade80, f: 415, title: '🟢 NOT GOLD!!' },
+    pink:   { c: 0xdb2777, e: 0xf472b6, f: 460, title: '🩷 DON\'T FLINCH!!' },
     red:    { c: 0x3a070b, e: 0x8a0e19, f: 220, title: '🔴 STEADY...' }
   };
   const cfg = map[colName] || map.purple;
   arena3D.duelBeaconMat.color.setHex(cfg.c);
   arena3D.duelBeaconMat.emissive.setHex(cfg.e);
-  arena3D.duelBeaconMat.emissiveIntensity = colName === 'red' ? 0.78 : 1.25;
+  arena3D.duelBeaconMat.emissiveIntensity = colName === 'red' ? 0.78 : 1.32;
   if (colName !== 'red') playRealSfx('ooh', 0.45, () => playTone(cfg.f, 0.15, 'sine', 0.14));
-  playTone(cfg.f, 0.15, 'sine', 0.12);
+  playTone(cfg.f, 0.15, 'sine', 0.11);
   setCallout(cfg.title, colName === 'red' ? 'WAIT FOR BLAZING GOLD!' : 'NOT GOLD — DON\'T BUZZ!');
   if (colName === 'red') gameData.duelSignal = 'wait';
   pushH2HState();
@@ -2339,33 +2708,40 @@ function triggerDuelFakeColour(colName) {
 function scheduleNextDuelSignal() {
   clearDuelTimers();
   gameData.duelSignal = 'wait';
+  gameData.duelFocusPlayer = -1;
   gameData.duelWaitStartMs = performance.now();
   setCallout(`⚡ ROUND ${gameData.duelRound} — STEADY...`, `SCORE ${gameData.duelWins[0]} - ${gameData.duelWins[1]} • ONLY BUZZ ON BLAZING GOLD!`);
   arena3D.duelBeaconMat.color.setHex(0x3a070b);
   arena3D.duelBeaconMat.emissive.setHex(0x8a0e19);
   arena3D.duelBeaconMat.emissiveIntensity = 0.78;
-  startTensionHeartbeat();
+  startTensionHeartbeat(false);
   pushH2HState();
 
   // If Host Manual Mode is ON, wait for the host's live colour taps from Remote.html!
   if (gameData.duelHostControl) return;
 
-  // Auto mode fallback (when playing without host manual mode)
-  const doFake = Math.random() < 0.55;
-  const delay1 = 1600 + Math.random() * 2400;
-  gameData.duelTimerId = setTimeout(() => {
+  // TRULY RANDOM MULTI-FAKEOUT AUTO MODE (0 to 4 unpredictable fakeouts!)
+  const fakePool = [0, 1, 1, 2, 2, 2, 3, 3, 4];
+  gameData.duelFakeoutsLeft = fakePool[Math.floor(Math.random() * fakePool.length)];
+  lastAutoFakeCol = '';
+
+  const runAutoStep = () => {
     if (state.phase !== 'active' || state.gameId !== 'duel' || gameData.duelHostControl) return;
-    if (doFake) {
-      const cols = ['purple', 'cyan', 'green'];
-      triggerDuelFakeColour(cols[Math.floor(Math.random() * cols.length)]);
-      gameData.duelTimerId = setTimeout(() => {
-        if (state.phase !== 'active' || state.gameId !== 'duel' || gameData.duelHostControl) return;
-        triggerDuelGo();
-      }, 850 + Math.random() * 1450);
+    if (gameData.duelFakeoutsLeft > 0) {
+      gameData.duelFakeoutsLeft--;
+      const cols = ['purple', 'cyan', 'green', 'pink', 'red'].filter(c => c !== lastAutoFakeCol);
+      const pick = cols[Math.floor(Math.random() * cols.length)];
+      lastAutoFakeCol = pick;
+      triggerDuelFakeColour(pick);
+      const nextDelay = 680 + Math.random() * 1450;
+      gameData.duelTimerId = setTimeout(runAutoStep, nextDelay);
     } else {
       triggerDuelGo();
     }
-  }, delay1);
+  };
+
+  const firstDelay = 1200 + Math.random() * 2300;
+  gameData.duelTimerId = setTimeout(runAutoStep, firstDelay);
 }
 
 function triggerDuelGo() {
@@ -2376,8 +2752,8 @@ function triggerDuelGo() {
   gameData.duelShockScale = 0.01;
   arena3D.duelBeaconMat.color.setHex(0xfff1a8);
   arena3D.duelBeaconMat.emissive.setHex(0xffc107);
-  arena3D.duelBeaconMat.emissiveIntensity = 1.6;
-  arena3D.spawnSparks(0, 0.15, 0.6, 0xffd54f, 52);
+  arena3D.duelBeaconMat.emissiveIntensity = 1.65;
+  arena3D.spawnSparks(0, 0.2, 0.6, 0xffd54f, 52);
   flashScreen('gold-hit');
   playGoldenBuzzerImpact();
   setCallout('🌟 GOLDEN BUZZER — NOW!!', 'FIRST TO SLAM WINS THE POINT!');
@@ -2386,6 +2762,7 @@ function triggerDuelGo() {
 function scoreDuelRound(winnerIdx, msg) {
   clearDuelTimers();
   stopTensionHeartbeat();
+  stopRealLoop('goldenBuzzerStart');
   gameData.duelSignal = 'scored';
   gameData.duelWins[winnerIdx]++;
   document.getElementById('p1-metric').innerText = `${gameData.duelWins[0]} / 2`;
@@ -2395,7 +2772,7 @@ function scoreDuelRound(winnerIdx, msg) {
     arena3D.duelScoreBulbs[winnerIdx][bIdx].color.setHex(0xffd54f);
   }
   arena3D.spawnSparks(winnerIdx === 0 ? -3.45 : 3.45, 0.3, 0.3, 0xffd54f, 40);
-  playTone(980, 0.2, 'triangle', 0.16, 1320);
+  playTone(980, 0.2, 'triangle', 0.14, 1320);
 
   if (gameData.duelWins[winnerIdx] >= 2) {
     declareMatchWinner(winnerIdx, `${msg} (FINAL ${gameData.duelWins[0]} - ${gameData.duelWins[1]})`);
@@ -2437,20 +2814,20 @@ function updateGameTick(dt, t) {
       const pouring = (state.phase === 'active' && gameData.pintHolding[i] && !gameData.pintDone[i]);
       if (pouring) {
         anyPouring = true;
-        // Harder realistic pub tap flow with organic wave surge!
-        const surge = 1 + Math.sin(t * 5.2 + gameData.pintSurgeSeed[i]) * 0.16;
-        gameData.pintFill[i] += dt * (0.37 + gameData.pintFill[i] * 0.13) * surge;
+        // Slower, tenser pub tap pour (~4.3s fill with subtle organic surge!)
+        const surge = 1 + Math.sin(t * 4.4 + gameData.pintSurgeSeed[i]) * 0.12;
+        gameData.pintFill[i] += dt * (0.21 + gameData.pintFill[i] * 0.06) * surge;
         maxPourFill = Math.max(maxPourFill, gameData.pintFill[i]);
-        gameData.pintWave[i] = Math.min(1, gameData.pintWave[i] + dt * 4.5);
+        gameData.pintWave[i] = Math.min(1, gameData.pintWave[i] + dt * 4.0);
         if (gameData.pintFill[i] > 1.03) triggerPintOverflow(i);
       } else if (gameData.pintSettling[i] && !gameData.pintDone[i]) {
-        // Foam head keeps creeping up slightly after closing the tap!
+        // Gentle realistic foam head creep after closing tap
         gameData.pintFill[i] += gameData.pintVel[i] * dt;
-        gameData.pintVel[i] *= Math.exp(-5.4 * dt);
+        gameData.pintVel[i] *= Math.exp(-5.0 * dt);
         gameData.pintWave[i] *= Math.exp(-2.8 * dt);
         if (gameData.pintFill[i] > 1.03) {
           triggerPintOverflow(i);
-        } else if (gameData.pintVel[i] < 0.012) {
+        } else if (gameData.pintVel[i] < 0.01) {
           gameData.pintSettling[i] = false;
           gameData.pintDone[i] = true;
           document.getElementById(i === 0 ? 'p1-metric' : 'p2-metric').innerText = 'LOCKED IN';
@@ -2461,35 +2838,38 @@ function updateGameTick(dt, t) {
         gameData.pintWave[i] *= Math.exp(-2.4 * dt);
       }
 
-      // Render wavy sloshing liquid + creamy foam head + carbonation bubbles
-      const f = Math.min(1.06, gameData.pintFill[i]);
+      // ZERO-OVERLAP Liquid + Foam Sizing strictly matched to inner tulip glass contour!
+      const f = Math.min(1.04, gameData.pintFill[i]);
       const liq = arena3D.pintLiquid[i];
       const foam = arena3D.pintFoam[i];
       const wave = gameData.pintWave[i];
       if (liq && foam) {
+        const topY = 0.14 + f * 2.56;
+        const innerR = arena3D.getPintInnerRadius(topY);
+        const foamR = arena3D.getPintInnerRadius(Math.min(3.0, topY + 0.08)) * 0.96;
+
         liq.visible = f > 0.01;
-        liq.scale.y = Math.max(0.01, f);
-        // Subtle wavy liquid tilt inside the glass!
-        liq.rotation.z = Math.sin(t * 9.5 + i * 2.1) * 0.045 * wave;
+        liq.rotation.z = 0; // Strictly stays inside glass wall — zero side clip!
+        liq.scale.set(innerR, Math.max(0.01, f), innerR);
+
         foam.visible = f > 0.03;
-        foam.position.y = 0.08 + f * 2.66 + Math.sin(t * 11 + i) * 0.03 * wave;
-        foam.rotation.z = Math.sin(t * 8.4 + i * 1.7) * 0.14 * wave;
-        foam.rotation.x = Math.cos(t * 7.2 + i * 2.4) * 0.11 * wave;
-        const headSwell = 1 + Math.sin(t * 10 + i) * 0.045 * wave;
-        foam.scale.set(headSwell, 1 + wave * 0.18, headSwell);
+        foam.position.y = topY + 0.02 + Math.sin(t * 9.5 + i) * 0.016 * wave;
+        foam.rotation.z = Math.sin(t * 8.4 + i * 1.7) * 0.045 * wave;
+        foam.rotation.x = Math.cos(t * 7.2 + i * 2.4) * 0.035 * wave;
+        foam.scale.set(foamR, 1 + wave * 0.14, foamR);
       }
 
-      // Rising carbonation bubbles inside poured ale
+      // Rising carbonation bubbles strictly inside ale volume
       const bList = arena3D.pintBubbles[i];
       if (bList) {
         const showB = f > 0.08;
         bList.forEach(b => {
           b.mesh.visible = showB;
           if (!showB) return;
-          b.yNorm += dt * b.speed * (pouring ? 1.7 : 0.65);
+          b.yNorm += dt * b.speed * (pouring ? 1.5 : 0.6);
           if (b.yNorm > 1) b.yNorm = 0;
-          const h = 0.1 + b.yNorm * (f * 2.52);
-          b.mesh.position.set(b.x + Math.sin(t * 6 + b.yNorm * 8) * 0.05, h, b.z);
+          const h = 0.16 + b.yNorm * (f * 2.42);
+          b.mesh.position.set(b.x + Math.sin(t * 5.5 + b.yNorm * 8) * 0.035, h, b.z);
         });
       }
 
@@ -2497,7 +2877,7 @@ function updateGameTick(dt, t) {
       if (arena3D.pintStream[i]) {
         arena3D.pintStream[i].visible = pouring;
         if (pouring) {
-          const wob = 1 + Math.sin(t * 28 + i) * 0.18;
+          const wob = 1 + Math.sin(t * 26 + i) * 0.16;
           arena3D.pintStream[i].scale.set(wob, 1, wob);
         }
       }
@@ -2511,7 +2891,7 @@ function updateGameTick(dt, t) {
         gameData.pintSpillProg[i] = Math.min(1, gameData.pintSpillProg[i] + dt * 0.85);
         const sp = gameData.pintSpillProg[i];
         if (arena3D.pintGlassGroup[i]) {
-          arena3D.pintGlassGroup[i].rotation.z = Math.sin(t * 28) * 0.06 * Math.max(0, 1 - sp * 1.1);
+          arena3D.pintGlassGroup[i].rotation.z = Math.sin(t * 28) * 0.05 * Math.max(0, 1 - sp * 1.1);
         }
         if (arena3D.pintSpill[i]) {
           const pScale = 0.22 + (1 - Math.pow(1 - sp, 2.5)) * 1.28;
@@ -2530,7 +2910,6 @@ function updateGameTick(dt, t) {
         }
       }
     }
-    // Continuous realistic pub tap liquid pour audio!
     if (anyPouring) {
       beerPourAudio.start();
       beerPourAudio.setFillPitch(maxPourFill);
@@ -2542,29 +2921,85 @@ function updateGameTick(dt, t) {
     if (state.phase === 'active') {
       for (let i = 0; i < 2; i++) {
         gameData.racePos[i] = Math.min(100, gameData.racePos[i] + gameData.raceVel[i] * dt);
-        gameData.raceVel[i] *= Math.exp(-3.8 * dt);
+        gameData.raceVel[i] *= Math.exp(-3.4 * dt);
+        const trackX = -6.0 + (gameData.racePos[i] / 100) * 12.0;
+
+        // Animate 3D Pint Mugs
         const mug = arena3D.raceMugs[i];
         if (mug) {
-          mug.position.x = -4.8 + (gameData.racePos[i] / 100) * 9.6;
-          mug.rotation.z = -Math.min(0.26, gameData.raceVel[i] * 0.009);
+          mug.position.x = trackX;
+          mug.rotation.z = -Math.min(0.24, gameData.raceVel[i] * 0.01);
         }
+        // Animate 3D Galloping Racehorses (articulated 4-leg gallop + jockey bounce!)
+        const horse = arena3D.raceHorses[i];
+        if (horse) {
+          horse.position.x = trackX;
+          const u = horse.userData;
+          if (u) {
+            u.stride += dt * (2.5 + gameData.raceVel[i] * 0.95);
+            const amp = Math.min(1.0, 0.12 + gameData.raceVel[i] * 0.055);
+            u.legs[0].rotation.z = Math.sin(u.stride) * 0.72 * amp;
+            u.legs[1].rotation.z = Math.sin(u.stride + 0.55) * 0.72 * amp;
+            u.legs[2].rotation.z = Math.sin(u.stride + Math.PI) * 0.72 * amp;
+            u.legs[3].rotation.z = Math.sin(u.stride + Math.PI + 0.55) * 0.72 * amp;
+            u.bodyPivot.position.y = 0.88 + Math.abs(Math.sin(u.stride)) * 0.16 * amp;
+            u.bodyPivot.rotation.z = Math.sin(u.stride) * 0.08 * amp;
+            u.neckGrp.rotation.z = -Math.sin(u.stride) * 0.12 * amp;
+            u.tail.rotation.z = -1.1 + Math.sin(u.stride * 1.3) * 0.25 * amp;
+          }
+        }
+
         document.getElementById(i === 0 ? 'p1-metric' : 'p2-metric').innerText = Math.round(gameData.racePos[i]) + '%';
         if (gameData.racePos[i] >= 100) {
-          declareMatchWinner(i, `FIRST ACROSS THE BAR! (${Math.round(gameData.racePos[0])}% vs ${Math.round(gameData.racePos[1])}%)`);
+          declareMatchWinner(i, `FIRST ACROSS THE LINE! (${Math.round(gameData.racePos[0])}% vs ${Math.round(gameData.racePos[1])}%)`);
           break;
         }
+      }
+
+      // INTENSE DYNAMIC RACECOURSE BROADCAST CAMERA!
+      const leadPct = Math.max(gameData.racePos[0], gameData.racePos[1]) / 100;
+      const leadX = -6.0 + leadPct * 12.0;
+      if (leadPct > 0.68) {
+        // Dramatic low photo-finish angle looking right across the finish arch!
+        arena3D._camTarget.set(7.6, 1.65, 8.2);
+        arena3D._lookTarget.set(Math.min(5.8, leadX + 0.6), -0.45, 0);
+      } else {
+        // Dynamic tracking rail-cam sweeping right alongside the galloping leader!
+        arena3D._camTarget.set(leadX * 0.65 - 1.4, 2.05 + Math.sin(t * 2.4) * 0.14, 10.6);
+        arena3D._lookTarget.set(leadX + 1.0, -0.45, 0);
       }
     }
   }
   else if (state.gameId === 'duel') {
+    // Smooth physical 3D buzzer plunger depression + upward spotlight beam!
+    for (let i = 0; i < 2; i++) {
+      if (gameData.duelPressAnim[i] > 0) {
+        gameData.duelPressAnim[i] = Math.max(0, gameData.duelPressAnim[i] - dt * 2.4);
+      }
+      const p = arena3D.duelPillars[i];
+      if (p) {
+        const a = gameData.duelPressAnim[i];
+        p.plunger.position.y = 0.22 - a * 0.13;
+        p.btnMat.emissiveIntensity = 0.72 + a * 1.45;
+        p.beamMat.opacity = a * 0.55;
+      }
+    }
+
+    const compact = window.innerHeight <= 820 || window.innerWidth <= 1400;
+    const baseZ = compact ? 14.6 : 13.0;
     if (state.phase === 'active') {
-      if (gameData.duelSignal === 'wait') {
+      if (gameData.duelSignal === 'wait' || gameData.duelSignal === 'fake') {
         const elapsed = (performance.now() - gameData.duelWaitStartMs) / 1000;
-        const intense = Math.min(1, elapsed / 4.0);
-        arena3D.duelBeaconMat.emissiveIntensity = 0.55 + Math.sin(t * (7 + intense * 10)) * 0.35;
-        // Slow nerve-wracking camera creep inward!
-        const compact = window.innerHeight <= 820 || window.innerWidth <= 1400;
-        arena3D._camTarget.set(0, 1.1, (compact ? 14.4 : 12.8) - intense * 1.9);
+        const intense = Math.min(1, elapsed / 4.2);
+        if (gameData.duelSignal === 'wait') {
+          arena3D.duelBeaconMat.emissiveIntensity = 0.55 + Math.sin(t * (7 + intense * 10)) * 0.35;
+        }
+        // Cinematic studio tension sweep + slow push-in toward the crystal orb!
+        arena3D._camTarget.set(Math.sin(t * 0.85) * 1.4, 1.35 - intense * 0.2, baseZ - intense * 2.1);
+        arena3D._lookTarget.set(0, 0.15, 0);
+      } else if (gameData.duelSignal === 'go') {
+        arena3D._camTarget.set(0, 1.15, baseZ - 2.4);
+        arena3D._lookTarget.set(0, 0.2, 0);
       }
       // Expanding golden shockwave ring
       if (gameData.duelShockScale > 0 && arena3D.duelShockRing) {
@@ -2573,6 +3008,11 @@ function updateGameTick(dt, t) {
         arena3D.duelShockMat.opacity = Math.max(0, 1 - gameData.duelShockScale * 0.65);
         if (gameData.duelShockScale > 1.6) gameData.duelShockScale = 0;
       }
+    } else if (gameData.duelFocusPlayer !== -1) {
+      // Dramatic camera whip-pan onto the buzzing player's podium!
+      const px = gameData.duelFocusPlayer === 0 ? -2.3 : 2.3;
+      arena3D._camTarget.set(px, 1.45, baseZ - 2.3);
+      arena3D._lookTarget.set(px * 0.9, -0.1, 0.2);
     }
   }
   else if (state.gameId === 'clock') {
@@ -2591,9 +3031,23 @@ function updateGameTick(dt, t) {
         if (!gameData.clockBlackoutTriggered) {
           gameData.clockBlackoutTriggered = true;
           document.body.classList.add('clock-blackout');
-          startTensionHeartbeat();
+          startTensionHeartbeat(true); // Stops clock music & kicks in real scary heartbeat MP3!
         }
-        arena3D.drawClockScreen('? ? . ? ?', 'COUNT IN YOUR HEAD — BUZZ AT 10.00s!', '#ff5252');
+        // Ominous pulsing crimson spotlight + menacing camera push-in!
+        const pulse = 0.5 + 0.5 * Math.sin(t * 5.2);
+        if (arena3D.clockSpotMat) {
+          arena3D.clockSpotMat.color.setHex(0xff2233);
+          arena3D.clockSpotMat.opacity = 0.1 + pulse * 0.11;
+        }
+        if (arena3D.clockPoolMat) {
+          arena3D.clockPoolMat.color.setHex(0xff2233);
+          arena3D.clockPoolMat.opacity = 0.48 + pulse * 0.34;
+        }
+        const compact = window.innerHeight <= 820 || window.innerWidth <= 1400;
+        const creep = Math.min(2.2, (gameData.clockElapsed - 4.0) * 0.32);
+        arena3D._camTarget.set(0, 0.58, (compact ? 14.4 : 12.8) - creep);
+
+        arena3D.drawClockScreen('? ? . ? ?', 'DARKNESS — BUZZ AT 10.00s!', '#ff3b4e');
         if (arena3D.clockFuse) arena3D.clockFuse.scale.x = 0.001;
       }
       if (gameData.clockElapsed >= 15.5) finishClockReveal();
@@ -2650,6 +3104,15 @@ document.addEventListener('keydown', e => {
   if (tag === 'INPUT' || tag === 'SELECT') return;
   const k = e.key.toLowerCase();
   if (e.code === 'Space') { e.preventDefault(); handleMainAction(); return; }
+  if (e.code === 'Backquote' || e.key === '`') {
+    if (state.gameId === 'race') {
+      e.preventDefault();
+      gameData.raceModel = (gameData.raceModel === 'horse') ? 'pint' : 'horse';
+      arena3D.syncRaceModelsVisibility();
+      showToast(gameData.raceModel === 'horse' ? '🐎 RACE MODEL: 3D HORSES' : '🍺 RACE MODEL: 3D PINTS', true);
+    }
+    return;
+  }
   if (k === 'escape') { closePlayersModal(); closePairModal(); return; }
   if ((k === 'a' || k === 'q') && !keysHeld.p1) { keysHeld.p1 = true; onPlayerDown(0); }
   if ((k === 'l' || k === 'p') && !keysHeld.p2) { keysHeld.p2 = true; onPlayerDown(1); }
