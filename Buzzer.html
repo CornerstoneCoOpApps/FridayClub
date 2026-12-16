@@ -229,15 +229,11 @@ html, body {
 
 <div class="top-brand">
   <div class="brand-sub">THE GATE INN</div>
-  <div class="brand-title" id="brand-title">MAKE YOUR MARK!</div>
+  <div class="brand-title" id="brand-title">FRIDAY CLUB BUZZER</div>
 </div>
 
-<!-- SCREEN 1: PAIRING CODE -->
+<!-- SCREEN 1: UNIFIED 4-DIGIT PAIRING CODE (WORKS FOR MAKE YOUR MARK & HEAD TO HEAD!) -->
 <div id="pair-screen">
-  <div class="mode-switch">
-    <button type="button" class="mode-switch-btn active" id="mode-btn-mym" onclick="setBuzzerMode('mym')">⚡ MAKE YOUR MARK</button>
-    <button type="button" class="mode-switch-btn" id="mode-btn-h2h" onclick="setBuzzerMode('h2h')">⚔️ HEAD TO HEAD</button>
-  </div>
   <div class="pair-kicker" id="pair-kicker">SHOW THIS CODE TO THE HOST</div>
   <div class="code-digits" id="code-digits">
     <div class="digit-box">-</div>
@@ -250,8 +246,8 @@ html, body {
     <span id="wait-text">WAITING FOR HOST ACTIVATION</span>
   </div>
   <p class="pair-help" id="pair-help">
-    Hand this 4-digit code to the host.<br>
-    Your buzzer will unlock automatically when it's your turn!
+    Give this 4-digit code to the host.<br>
+    Works automatically for <b>Make Your Mark</b> &amp; <b>Head To Head</b>!
   </p>
   <button class="new-code-btn" onclick="regenerateCode()">↻ NEW CODE</button>
 </div>
@@ -285,9 +281,8 @@ html, body {
   const app = initializeApp(buzzerFbConfig);
   const db = getDatabase(app);
 
-  let buzzerMode = (new URLSearchParams(window.location.search).get('mode') === 'h2h') ? 'h2h' : (sessionStorage.getItem('gateBuzzerMode') || 'mym');
   let myCode = sessionStorage.getItem('mymGuestCode');
-  let myH2HCode = sessionStorage.getItem('h2hGuestCode');
+  let activeMode = null; // null | 'mym' | 'h2h'
   let wasAuthorized = false;
   let isAuthorized = false;
   let activeH2HSlot = 0; // 0=none, 1=P1, 2=P2
@@ -302,51 +297,22 @@ html, body {
   function makeRandomCode() {
     return String(1000 + Math.floor(Math.random() * 9000));
   }
-  function makeRandomH2HCode() {
-    return 'H' + String(100 + Math.floor(Math.random() * 900));
-  }
 
   function renderCode() {
     const boxes = document.querySelectorAll('#code-digits .digit-box');
-    const codeStr = buzzerMode === 'h2h' ? myH2HCode : myCode;
-    [...codeStr].forEach((ch, idx) => {
-      if (!boxes[idx]) return;
-      boxes[idx].innerText = ch;
-      boxes[idx].classList.toggle('prefix-h', buzzerMode === 'h2h' && idx === 0);
-    });
-    document.getElementById('mode-btn-mym').classList.toggle('active', buzzerMode === 'mym');
-    document.getElementById('mode-btn-h2h').classList.toggle('active', buzzerMode === 'h2h');
-    document.getElementById('brand-title').innerText = buzzerMode === 'h2h' ? 'HEAD TO HEAD!' : 'MAKE YOUR MARK!';
-    if (!wasAuthorized) {
-      document.getElementById('pair-help').innerHTML = buzzerMode === 'h2h'
-        ? 'Give this <b>H-code</b> to the host for Player 1 or Player 2.<br>Your phone will unlock &amp; light up in your team colour!'
-        : 'Hand this 4-digit code to the host.<br>Your buzzer will unlock automatically when it\'s your turn!';
-    }
+    [...myCode].forEach((ch, idx) => { if (boxes[idx]) boxes[idx].innerText = ch; });
   }
 
-  window.setBuzzerMode = function(mode) {
-    buzzerMode = (mode === 'h2h') ? 'h2h' : 'mym';
-    sessionStorage.setItem('gateBuzzerMode', buzzerMode);
-    wasAuthorized = false;
-    isAuthorized = false;
-    activeH2HSlot = 0;
-    document.getElementById('pair-kicker').innerText = 'SHOW THIS CODE TO THE HOST';
-    document.getElementById('wait-text').innerText = 'WAITING FOR HOST ACTIVATION';
-    renderCode();
-    pollPairingStatus();
-  };
-
   window.regenerateCode = function() {
-    if (buzzerMode === 'h2h') {
-      myH2HCode = makeRandomH2HCode();
-      sessionStorage.setItem('h2hGuestCode', myH2HCode);
-    } else {
-      myCode = makeRandomCode();
-      sessionStorage.setItem('mymGuestCode', myCode);
-    }
+    myCode = makeRandomCode();
+    sessionStorage.setItem('mymGuestCode', myCode);
     wasAuthorized = false;
+    activeMode = null;
+    activeH2HSlot = 0;
+    document.getElementById('brand-title').innerText = 'FRIDAY CLUB BUZZER';
     document.getElementById('pair-kicker').innerText = 'SHOW THIS CODE TO THE HOST';
     document.getElementById('wait-text').innerText = 'WAITING FOR HOST ACTIVATION';
+    document.getElementById('pair-help').innerHTML = 'Give this 4-digit code to the host.<br>Works automatically for <b>Make Your Mark</b> &amp; <b>Head To Head</b>!';
     renderCode();
   };
 
@@ -354,153 +320,142 @@ html, body {
     myCode = makeRandomCode();
     sessionStorage.setItem('mymGuestCode', myCode);
   }
-  if (!myH2HCode || !/^H\d{3}$/.test(myH2HCode)) {
-    myH2HCode = makeRandomH2HCode();
-    sessionStorage.setItem('h2hGuestCode', myH2HCode);
-  }
   renderCode();
 
   function setH2HAuthorizedState(slot, h2hData) {
+    activeMode = 'h2h';
     activeH2HSlot = slot;
-    isAuthorized = slot > 0;
-    if (isAuthorized) {
-      if (!wasAuthorized) {
-        wasAuthorized = true;
-        if (navigator.vibrate) navigator.vibrate([50, 40, 90]);
-      }
-      pairScreen.classList.add('hidden');
-      buzzerScreen.classList.add('active');
-      const isP1 = (slot === 1);
-      const pName = isP1 ? (h2hData.p1Name || 'PLAYER 1') : (h2hData.p2Name || 'PLAYER 2');
-      const gId = h2hData.gameId || 'pint';
-      const labels = { pint: '🍺 PERFECT PINT POUR', race: '🐎 PINT-SLIDE RACE', duel: '⚡ HIGH-NOON DUEL', clock: '💣 STOP THE CLOCK' };
-      const btnCopy = { pint: 'HOLD\nTO POUR!', race: 'MASH\nFAST!', duel: 'BUZZ!', clock: 'STOP\nCLOCK!' };
-      const hints = {
-        pint: 'PRESS & HOLD TO POUR — RELEASE ON THE GOLD LINE!',
-        race: 'TAP AS FAST AS YOU CAN TO WIN THE RACE!',
-        duel: 'WAIT FOR THE GOLD FLASH — WATCH OUT FOR FAKEOUTS!',
-        clock: 'TAP WHEN YOU THINK THE CLOCK HITS 10.00 SECONDS!'
-      };
-      document.getElementById('live-badge').innerText = `${isP1 ? '🔴 PLAYER 1' : '🔵 PLAYER 2'} (${myH2HCode.replace('H', 'H-')})`;
-      document.getElementById('live-player').innerText = pName.toUpperCase();
-      document.getElementById('live-meta').innerText = labels[gId] || '⚔️ HEAD TO HEAD';
-      document.getElementById('tap-hint').innerText = hints[gId] || 'EYES ON THE BIG SCREEN!';
+    isAuthorized = true;
+    if (!wasAuthorized) {
+      wasAuthorized = true;
+      if (navigator.vibrate) navigator.vibrate([50, 40, 90]);
+    }
+    pairScreen.classList.add('hidden');
+    buzzerScreen.classList.add('active');
+    const isP1 = (slot === 1);
+    const pName = isP1 ? (h2hData.p1Name || 'PLAYER 1') : (h2hData.p2Name || 'PLAYER 2');
+    const gId = h2hData.gameId || 'pint';
+    const labels = { pint: '🍺 PERFECT PINT POUR', race: '🐎 PINT-SLIDE RACE', duel: '⚡ GOLDEN BUZZER', clock: '💣 STOP THE CLOCK' };
+    const btnCopy = { pint: 'HOLD\nTO POUR!', race: 'MASH\nFAST!', duel: 'BUZZ!', clock: 'STOP\nCLOCK!' };
+    const hints = {
+      pint: 'PRESS & HOLD TO POUR — RELEASE JUST BEFORE THE GOLD LINE!',
+      race: 'TAP AS FAST AS YOU CAN TO WIN THE RACE!',
+      duel: 'WAIT FOR BLAZING GOLD — WATCH OUT FOR FAKEOUTS!',
+      clock: 'TAP WHEN YOU THINK THE CLOCK HITS 10.00 SECONDS!'
+    };
+    document.getElementById('brand-title').innerText = 'HEAD TO HEAD!';
+    document.getElementById('live-badge').innerText = `${isP1 ? '🔴 PLAYER 1' : '🔵 PLAYER 2'} (#${myCode})`;
+    document.getElementById('live-player').innerText = pName.toUpperCase();
+    document.getElementById('live-meta').innerText = labels[gId] || '⚔️ HEAD TO HEAD';
+    document.getElementById('tap-hint').innerText = hints[gId] || 'EYES ON THE BIG SCREEN!';
 
-      bigBtn.classList.remove('ready-mode');
-      bigBtn.classList.toggle('p2-blue', !isP1);
-      bigBtn.disabled = false;
-      bigBtn.innerText = btnCopy[gId] || 'BUZZ!';
-    } else {
-      buzzerScreen.classList.remove('active');
-      pairScreen.classList.remove('hidden');
-      bigBtn.classList.remove('p2-blue');
-      if (wasAuthorized) {
-        if (navigator.vibrate) navigator.vibrate(120);
-        document.getElementById('pair-kicker').innerText = '🔒 SESSION ENDED';
-        document.getElementById('wait-text').innerText = 'BUZZER LOCKED BY HOST';
-        document.getElementById('pair-help').innerHTML = 'Thanks for playing Head To Head!<br>Tap "New Code" if you play again later.';
+    bigBtn.classList.remove('ready-mode');
+    bigBtn.classList.toggle('p2-blue', !isP1);
+    bigBtn.disabled = false;
+    bigBtn.innerText = btnCopy[gId] || 'BUZZ!';
+  }
+
+  function setMymAuthorizedState(gameState) {
+    activeMode = 'mym';
+    activeH2HSlot = 0;
+    isAuthorized = true;
+    bigBtn.classList.remove('p2-blue');
+
+    if (!wasAuthorized) {
+      wasAuthorized = true;
+      if (navigator.vibrate) navigator.vibrate([50, 40, 90]);
+    }
+    pairScreen.classList.add('hidden');
+    buzzerScreen.classList.add('active');
+    document.getElementById('brand-title').innerText = 'MAKE YOUR MARK!';
+    document.getElementById('live-badge').innerText = `🟢 BUZZER ACTIVE (#${myCode})`;
+
+    if (gameState) {
+      const pName = gameState.playerName ? gameState.playerName.toUpperCase() : 'GET READY';
+      document.getElementById('live-player').innerText = pName;
+      const rNum = gameState.round || 1;
+      const pts = gameState.pints || 0;
+      document.getElementById('live-meta').innerText = `ROUND ${rNum} / 3 • ${pts} ${pts === 1 ? 'PINT' : 'PINTS'} (£${pts * 5})`;
+
+      if (gameState.appState === 'GAME') {
+        bigBtn.disabled = false;
+        if (gameState.isRunning) {
+          bigBtn.classList.remove('ready-mode');
+          bigBtn.innerText = 'STOP!';
+          document.getElementById('tap-hint').innerText = 'TAP FAST TO STOP ON MARK!';
+        } else if (gameState.nextLabel && gameState.nextLabel.includes('ROUND')) {
+          bigBtn.classList.add('ready-mode');
+          bigBtn.innerText = 'START!';
+          document.getElementById('tap-hint').innerText = 'TAP TO START THE REELS!';
+        } else {
+          bigBtn.disabled = true;
+          bigBtn.classList.remove('ready-mode');
+          bigBtn.innerText = 'WAIT...';
+        }
+      } else if (gameState.appState === 'INTRO') {
+        bigBtn.disabled = true; bigBtn.classList.remove('ready-mode'); bigBtn.innerText = 'GET\nREADY!';
+        document.getElementById('tap-hint').innerText = 'EYES ON THE BIG SCREEN!';
+      } else if (gameState.appState === 'VICTORY') {
+        bigBtn.disabled = true; bigBtn.classList.remove('ready-mode'); bigBtn.innerText = 'FINISH!';
+        document.getElementById('tap-hint').innerText = 'CHECK THE BIG SCREEN FOR YOUR PRIZE!';
+      } else {
+        bigBtn.disabled = true; bigBtn.classList.remove('ready-mode'); bigBtn.innerText = 'STANDBY';
+        document.getElementById('tap-hint').innerText = 'WAITING FOR THE HOST TO LAUNCH YOUR GAME...';
       }
     }
   }
 
-  function setAuthorizedState(active, gameState) {
-    isAuthorized = active;
+  function setLockedState() {
+    isAuthorized = false;
+    activeMode = null;
+    activeH2HSlot = 0;
+    buzzerScreen.classList.remove('active');
+    pairScreen.classList.remove('hidden');
     bigBtn.classList.remove('p2-blue');
-
-    if (active) {
-      if (!wasAuthorized) {
-        wasAuthorized = true;
-        if (navigator.vibrate) navigator.vibrate([50, 40, 90]);
-      }
-      pairScreen.classList.add('hidden');
-      buzzerScreen.classList.add('active');
-      document.getElementById('live-badge').innerText = `🟢 BUZZER ACTIVE (#${myCode})`;
-
-      if (gameState) {
-        const pName = gameState.playerName ? gameState.playerName.toUpperCase() : 'GET READY';
-        document.getElementById('live-player').innerText = pName;
-        const rNum = gameState.round || 1;
-        const pts = gameState.pints || 0;
-        document.getElementById('live-meta').innerText = `ROUND ${rNum} / 3 • ${pts} ${pts === 1 ? 'PINT' : 'PINTS'} (£${pts * 5})`;
-
-        if (gameState.appState === 'GAME') {
-          bigBtn.disabled = false;
-          if (gameState.isRunning) {
-            bigBtn.classList.remove('ready-mode');
-            bigBtn.innerText = 'STOP!';
-            document.getElementById('tap-hint').innerText = 'TAP FAST TO STOP ON MARK!';
-          } else if (gameState.nextLabel && gameState.nextLabel.includes('ROUND')) {
-            bigBtn.classList.add('ready-mode');
-            bigBtn.innerText = 'START!';
-            document.getElementById('tap-hint').innerText = 'TAP TO START THE REELS!';
-          } else {
-            bigBtn.disabled = true;
-            bigBtn.classList.remove('ready-mode');
-            bigBtn.innerText = 'WAIT...';
-          }
-        } else if (gameState.appState === 'INTRO') {
-          bigBtn.disabled = true;
-          bigBtn.classList.remove('ready-mode');
-          bigBtn.innerText = 'GET\nREADY!';
-          document.getElementById('tap-hint').innerText = 'EYES ON THE BIG SCREEN!';
-        } else if (gameState.appState === 'VICTORY') {
-          bigBtn.disabled = true;
-          bigBtn.classList.remove('ready-mode');
-          bigBtn.innerText = 'FINISH!';
-          document.getElementById('tap-hint').innerText = 'CHECK THE BIG SCREEN FOR YOUR PRIZE!';
-        } else {
-          bigBtn.disabled = true;
-          bigBtn.classList.remove('ready-mode');
-          bigBtn.innerText = 'STANDBY';
-          document.getElementById('tap-hint').innerText = 'WAITING FOR THE HOST TO LAUNCH YOUR GAME...';
-        }
-      }
-    } else {
-      buzzerScreen.classList.remove('active');
-      pairScreen.classList.remove('hidden');
-      if (wasAuthorized) {
-        if (navigator.vibrate) navigator.vibrate(120);
-        document.getElementById('pair-kicker').innerText = '🔒 SESSION ENDED';
-        document.getElementById('wait-text').innerText = 'BUZZER LOCKED BY HOST';
-        document.getElementById('pair-help').innerHTML = 'Thanks for playing Make Your Mark!<br>Tap "New Code" if you play again later.';
-      }
+    if (wasAuthorized) {
+      if (navigator.vibrate) navigator.vibrate(120);
+      document.getElementById('brand-title').innerText = 'FRIDAY CLUB BUZZER';
+      document.getElementById('pair-kicker').innerText = '🔒 SESSION ENDED';
+      document.getElementById('wait-text').innerText = 'BUZZER LOCKED BY HOST';
+      document.getElementById('pair-help').innerHTML = 'Thanks for playing!<br>Tap "New Code" if you play again later.';
     }
   }
 
   function pollPairingStatus() {
-    if (buzzerMode === 'h2h') {
-      fetch(FRIDAY_CLUB_FB + "h2h.json")
-        .then(r => r.json())
-        .then(data => {
-          const b = (data && data.buzzers) ? data.buzzers : {};
-          let slot = 0;
-          if (b.p1 && String(b.p1) === myH2HCode) slot = 1;
-          else if (b.p2 && String(b.p2) === myH2HCode) slot = 2;
-          setH2HAuthorizedState(slot, data || {});
-        })
-        .catch(() => {});
-    } else {
-      fetch(FRIDAY_CLUB_FB + "mym.json")
-        .then(r => r.json())
-        .then(data => {
-          const activeCode = (data && data.buzzer && data.buzzer.activeCode) ? String(data.buzzer.activeCode) : null;
-          const gameState = (data && data.state) ? data.state : null;
-          setAuthorizedState(activeCode === myCode, gameState);
-        })
-        .catch(() => {});
-    }
+    // Unified auto-detect: ONE 4-digit code works for BOTH Make Your Mark AND Head To Head!
+    Promise.all([
+      fetch(FRIDAY_CLUB_FB + "mym.json").then(r => r.json()).catch(() => null),
+      fetch(FRIDAY_CLUB_FB + "h2h.json").then(r => r.json()).catch(() => null)
+    ]).then(([mymData, h2hData]) => {
+      const h2hB = (h2hData && h2hData.buzzers) ? h2hData.buzzers : {};
+      const cleanP1 = h2hB.p1 ? String(h2hB.p1).replace(/\D/g, '') : '';
+      const cleanP2 = h2hB.p2 ? String(h2hB.p2).replace(/\D/g, '') : '';
+      if (cleanP1 && cleanP1 === myCode) {
+        setH2HAuthorizedState(1, h2hData || {});
+        return;
+      }
+      if (cleanP2 && cleanP2 === myCode) {
+        setH2HAuthorizedState(2, h2hData || {});
+        return;
+      }
+      const mymCode = (mymData && mymData.buzzer && mymData.buzzer.activeCode) ? String(mymData.buzzer.activeCode).replace(/\D/g, '') : '';
+      if (mymCode && mymCode === myCode) {
+        setMymAuthorizedState(mymData.state || null);
+        return;
+      }
+      setLockedState();
+    }).catch(() => {});
   }
   pollPairingStatus();
   setInterval(pollPairingStatus, 500);
 
   function sendH2HEvent(action) {
-    if (!isAuthorized || !activeH2HSlot) return;
+    if (!isAuthorized || activeMode !== 'h2h' || !activeH2HSlot) return;
     tapSeq++;
-    // Use proven writable path mymBuzzer/tap with source:'H2H' (ignored by Make Your Mark!)
     set(ref(db, 'mymBuzzer/tap'), {
       source: 'H2H',
       slot: activeH2HSlot,
-      code: myH2HCode,
+      code: myCode,
       action: action,
       seq: tapSeq,
       ts: serverTimestamp()
@@ -516,7 +471,7 @@ html, body {
     void pulseRing.offsetWidth;
     pulseRing.classList.add('pulsing');
 
-    if (buzzerMode === 'h2h') {
+    if (activeMode === 'h2h') {
       isHolding = true;
       sendH2HEvent('down');
       return;
@@ -533,7 +488,7 @@ html, body {
   }
 
   function releaseH2HBuzzer() {
-    if (buzzerMode !== 'h2h' || !isHolding) return;
+    if (activeMode !== 'h2h' || !isHolding) return;
     isHolding = false;
     bigBtn.classList.remove('pressed');
     sendH2HEvent('up');

@@ -535,17 +535,17 @@ function injectHeadToHeadRemoteUI() {
           <!-- COLLAPSIBLE PHONE PAIRING DRAWER (HIDDEN UNTIL TAPPED!) -->
           <div id="h2h-phone-drawer" style="display:none; background:rgba(10,2,4,0.92); border:1.5px solid rgba(255,213,79,0.45); border-radius:12px; padding:10px; margin-bottom:10px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
-              <span style="color:var(--accent-gold); font-size:0.84em; letter-spacing:1.4px;">📱 PAIR 3-DIGIT H-CODES</span>
+              <span style="color:var(--accent-gold); font-size:0.84em; letter-spacing:1.4px;">📱 PAIR 4-DIGIT BUZZER CODES</span>
               <button onclick="fireCommand('h2h','revoke')" style="background:#2a1012; color:#ff8a80; border:1px solid #8a0e0e; border-radius:6px; padding:3px 9px; font-family:'Oswald'; font-size:0.74em; cursor:pointer;">CLEAR BOTH</button>
             </div>
             <div style="display:flex; gap:6px; margin-bottom:6px; align-items:center;">
               <span style="color:#ff8a95; font-size:0.88em; min-width:32px; font-weight:bold;">🔴 P1</span>
-              <input type="number" id="h2h-pair-p1" placeholder="e.g. 482" style="flex:1; padding:7px; border-radius:7px; border:1.5px solid #ff5252; background:#140507; color:#fff; font-family:'Oswald'; font-size:1.05em; text-align:center;">
+              <input type="number" id="h2h-pair-p1" placeholder="4 digits (e.g. 4821)" style="flex:1; padding:7px; border-radius:7px; border:1.5px solid #ff5252; background:#140507; color:#fff; font-family:'Oswald'; font-size:1.05em; text-align:center;">
               <button onclick="pairH2HFromRemote(1)" style="background:#ff3b4e; color:#fff; border:none; border-radius:7px; padding:7px 14px; font-family:'Oswald'; font-weight:bold; cursor:pointer;">PAIR</button>
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
               <span style="color:#7dd3fc; font-size:0.88em; min-width:32px; font-weight:bold;">🔵 P2</span>
-              <input type="number" id="h2h-pair-p2" placeholder="e.g. 719" style="flex:1; padding:7px; border-radius:7px; border:1.5px solid #38bdf8; background:#140507; color:#fff; font-family:'Oswald'; font-size:1.05em; text-align:center;">
+              <input type="number" id="h2h-pair-p2" placeholder="4 digits (e.g. 7194)" style="flex:1; padding:7px; border-radius:7px; border:1.5px solid #38bdf8; background:#140507; color:#fff; font-family:'Oswald'; font-size:1.05em; text-align:center;">
               <button onclick="pairH2HFromRemote(2)" style="background:#0284c7; color:#fff; border:none; border-radius:7px; padding:7px 14px; font-family:'Oswald'; font-weight:bold; cursor:pointer;">PAIR</button>
             </div>
             <div id="h2h-remote-phones-status" style="margin-top:6px; font-size:0.78em; color:#aaa; text-align:center; letter-spacing:1.1px;">P1: UNPAIRED • P2: UNPAIRED</div>
@@ -626,12 +626,12 @@ function sendH2HGame(gameId) {
 
 function pairH2HFromRemote(slot) {
     const inp = document.getElementById(slot === 1 ? 'h2h-pair-p1' : 'h2h-pair-p2');
-    const digits = inp ? inp.value.replace(/\D/g, '').slice(0, 3) : '';
-    if (digits.length !== 3) { showToast("ENTER 3-DIGIT H-CODE"); return; }
+    const digits = inp ? inp.value.replace(/\D/g, '').slice(0, 4) : '';
+    if (digits.length !== 4) { showToast("ENTER 4-DIGIT CODE"); return; }
     if (navigator.vibrate) navigator.vibrate([30, 30, 50]);
     fireCommand('h2h', `pair|${slot}|${digits}`);
     if (inp) inp.value = '';
-    showToast(`P${slot} PAIRED: H-${digits}`);
+    showToast(`P${slot} PAIRED: #${digits}`);
 }
 
 function setGameContext(game) {
@@ -1082,7 +1082,9 @@ function startRemoteSync() {
                 }
 
                 if (startBtn) {
-                    startBtn.innerText = h2hData.phase === 'over' ? '🔄 NEXT ROUND / PLAY AGAIN' : (h2hData.phase === 'active' ? '⚡ ROUND IN PROGRESS' : '▶ START ROUND');
+                    startBtn.innerText = h2hData.phase === 'duel_pause'
+                        ? '▶ CONTINUE TO NEXT ROUND'
+                        : (h2hData.phase === 'over' ? '🔄 NEXT MATCH / PLAY AGAIN' : (h2hData.phase === 'active' ? '⚡ ROUND IN PROGRESS' : '▶ START ROUND'));
                 }
                 if (awardBtn) {
                     const pp = h2hData.pendingPints || 0;
@@ -1098,8 +1100,8 @@ function startRemoteSync() {
                     phBtn.style.color = countPaired === 2 ? '#86efac' : '#ffe082';
                 }
                 if (phEl) {
-                    const s1 = b.p1 ? '🟢 ' + String(b.p1).replace('H', 'H-') : 'UNPAIRED';
-                    const s2 = b.p2 ? '🟢 ' + String(b.p2).replace('H', 'H-') : 'UNPAIRED';
+                    const s1 = b.p1 ? '🟢 #' + String(b.p1).replace(/\D/g, '') : 'UNPAIRED';
+                    const s2 = b.p2 ? '🟢 #' + String(b.p2).replace(/\D/g, '') : 'UNPAIRED';
                     phEl.innerText = `P1: ${s1}  •  P2: ${s2}`;
                 }
             }
