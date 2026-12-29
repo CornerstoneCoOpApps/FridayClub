@@ -18,7 +18,7 @@
       body {
         background-color: #3d0204;
         background-image:
-          radial-gradient(ellipse 75% 65% at 50% 45%, rgba(125, 10, 14, 0.35) 0%, rgba(16, 1, 2, 0.88) 100%),
+          radial-gradient(ellipse 72% 48% at 50% 8%, rgba(255, 210, 90, 0.22) 0%, rgba(125, 10, 14, 0.42) 48%, rgba(14, 1, 2, 0.92) 100%),
           radial-gradient(rgba(255, 179, 0, 0.28) 15%, transparent 17%),
           radial-gradient(rgba(255, 153, 0, 0.22) 14%, transparent 16%);
         background-size: 100% 100%, 32px 32px, 16px 16px;
@@ -33,7 +33,24 @@
         margin: 0;
         overflow: hidden;
         user-select: none;
+        perspective: 1400px;
       }
+      body::before, body::after {
+        content: ""; position: fixed; top: -15vh; width: 46vw; height: 120vh;
+        pointer-events: none; z-index: 1; opacity: 0.24;
+      }
+      body::before {
+        left: -8vw;
+        background: conic-gradient(from 152deg at 20% 0%, transparent 0deg, rgba(255, 213, 79, 0.42) 14deg, transparent 30deg);
+        animation: mdBeamL 14s ease-in-out infinite alternate;
+      }
+      body::after {
+        right: -8vw;
+        background: conic-gradient(from 178deg at 80% 0%, transparent 0deg, rgba(255, 213, 79, 0.42) 14deg, transparent 30deg);
+        animation: mdBeamR 16s ease-in-out infinite alternate;
+      }
+      @keyframes mdBeamL { 0% { transform: rotate(-5deg); } 100% { transform: rotate(7deg); } }
+      @keyframes mdBeamR { 0% { transform: rotate(5deg); } 100% { transform: rotate(-7deg); } }
 
       /* ==========================================
          VINTAGE ARCADE TV INTRO GATE
@@ -205,9 +222,7 @@
       .rollover-controls button:hover { filter: brightness(1.08); }
       .rollover-controls button:active { transform: translateY(2px); box-shadow: none; }
 
-      /* ==========================================
-         MAIN VINTAGE ARCADE CABINET & PERIMETER BOARD
-         ========================================== */
+      /* MAIN VINTAGE 3D ARCADE CABINET & PERIMETER BOARD */
       #game-container {
         display: grid;
         grid-template-columns: repeat(6, 1fr);
@@ -217,19 +232,24 @@
         aspect-ratio: 4 / 3;
         max-height: 79vh;
         margin-top: 8px;
-        background: linear-gradient(180deg, #240303 0%, #140101 100%);
+        background: linear-gradient(180deg, #2b0405 0%, #140102 55%, #0a0001 100%);
         padding: 16px;
-        border-radius: 24px;
-        border: 7px solid #b71c1c;
+        border-radius: 26px;
+        border: 7px solid #a8151a;
+        transform: rotateX(4deg);
+        transform-style: preserve-3d;
         box-shadow:
           0 0 0 3px var(--accent-gold),
           0 0 0 7px #160402,
-          0 30px 80px rgba(0, 0, 0, 0.92),
-          0 0 55px rgba(255, 180, 0, 0.22),
-          inset 0 0 28px rgba(0, 0, 0, 0.9);
+          0 16px 0 #4a0608,
+          0 20px 0 #1c0203,
+          0 42px 90px rgba(0, 0, 0, 0.94),
+          0 0 70px rgba(255, 188, 30, 0.28),
+          inset 0 2px 0 rgba(255, 240, 180, 0.35),
+          inset 0 0 32px rgba(0, 0, 0, 0.92);
         transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease-out;
       }
-      body.intro-mode #game-container { transform: scale(0.86) translateY(40px); opacity: 0; }
+      body.intro-mode #game-container { transform: rotateX(12deg) scale(0.86) translateY(40px); opacity: 0; }
 
       #center-stage {
         grid-column: 2 / span 4;
@@ -415,29 +435,40 @@
       }
       .btn-reset:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
 
-      /* VINTAGE PUB FRUIT-MACHINE PERIMETER TILES */
+      /* VINTAGE PUB FRUIT-MACHINE 3D GLASS-CAP PERIMETER TILES */
       .grid-box {
-        border-radius: 11px;
+        position: relative;
+        border-radius: 12px;
         display: flex; align-items: center; justify-content: center; text-align: center;
         font-family: 'New Amsterdam', sans-serif; font-size: clamp(1.18rem, 1.55vw, 1.62rem);
         letter-spacing: 0.8px; color: #fff; line-height: 1.06;
         text-shadow: 0 2px 5px rgba(0, 0, 0, 0.92), 0 0 8px rgba(255, 255, 255, 0.2);
         padding: 6px; word-wrap: break-word; overflow: hidden;
-        border: 3.5px dashed #c89214;
-        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.24), inset 0 -8px 16px rgba(0, 0, 0, 0.72), 0 4px 10px rgba(0, 0, 0, 0.55);
+        border: 3.5px dashed #d49d20;
+        box-shadow:
+          inset 0 3px 0 rgba(255, 255, 255, 0.32),
+          inset 0 -10px 18px rgba(0, 0, 0, 0.78),
+          0 5px 0 rgba(10, 2, 2, 0.88),
+          0 8px 14px rgba(0, 0, 0, 0.65);
         transition: transform 0.08s ease, box-shadow 0.08s ease;
       }
-      .tile-blue { background: linear-gradient(180deg, #16338c 0%, #091442 100%); }
-      .tile-red { background: linear-gradient(180deg, #9c1418 0%, #450507 100%); }
-      .tile-gold { background: linear-gradient(180deg, #875900 0%, #3d2400 100%); }
+      .grid-box::after {
+        content: ""; position: absolute; left: 4px; right: 4px; top: 3px; height: 42%;
+        border-radius: 8px 8px 50% 50% / 8px 8px 14px 14px;
+        background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.03) 100%);
+        pointer-events: none;
+      }
+      .tile-blue { background: linear-gradient(180deg, #1b3fa8 0%, #091442 100%); }
+      .tile-red { background: linear-gradient(180deg, #b5181d 0%, #450507 100%); }
+      .tile-gold { background: linear-gradient(180deg, #9e6800 0%, #3d2400 100%); }
 
       .grid-box.active {
         background: linear-gradient(180deg, #ffffff 0%, #fff04d 100%) !important;
         color: #120601 !important;
         text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) !important;
         border: 3.5px dashed #ff1a1a !important;
-        box-shadow: 0 0 28px #fff04d, 0 0 12px #ffffff !important;
-        transform: scale(1.06);
+        box-shadow: 0 0 36px #fff04d, 0 0 14px #ffffff, 0 4px 0 #7a4b00 !important;
+        transform: translateZ(14px) scale(1.07);
         z-index: 10; font-weight: 700;
       }
       .grid-box.winner-mode {

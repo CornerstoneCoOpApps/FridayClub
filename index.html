@@ -1112,6 +1112,16 @@ body.slots-mode #slots-status-pill { display: block; }
 body.spotlight-mode #spotlight-status-pill { display: block; }
 body.box-stage-active #slots-status-pill,
 body.box-stage-active #spotlight-status-pill { display: none !important; }
+
+/* Chromebook compact screen fit (720p / 768p viewports) */
+@media (max-height: 820px) {
+  #ticker-status-pill, #tombola-status-pill, #slots-status-pill, #spotlight-status-pill {
+    bottom: 126px; font-size: 0.82rem; padding: 4px 18px; letter-spacing: 1.8px;
+  }
+  #ticker-host-dock { bottom: 44px; padding: 6px 14px; }
+  .ticker-dock-btn { padding: 7px 16px; font-size: 0.9rem; }
+  #btn-flip-ticket { bottom: 48px; padding: 10px 26px; font-size: 1.1rem; }
+}
 </style>
 </head>
 <body class="intro-mode">
@@ -2004,6 +2014,109 @@ const GATE_DOORS_CONFIG = [
   { num: 9,  x:  1.62, y: -1.50,   w: 1.50, h: 1.18, color: '#d81b2a', knob: 'left',   hinge: 'right' }
 ];
 
+// ==========================================
+// SHARED CINEMA PBR STUDIO ENVIRONMENT & LUMINOUS GLOW ENGINE
+// ==========================================
+let _sharedStudioEnvCanvas = null;
+function getStudioEnvCanvas() {
+  if (_sharedStudioEnvCanvas) return _sharedStudioEnvCanvas;
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 256;
+  const ctx = c.getContext('2d');
+  const bg = ctx.createLinearGradient(0, 0, 0, 256);
+  bg.addColorStop(0.00, '#160609');
+  bg.addColorStop(0.24, '#361116');
+  bg.addColorStop(0.48, '#4a1d14');
+  bg.addColorStop(0.56, '#1c090a');
+  bg.addColorStop(1.00, '#070203');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 256);
+
+  const softbox = (x, y, rx, ry, col, alpha) => {
+    ctx.save(); ctx.translate(x, y); ctx.scale(1, ry / rx);
+    const g = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx);
+    g.addColorStop(0, col);
+    g.addColorStop(0.48, col.replace('1)', `${alpha})`));
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  };
+  softbox(256, 30, 145, 34, 'rgba(255,246,220,1)', 0.78);
+  softbox(110, 78, 92, 30, 'rgba(255,214,132,1)', 0.56);
+  softbox(402, 78, 92, 30, 'rgba(255,232,178,1)', 0.56);
+  softbox(46, 132, 60, 28, 'rgba(255,105,120,1)', 0.42);
+  softbox(466, 132, 60, 28, 'rgba(110,185,255,1)', 0.42);
+  softbox(256, 128, 195, 16, 'rgba(255,220,130,1)', 0.36);
+
+  _sharedStudioEnvCanvas = c;
+  return c;
+}
+
+function applyCinemaStudioPBR(renderer, scene, exposure = 1.12) {
+  if (!renderer || !scene || typeof THREE === 'undefined') return;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = exposure;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  try {
+    const eqTex = new THREE.CanvasTexture(getStudioEnvCanvas());
+    eqTex.mapping = THREE.EquirectangularReflectionMapping;
+    eqTex.encoding = THREE.sRGBEncoding;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    const envRT = pmrem.fromEquirectangular(eqTex);
+    scene.environment = envRT.texture;
+    eqTex.dispose();
+    pmrem.dispose();
+  } catch (e) {}
+}
+
+function makeCinemaGlowTex(innerCol = 'rgba(255,248,220,1)', midCol = 'rgba(255,205,95,0.6)') {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+  g.addColorStop(0, innerCol);
+  g.addColorStop(0.32, midCol);
+  g.addColorStop(0.68, 'rgba(255,170,40,0.14)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  tex.encoding = THREE.sRGBEncoding;
+  return tex;
+}
+
+function createStageMotes(scene, count = 56, spreadX = 15, spreadY = 8) {
+  const pos = new Float32Array(count * 3);
+  const seeds = [];
+  for (let i = 0; i < count; i++) {
+    pos[i * 3] = (Math.random() - 0.5) * spreadX;
+    pos[i * 3 + 1] = (Math.random() - 0.5) * spreadY;
+    pos[i * 3 + 2] = (Math.random() - 0.5) * 6;
+    seeds.push({ spd: 0.22 + Math.random() * 0.4, ph: Math.random() * 6.28, amp: 0.18 + Math.random() * 0.35, minY: -spreadY * 0.5, maxY: spreadY * 0.5 });
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({
+    map: makeCinemaGlowTex(), color: 0xffe49e, size: 0.22,
+    transparent: true, opacity: 0.38, blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const pts = new THREE.Points(geo, mat);
+  pts.userData = { seeds };
+  scene.add(pts);
+  return pts;
+}
+
+function stepStageMotes(pts, dt, t) {
+  if (!pts || !pts.userData || !pts.userData.seeds) return;
+  const arr = pts.geometry.attributes.position.array;
+  const seeds = pts.userData.seeds;
+  for (let i = 0; i < seeds.length; i++) {
+    arr[i * 3 + 1] += dt * seeds[i].spd * 0.42;
+    arr[i * 3] += Math.sin(t * 0.65 + seeds[i].ph) * dt * seeds[i].amp * 0.28;
+    if (arr[i * 3 + 1] > seeds[i].maxY) arr[i * 3 + 1] = seeds[i].minY;
+  }
+  pts.geometry.attributes.position.needsUpdate = true;
+}
+
 const gate3D = {
   initialized: false,
   isActive: false,
@@ -2060,9 +2173,12 @@ const gate3D = {
     this.renderer.setSize(width, height);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     this.renderer.shadowMap.enabled = false;
+    applyCinemaStudioPBR(this.renderer, this.scene, 1.12);
 
     viewport.innerHTML = '';
     viewport.appendChild(this.renderer.domElement);
+    this.stageMotes = createStageMotes(this.scene, 52, 16, 10);
+    this.sparkGlowTex = makeCinemaGlowTex();
 
     this.raycaster = new THREE.Raycaster();
     this.mouse = new THREE.Vector2(-99, -99);
@@ -2292,15 +2408,23 @@ const gate3D = {
     ctx.fillStyle = sheen;
     ctx.fillRect(0, 0, W, H);
 
-    // Recessed panel bevel border
+    // Recessed panel bevel border + machined metallic corner rivets
     const pad = 20;
-    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
     ctx.lineWidth = 6;
     ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
 
-    ctx.strokeStyle = 'rgba(95,105,118,0.45)';
+    ctx.strokeStyle = 'rgba(85,95,110,0.5)';
     ctx.lineWidth = 4;
     ctx.strokeRect(pad + 5, pad + 5, W - (pad + 5) * 2, H - (pad + 5) * 2);
+
+    // Subtle brushed-steel corner rivets
+    [[pad + 18, pad + 18], [W - pad - 18, pad + 18], [pad + 18, H - pad - 18], [W - pad - 18, H - pad - 18]].forEach(([rx, ry]) => {
+      ctx.fillStyle = 'rgba(70,78,90,0.65)';
+      ctx.beginPath(); ctx.arc(rx + 1, ry + 1, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.arc(rx, ry, 4.5, 0, Math.PI * 2); ctx.fill();
+    });
 
     // Offset number slightly away from knob
     let numX = W * 0.5;
@@ -2314,6 +2438,7 @@ const gate3D = {
     this.drawGateNumber(ctx, cfg.num, numX, numY, maxW, maxH, cfg.color);
 
     const tex = new THREE.CanvasTexture(canvas);
+    tex.encoding = THREE.sRGBEncoding;
     tex.anisotropy = 4;
     tex.needsUpdate = true;
     return tex;
@@ -2382,6 +2507,7 @@ const gate3D = {
     });
 
     const tex = new THREE.CanvasTexture(canvas);
+    tex.encoding = THREE.sRGBEncoding;
     tex.anisotropy = 4;
     tex.needsUpdate = true;
     return tex;
@@ -2401,13 +2527,13 @@ const gate3D = {
     this.gateGroup = new THREE.Group();
     this.scene.add(this.gateGroup);
 
-    // Lightweight Blinn-Phong materials (4x faster than PBR Standard on Chromebooks!)
-    const ironMat = new THREE.MeshPhongMaterial({ color: 0x101216, specular: 0x262a33, shininess: 22 });
-    const casingMat = new THREE.MeshPhongMaterial({ color: 0xd0d6de, specular: 0x555b66, shininess: 35 });
-    const casingBackMat = new THREE.MeshPhongMaterial({ color: 0x8e97a3, specular: 0x22262c, shininess: 15 });
-    const chromeMat = new THREE.MeshPhongMaterial({ color: 0xe6ecf2, specular: 0xffffff, shininess: 110 });
-    const doorEdgeMat = new THREE.MeshPhongMaterial({ color: 0xb4bec9, specular: 0x444b55, shininess: 35 });
-    const doorBackMat = new THREE.MeshPhongMaterial({ color: 0x30353d, specular: 0x444b55, shininess: 25 });
+    // Cinema PBR Metallic Vault Materials (PMREM studio reflections, silky 60fps!)
+    const ironMat = new THREE.MeshStandardMaterial({ color: 0x14171d, metalness: 0.78, roughness: 0.36, envMapIntensity: 1.25 });
+    const casingMat = new THREE.MeshStandardMaterial({ color: 0xd8dee6, metalness: 0.72, roughness: 0.28, envMapIntensity: 1.35 });
+    const casingBackMat = new THREE.MeshStandardMaterial({ color: 0x7b8594, metalness: 0.65, roughness: 0.42 });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf4f8fc, metalness: 0.97, roughness: 0.10, envMapIntensity: 1.75 });
+    const doorEdgeMat = new THREE.MeshStandardMaterial({ color: 0xc2cbd6, metalness: 0.80, roughness: 0.24, envMapIntensity: 1.4 });
+    const doorBackMat = new THREE.MeshStandardMaterial({ color: 0x262b33, metalness: 0.72, roughness: 0.35 });
 
     // Shared small geometries (cuts GPU buffer allocations drastically)
     const collarGeo = new THREE.CylinderGeometry(0.115, 0.13, 0.03, 14);
@@ -2511,10 +2637,13 @@ const gate3D = {
       else { pivot.position.set(0, cfg.h / 2, frontZ); offsetY = -cfg.h / 2; }
       cellGroup.add(pivot);
 
-      const faceMat = new THREE.MeshPhongMaterial({
+      const faceMat = new THREE.MeshPhysicalMaterial({
         map: this.createDoorFaceTexture(cfg),
-        specular: 0x444c57,
-        shininess: 32
+        roughness: 0.26,
+        metalness: 0.22,
+        clearcoat: 0.72,
+        clearcoatRoughness: 0.16,
+        envMapIntensity: 1.35
       });
       const doorMesh = new THREE.Mesh(
         getBoxGeo(cfg.w - 0.03, cfg.h - 0.03, doorThickness),
@@ -2725,7 +2854,7 @@ const gate3D = {
     }
     geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const mat = new THREE.PointsMaterial({
-      color: colorHex, size: 0.14, transparent: true, opacity: 1,
+      map: this.sparkGlowTex, color: colorHex, size: 0.28, transparent: true, opacity: 1,
       blending: THREE.AdditiveBlending, depthWrite: false
     });
     const points = new THREE.Points(geom, mat);
@@ -2733,11 +2862,11 @@ const gate3D = {
     this.sparks.push({ points, velocities, life: 1.0 });
   },
 
-  // Lightweight 3D Gold Coin Fountain (1 InstancedMesh draw call -> 60fps on Chromebooks!)
+  // Gleaming Mirror-Gold 3D Coin Fountain (1 InstancedMesh draw call -> 60fps!)
   spawnCoinBurst(x, y, z) {
     if (!this._coinGeo) {
-      this._coinGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.028, 12);
-      this._coinMat = new THREE.MeshPhongMaterial({ color: 0xffd54f, specular: 0xffffff, shininess: 140 });
+      this._coinGeo = new THREE.CylinderGeometry(0.115, 0.115, 0.030, 16);
+      this._coinMat = new THREE.MeshStandardMaterial({ color: 0xffd54f, metalness: 0.96, roughness: 0.14, envMapIntensity: 1.8 });
     }
     const count = 24;
     const mesh = new THREE.InstancedMesh(this._coinGeo, this._coinMat, count);
@@ -2790,6 +2919,7 @@ const gate3D = {
 
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const t = this.clock.elapsedTime;
+    stepStageMotes(this.stageMotes, dt, t);
     const lerpSpeed = 1 - Math.exp(-6.2 * dt);
 
     // 1. Subtle idle sway (settles straight when zoomed or Box Offer active)
@@ -3528,20 +3658,22 @@ const wheel3D = {
     const maxDpr = W > 1280 ? 1.05 : 1.2;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     this.renderer.shadowMap.enabled = false;
+    applyCinemaStudioPBR(this.renderer, this.scene, 1.12);
 
     container.innerHTML = '';
     container.appendChild(this.renderer.domElement);
     this.clock = new THREE.Clock();
+    this.stageMotes = createStageMotes(this.scene, 56, 15, 9);
 
-    // 3 warm vintage studio lights (balanced — rich antique brass without harsh blown-out glare!)
-    this.hemiLight = new THREE.HemisphereLight(0xffeed6, 0x2a0509, 0.72);
+    // 3 rich cinema studio lights paired with PMREM reflections!
+    this.hemiLight = new THREE.HemisphereLight(0xfff0d6, 0x2a0509, 0.72);
     this.scene.add(this.hemiLight);
 
-    this.keyLight = new THREE.DirectionalLight(0xffe0aa, 0.74);
+    this.keyLight = new THREE.DirectionalLight(0xffe6b8, 0.95);
     this.keyLight.position.set(3.5, 6.0, 11.5);
     this.scene.add(this.keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x5588cc, 0.28);
+    const rimLight = new THREE.DirectionalLight(0x6fa8ff, 0.42);
     rimLight.position.set(-7, -1, 4);
     this.scene.add(rimLight);
 
@@ -3561,13 +3693,13 @@ const wheel3D = {
   },
 
   buildStageStandAndWheel() {
-    const brassMat = new THREE.MeshPhongMaterial({ color: 0xcf9b2e, specular: 0x9e7d34, shininess: 32 });
-    const darkGoldMat = new THREE.MeshPhongMaterial({ color: 0x9c6e18, specular: 0x554018, shininess: 16 });
-    const crimsonStandMat = new THREE.MeshPhongMaterial({ color: 0x5b080e, specular: 0x2e0c0f, shininess: 24 });
-    const darkSocketMat = new THREE.MeshPhongMaterial({ color: 0x1a0808, specular: 0x3b2a1c, shininess: 32 });
-    const sideCapMat = new THREE.MeshPhongMaterial({ color: 0x3d060a, specular: 0x220a0c, shininess: 22 });
-    const chromeMat = new THREE.MeshPhongMaterial({ color: 0xe2e8f0, specular: 0xffffff, shininess: 95 });
-    const redEnamelMat = new THREE.MeshPhongMaterial({ color: 0xc81924, specular: 0xffb3b3, shininess: 68 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xdfb03a, metalness: 0.94, roughness: 0.20, envMapIntensity: 1.55 });
+    const darkGoldMat = new THREE.MeshStandardMaterial({ color: 0xb88622, metalness: 0.90, roughness: 0.28, envMapIntensity: 1.35 });
+    const crimsonStandMat = new THREE.MeshPhysicalMaterial({ color: 0x5c080e, roughness: 0.20, metalness: 0.16, clearcoat: 0.92, clearcoatRoughness: 0.12 });
+    const darkSocketMat = new THREE.MeshStandardMaterial({ color: 0x180708, metalness: 0.65, roughness: 0.35 });
+    const sideCapMat = new THREE.MeshStandardMaterial({ color: 0x3b060a, metalness: 0.25, roughness: 0.32 });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf4f8fc, metalness: 0.97, roughness: 0.10, envMapIntensity: 1.75 });
+    const redEnamelMat = new THREE.MeshPhysicalMaterial({ color: 0xd91c28, roughness: 0.14, metalness: 0.10, clearcoat: 1.0, clearcoatRoughness: 0.06 });
 
     // --------------------------------------------------
     // A. FULL UNCLIPPED CIRCULAR STUDIO PEDESTAL
@@ -3679,13 +3811,16 @@ const wheel3D = {
       this.scene.add(hub, hubCap);
     });
 
-    // 20 Warm Edison Chaser Bulbs seated flush along upper & lower arcs (clean center bay for twin clickers!)
+    // 20 Warm Blooming Edison Chaser Bulbs seated flush along upper & lower arcs (with luminous glow halos!)
     const bulbAnglesDeg = [-57, -46, -35, -24, -14, 14, 24, 35, 46, 57];
     const bulbsPerSide = bulbAnglesDeg.length;
-    const bulbGeo = new THREE.SphereGeometry(0.068, 10, 8);
-    const socketGeo = new THREE.CylinderGeometry(0.095, 0.108, 0.08, 12);
-    this.bulbOddMat = new THREE.MeshBasicMaterial({ color: 0xffe9a3 });
+    const bulbGeo = new THREE.SphereGeometry(0.068, 12, 10);
+    const socketGeo = new THREE.CylinderGeometry(0.095, 0.108, 0.08, 14);
+    this.bulbOddMat = new THREE.MeshBasicMaterial({ color: 0xfff2b8 });
     this.bulbEvenMat = new THREE.MeshBasicMaterial({ color: 0x5c3a0e });
+    const haloTex = makeCinemaGlowTex('rgba(255,250,220,1)', 'rgba(255,200,85,0.65)');
+    this.haloOddMat = new THREE.SpriteMaterial({ map: haloTex, color: 0xffd97d, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false });
+    this.haloEvenMat = new THREE.SpriteMaterial({ map: haloTex, color: 0xffd97d, transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, depthWrite: false });
 
     const socketInst = new THREE.InstancedMesh(socketGeo, darkSocketMat, bulbsPerSide * 2);
     const oddInst = new THREE.InstancedMesh(bulbGeo, this.bulbOddMat, bulbsPerSide);
@@ -3694,7 +3829,7 @@ const wheel3D = {
     const upVec = new THREE.Vector3(0, 1, 0);
     const radialNorm = new THREE.Vector3();
     let sIdx = 0, oIdx = 0, eIdx = 0;
-    const bulbSeatR = trimOuterR + 0.015; // 3.885 flush on front of brass arch
+    const bulbSeatR = trimOuterR + 0.015;
 
     [-1, 1].forEach(side => {
       const bx = side * sideX;
@@ -3702,18 +3837,28 @@ const wheel3D = {
         const ang = (bulbAnglesDeg[i] * Math.PI) / 180;
         radialNorm.set(0, Math.sin(ang), Math.cos(ang)).normalize();
 
-        // Exact radial surface-normal alignment -> zero crooked/buried sockets!
         bDummy.position.set(bx, radialNorm.y * bulbSeatR, radialNorm.z * bulbSeatR);
         bDummy.quaternion.setFromUnitVectors(upVec, radialNorm);
         bDummy.updateMatrix();
         socketInst.setMatrixAt(sIdx++, bDummy.matrix);
 
-        bDummy.position.set(bx, radialNorm.y * (bulbSeatR + 0.055), radialNorm.z * (bulbSeatR + 0.055));
+        const lx = bx, ly = radialNorm.y * (bulbSeatR + 0.055), lz = radialNorm.z * (bulbSeatR + 0.055);
+        bDummy.position.set(lx, ly, lz);
         bDummy.quaternion.identity();
         bDummy.updateMatrix();
         if (i % 2 === 0) oddInst.setMatrixAt(oIdx++, bDummy.matrix);
         else evenInst.setMatrixAt(eIdx++, bDummy.matrix);
+
+        // Soft volumetric Edison marquee halo!
+        const sp = new THREE.Sprite(i % 2 === 0 ? this.haloOddMat : this.haloEvenMat);
+        sp.position.set(lx, ly, lz + 0.06);
+        sp.scale.set(0.46, 0.46, 1);
+        this.scene.add(sp);
       }
+      // Sculpted Art-Deco brass crown finial atop each side arch!
+      const fin = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), brassMat);
+      fin.position.set(bx, Math.sin(arcHalf) * (trimOuterR + 0.05), Math.cos(arcHalf) * (trimOuterR + 0.05));
+      this.scene.add(fin);
     });
     socketInst.instanceMatrix.needsUpdate = true;
     oddInst.instanceMatrix.needsUpdate = true;
@@ -3731,14 +3876,16 @@ const wheel3D = {
     this.drumCanvas.height = 512;
     this.drumCtx = this.drumCanvas.getContext('2d');
     this.drumTex = new THREE.CanvasTexture(this.drumCanvas);
+    this.drumTex.encoding = THREE.sRGBEncoding;
     this.drumTex.anisotropy = 4;
 
     const cylGeo = new THREE.CylinderGeometry(this.RADIUS, this.RADIUS, this.WIDTH, 60, 1, true);
     cylGeo.rotateZ(-Math.PI / 2);
-    const drumMat = new THREE.MeshPhongMaterial({
+    const drumMat = new THREE.MeshStandardMaterial({
       map: this.drumTex,
-      specular: 0x101010,
-      shininess: 12
+      roughness: 0.42,
+      metalness: 0.08,
+      envMapIntensity: 0.85
     });
     this.drumGroup.add(new THREE.Mesh(cylGeo, drumMat));
 
@@ -3781,7 +3928,7 @@ const wheel3D = {
     // D. TWIN SYMMETRICAL 3D SPRING-LOADED CLICKERS (BOTH FLICK IN SYNC, ZERO CLIPPING!)
     // --------------------------------------------------
     const ptrConeGeo = new THREE.ConeGeometry(0.155, 0.40, 4);
-    const tipMat = new THREE.MeshPhongMaterial({ color: 0xe6b843, specular: 0xfff5cc, shininess: 85 });
+    const tipMat = new THREE.MeshStandardMaterial({ color: 0xf0c24b, metalness: 0.94, roughness: 0.18, envMapIntensity: 1.6 });
     this.winRailMat = tipMat;
 
     // Pivot sits cleanly on front of side arch (z=3.84); arm steps cleanly in front of rim (3.345) & pegs (3.48) at z=3.56!
@@ -4060,6 +4207,7 @@ const wheel3D = {
 
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const t = this.clock.elapsedTime;
+    stepStageMotes(this.stageMotes, dt, t);
     const slotRad = (Math.PI * 2) / this.SLOT_COUNT;
 
     // 1. Update wheel rotation & balanced broadcast camera framing (never clips header or bottom!)
@@ -4172,12 +4320,16 @@ const wheel3D = {
     if (this.flipperPivot) this.flipperPivot.rotation.z = this.flipperAngle;
     if (this.leftFlipperPivot) this.leftFlipperPivot.rotation.z = -this.flipperAngle;
 
-    // 4. Warm Edison Chaser Bulb alternation & pointer flash
+    // 4. Warm Edison Chaser Bulb alternation + blooming volumetric halos & pointer flash
     const chaseSpeed = (this.mode === 'spinning' || this.mode === 'var_play') ? 15 : (this.mode === 'stopped' ? 11 : 2.8);
     const phase = Math.sin(t * chaseSpeed) >= 0;
     if (this.bulbOddMat && this.bulbEvenMat) {
-      this.bulbOddMat.color.setHex(phase ? 0xffe9a3 : 0x5c3a0e);
-      this.bulbEvenMat.color.setHex(phase ? 0x5c3a0e : 0xffe9a3);
+      this.bulbOddMat.color.setHex(phase ? 0xfff2b8 : 0x5c3a0e);
+      this.bulbEvenMat.color.setHex(phase ? 0x5c3a0e : 0xfff2b8);
+    }
+    if (this.haloOddMat && this.haloEvenMat) {
+      this.haloOddMat.opacity = phase ? 0.82 : 0.06;
+      this.haloEvenMat.opacity = phase ? 0.06 : 0.82;
     }
     if (this.winRailMat) {
       this.clickFlash = Math.max(0, this.clickFlash - dt * 5.0);
@@ -4468,8 +4620,10 @@ const slots3D = {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
+    applyCinemaStudioPBR(this.renderer, this.scene, 1.12);
     container.innerHTML = '';
     container.appendChild(this.renderer.domElement);
+    this.stageMotes = createStageMotes(this.scene, 44, 14, 8);
 
     this.scene.add(new THREE.HemisphereLight(0xfff5db, 0x300509, 0.92));
     const key = new THREE.DirectionalLight(0xfff1cc, 1.05);
@@ -4553,18 +4707,22 @@ const slots3D = {
     }
 
     const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
     tex.anisotropy = 4;
     return tex;
   },
 
   buildCabinet() {
-    const mahogany = new THREE.MeshPhongMaterial({ color: 0x3d090e, specular: 0x8e3a3a, shininess: 48 });
+    const mahogany = new THREE.MeshPhysicalMaterial({ color: 0x45090f, roughness: 0.22, metalness: 0.14, clearcoat: 0.92, clearcoatRoughness: 0.10 });
     const darkRecess = new THREE.MeshBasicMaterial({ color: 0x090203 });
-    const brass = new THREE.MeshPhongMaterial({ color: 0xd49c24, specular: 0xfff1b8, shininess: 92 });
-    const chrome = new THREE.MeshPhongMaterial({ color: 0xdbe4f0, specular: 0xffffff, shininess: 115 });
-    const rubyBall = new THREE.MeshPhongMaterial({ color: 0xd91c2b, specular: 0xffb3ba, shininess: 110 });
-    this.bulbsOddMat = new THREE.MeshBasicMaterial({ color: 0xffe9a3 });
+    const brass = new THREE.MeshStandardMaterial({ color: 0xe2b034, metalness: 0.94, roughness: 0.18, envMapIntensity: 1.55 });
+    const chrome = new THREE.MeshStandardMaterial({ color: 0xf4f8fc, metalness: 0.97, roughness: 0.10, envMapIntensity: 1.75 });
+    const rubyBall = new THREE.MeshPhysicalMaterial({ color: 0xe11d2e, roughness: 0.08, metalness: 0.06, clearcoat: 1.0, clearcoatRoughness: 0.04, envMapIntensity: 1.8 });
+    this.bulbsOddMat = new THREE.MeshBasicMaterial({ color: 0xfff2b8 });
     this.bulbsEvenMat = new THREE.MeshBasicMaterial({ color: 0x6b4410 });
+    const haloTex = makeCinemaGlowTex();
+    this.haloOddMat = new THREE.SpriteMaterial({ map: haloTex, color: 0xffd97d, transparent: true, opacity: 0.80, blending: THREE.AdditiveBlending, depthWrite: false });
+    this.haloEvenMat = new THREE.SpriteMaterial({ map: haloTex, color: 0xffd97d, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false });
 
     // Floor studio glow disc
     const fc = document.createElement('canvas');
@@ -4629,12 +4787,22 @@ const slots3D = {
     mctx.font = '700 66px Oswald, Arial, sans-serif';
     mctx.textAlign = 'center'; mctx.textBaseline = 'middle';
     mctx.fillText('★  GATE INN JACKPOT DRAW  ★', 512, 84);
+    const marqueeTex = new THREE.CanvasTexture(mc);
+    marqueeTex.encoding = THREE.sRGBEncoding;
     const marquee = new THREE.Mesh(
       new THREE.PlaneGeometry(7.6, 1.0),
-      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(mc) })
+      new THREE.MeshBasicMaterial({ map: marqueeTex })
     );
     marquee.position.set(0, 1.66, 0.42);
     this.cabinetGroup.add(marquee);
+
+    // Subtle Reflective Arcade Glass Window over the 3 Reels!
+    const reelGlass = new THREE.Mesh(
+      new THREE.PlaneGeometry(7.64, 2.52),
+      new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.08, roughness: 0.04, clearcoat: 1.0, envMapIntensity: 2.0, depthWrite: false })
+    );
+    reelGlass.position.set(0, -0.18, 1.38);
+    this.cabinetGroup.add(reelGlass);
 
     // Center Golden Payline Pointer Arrows & Bar
     const paylineL = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.52, 4), brass);
@@ -4654,14 +4822,18 @@ const slots3D = {
     payBarBot.position.set(0, -0.70, 1.32);
     this.cabinetGroup.add(payBarBot);
 
-    // Side chaser bulbs
-    const bulbGeo = new THREE.SphereGeometry(0.11, 10, 10);
+    // Side chaser bulbs with warm glowing volumetric halos
+    const bulbGeo = new THREE.SphereGeometry(0.11, 12, 10);
     for (let i = 0; i < 8; i++) {
       const y = -1.7 + i * 0.49;
       [-4.18, 4.18].forEach((x, side) => {
-        const b = new THREE.Mesh(bulbGeo, (i + side) % 2 === 0 ? this.bulbsOddMat : this.bulbsEvenMat);
+        const isOdd = (i + side) % 2 === 0;
+        const b = new THREE.Mesh(bulbGeo, isOdd ? this.bulbsOddMat : this.bulbsEvenMat);
         b.position.set(x, y, 0.44);
-        this.cabinetGroup.add(b);
+        const sp = new THREE.Sprite(isOdd ? this.haloOddMat : this.haloEvenMat);
+        sp.position.set(x, y, 0.52);
+        sp.scale.set(0.62, 0.62, 1);
+        this.cabinetGroup.add(b, sp);
       });
     }
 
@@ -4687,9 +4859,9 @@ const slots3D = {
       { x:  2.60, w: 2.02 }  // Reel 3: Winner Match
     ];
     this.reels = reelConfigs.map((cfg, idx) => {
-      const geo = new THREE.CylinderGeometry(1.18, 1.18, cfg.w, 36, 1, true);
+      const geo = new THREE.CylinderGeometry(1.18, 1.18, cfg.w, 40, 1, true);
       geo.rotateZ(-Math.PI / 2);
-      const mat = new THREE.MeshPhongMaterial({ color: 0xffffff, specular: 0x333333, shininess: 22 });
+      const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.36, metalness: 0.06, envMapIntensity: 0.8 });
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.set(cfg.x, -0.18, 0.12);
       this.cabinetGroup.add(mesh);
@@ -4818,21 +4990,27 @@ const slots3D = {
     const t = this.clock.elapsedTime;
     const slotRad = (Math.PI * 2) / this.SLOTS;
 
-    // Marquee bulbs chase
+    // Marquee bulbs + blooming halos chase
+    stepStageMotes(this.stageMotes, dt, t);
     const chaseSpeed = this.phase === 'spinning' ? 16 : (this.phase === 'done' ? 22 : 3.2);
     const on = Math.sin(t * chaseSpeed) >= 0;
     if (this.bulbsOddMat && this.bulbsEvenMat) {
-      this.bulbsOddMat.color.setHex(on ? 0xffe9a3 : 0x5c380c);
-      this.bulbsEvenMat.color.setHex(on ? 0x5c380c : 0xffe9a3);
+      this.bulbsOddMat.color.setHex(on ? 0xfff2b8 : 0x5c380c);
+      this.bulbsEvenMat.color.setHex(on ? 0x5c380c : 0xfff2b8);
+    }
+    if (this.haloOddMat && this.haloEvenMat) {
+      this.haloOddMat.opacity = on ? 0.82 : 0.06;
+      this.haloEvenMat.opacity = on ? 0.06 : 0.82;
     }
 
+    const zCompact = window.innerHeight <= 820 ? 15.8 : 13.8;
     if (this.phase === 'idle') {
       this.reels.forEach((r, i) => {
         r.rotX += dt * (0.28 + i * 0.08);
         r.mesh.rotation.x = r.rotX;
       });
       this.leverAngle += (0 - this.leverAngle) * 0.12;
-      this._camTarget.set(Math.sin(t * 0.35) * 0.22, 0.35, 13.8);
+      this._camTarget.set(Math.sin(t * 0.35) * 0.22, 0.35, zCompact);
     } else if (this.phase === 'spinning') {
       this.spinTime += dt;
       // Pull lever down over first 0.55s then spring back
@@ -4968,6 +5146,7 @@ const spotlight3D = {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
+    applyCinemaStudioPBR(this.renderer, this.scene, 1.12);
     container.innerHTML = '';
     container.appendChild(this.renderer.domElement);
 
@@ -5017,29 +5196,30 @@ const spotlight3D = {
     ctx.fillStyle = state === 'win' ? '#1c0802' : (state === 'lit' ? '#fff7d6' : 'rgba(255,240,210,0.68)');
     ctx.fillText(upper, 256, 98);
     const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
     tex.anisotropy = 4;
     return tex;
   },
 
   buildStage() {
-    // Dark glossy stage floor deck
+    // Mirror-Gloss Piano-Crimson Stage Floor Deck + Solid Brushed Brass Trim!
     const deck = new THREE.Mesh(
-      new THREE.BoxGeometry(11.6, 0.35, 6.8),
-      new THREE.MeshPhongMaterial({ color: 0x1a0406, specular: 0x552222, shininess: 44 })
+      new THREE.BoxGeometry(11.6, 0.36, 6.8),
+      new THREE.MeshPhysicalMaterial({ color: 0x1a0406, roughness: 0.16, metalness: 0.32, clearcoat: 0.94, clearcoatRoughness: 0.10 })
     );
     deck.position.set(0, -0.35, 0);
     this.scene.add(deck);
 
     const rim = new THREE.Mesh(
-      new THREE.BoxGeometry(11.82, 0.14, 7.02),
-      new THREE.MeshPhongMaterial({ color: 0xc58f17, specular: 0xffe49e, shininess: 80 })
+      new THREE.BoxGeometry(11.86, 0.16, 7.06),
+      new THREE.MeshStandardMaterial({ color: 0xdfb03a, metalness: 0.94, roughness: 0.18, envMapIntensity: 1.55 })
     );
     rim.position.set(0, -0.45, 0);
     this.scene.add(rim);
 
     // 4x4 3D Name Tiles laid across the stage
     const tileGeo = new THREE.BoxGeometry(2.45, 0.18, 1.18);
-    const sideMat = new THREE.MeshPhongMaterial({ color: 0x4a1016, specular: 0xffd54f, shininess: 50 });
+    const sideMat = new THREE.MeshStandardMaterial({ color: 0x5c1118, metalness: 0.55, roughness: 0.28, envMapIntensity: 1.2 });
     this.tiles = [];
     for (let r = 0; r < this.ROWS; r++) {
       for (let c = 0; c < this.COLS; c++) {
@@ -5057,25 +5237,31 @@ const spotlight3D = {
       }
     }
 
-    // Twin Volumetric Spotlight Cones (pivoted from overhead rigs)
+    // Twin Volumetric Spotlight Cones + Sculpted 3D Moving-Head Stage Spotlight Cans!
+    const canMat = new THREE.MeshStandardMaterial({ color: 0x1a1d24, metalness: 0.85, roughness: 0.28 });
     const makeBeam = (originPos, colorHex) => {
       const pivot = new THREE.Group();
       pivot.position.copy(originPos);
-      // Cone pointing along +Z so lookAt() aims the spotlight beam directly!
-      const coneGeo = new THREE.ConeGeometry(1.55, 11.5, 24, 1, true);
+      // Physical stage light housing aimed along +Z!
+      const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.72, 16), canMat);
+      housing.rotation.x = Math.PI / 2;
+      housing.position.z = -0.18;
+      pivot.add(housing);
+      const coneGeo = new THREE.ConeGeometry(1.55, 11.5, 28, 1, true);
       coneGeo.translate(0, -5.75, 0);
       coneGeo.rotateX(-Math.PI / 2);
       const coneMat = new THREE.MeshBasicMaterial({
-        color: colorHex, transparent: true, opacity: 0.18,
+        color: colorHex, transparent: true, opacity: 0.19,
         side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
       });
       const cone = new THREE.Mesh(coneGeo, coneMat);
       pivot.add(cone);
 
       const lamp = new THREE.Mesh(
-        new THREE.SphereGeometry(0.28, 12, 12),
+        new THREE.SphereGeometry(0.26, 14, 12),
         new THREE.MeshBasicMaterial({ color: 0xfff8dc })
       );
+      lamp.position.z = 0.18;
       pivot.add(lamp);
       this.scene.add(pivot);
       return pivot;
@@ -5220,8 +5406,9 @@ const spotlight3D = {
     let posL = new THREE.Vector3(Math.sin(t * 0.85) * 4.1, 0, Math.cos(t * 0.62) * 2.3);
     let posR = new THREE.Vector3(Math.cos(t * 0.72) * 4.1, 0, Math.sin(t * 0.94) * 2.3);
 
+    const zCompactSpot = window.innerHeight <= 820 ? 13.4 : 11.4;
     if (this.phase === 'idle') {
-      this._camTarget.set(Math.sin(t * 0.25) * 0.5, 5.4, 11.4);
+      this._camTarget.set(Math.sin(t * 0.25) * 0.5, 5.4, zCompactSpot);
       this._lookTarget.set(0, -0.35, 0);
       this.tiles.forEach(tile => {
         const dL = tile.basePos.distanceTo(posL);
@@ -5373,9 +5560,11 @@ const ticker3D = {
     const maxDpr = W > 1280 ? 1.05 : 1.2;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     this.renderer.shadowMap.enabled = false;
+    applyCinemaStudioPBR(this.renderer, this.scene, 1.12);
     container.innerHTML = '';
     container.appendChild(this.renderer.domElement);
     this.clock = new THREE.Clock();
+    this.stageMotes = createStageMotes(this.scene, 44, 14, 8);
 
     const hemi = new THREE.HemisphereLight(0xfff4de, 0x2b0509, 0.85);
     const key = new THREE.DirectionalLight(0xffe6b8, 0.88);
@@ -5447,16 +5636,17 @@ const ticker3D = {
     ctx.fillRect(0, isTop ? 122 : 0, 160, 6);
 
     const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
     tex.anisotropy = 4;
     this.texCache[key] = tex;
     return tex;
   },
 
   buildBoardAssembly() {
-    const crimsonCabMat = new THREE.MeshPhongMaterial({ color: 0x4f070c, specular: 0x2e0b0e, shininess: 28 });
-    const brassMat = new THREE.MeshPhongMaterial({ color: 0xcf9b2e, specular: 0xffe4a0, shininess: 48 });
-    const darkMetalMat = new THREE.MeshPhongMaterial({ color: 0x120608, specular: 0x332224, shininess: 32 });
-    const chromeMat = new THREE.MeshPhongMaterial({ color: 0xdbe2ec, specular: 0xffffff, shininess: 110 });
+    const crimsonCabMat = new THREE.MeshPhysicalMaterial({ color: 0x52070c, roughness: 0.22, metalness: 0.14, clearcoat: 0.9, clearcoatRoughness: 0.10 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xdfb03a, metalness: 0.94, roughness: 0.20, envMapIntensity: 1.55 });
+    const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x120608, metalness: 0.72, roughness: 0.34, envMapIntensity: 1.1 });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf4f8fc, metalness: 0.97, roughness: 0.10, envMapIntensity: 1.75 });
 
     // Studio floor glow disc
     const floorY = -3.35;
@@ -5512,6 +5702,19 @@ const ticker3D = {
     const midBar = new THREE.Mesh(new THREE.BoxGeometry(boardW - 0.36, 0.09, 0.12), brassMat);
     midBar.position.set(0, 0, 0.02);
     this.boardGroup.add(midBar);
+
+    // 3 Sculpted Overhead Brass Gallery Picture Lamps illuminating the Split-Flap Board!
+    const lampGlowTex = makeCinemaGlowTex();
+    [-3.4, 0, 3.4].forEach(lx => {
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.78, 10), brassMat);
+      arm.rotation.x = Math.PI / 2; arm.position.set(lx, boardH * 0.5 + 0.16, 0.06);
+      const hood = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.35, 14, 1, false, 0, Math.PI), brassMat);
+      hood.rotation.z = Math.PI / 2; hood.position.set(lx, boardH * 0.5 + 0.18, 0.44);
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: lampGlowTex, color: 0xffe094, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }));
+      halo.position.set(lx, boardH * 0.5 + 0.02, 0.45);
+      halo.scale.set(2.2, 1.2, 1);
+      this.boardGroup.add(arm, hood, halo);
+    });
 
     // Twin sleek support legs down to studio floor
     const legGeo = new THREE.CylinderGeometry(0.14, 0.18, 1.65, 14);
@@ -5827,6 +6030,7 @@ const ticker3D = {
 
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const t = this.clock.elapsedTime;
+    stepStageMotes(this.stageMotes, dt, t);
 
     // 1. Phase state & idle customer-name flickering!
     if (this.phase === 'idle') {
@@ -6010,6 +6214,7 @@ const tombola3D = {
     const maxDpr = W > 1280 ? 1.05 : 1.2;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     this.renderer.shadowMap.enabled = false;
+    applyCinemaStudioPBR(this.renderer, this.scene, 1.12);
     container.innerHTML = '';
     container.appendChild(this.renderer.domElement);
     this.clock = new THREE.Clock();
@@ -6037,13 +6242,13 @@ const tombola3D = {
   },
 
   buildTombolaAssembly() {
-    const whiteGlossMat = new THREE.MeshPhongMaterial({ color: 0xf4f6f9, specular: 0xffffff, shininess: 78 });
-    const whiteSeamMat = new THREE.MeshPhongMaterial({ color: 0xd9dee6, specular: 0xffffff, shininess: 40 });
-    const blackMetalMat = new THREE.MeshPhongMaterial({ color: 0x16171b, specular: 0x555a66, shininess: 52 });
-    const blackDoorMat = new THREE.MeshPhongMaterial({ color: 0x111216, specular: 0x606675, shininess: 68 });
-    const chromeMat = new THREE.MeshPhongMaterial({ color: 0xdbe2ec, specular: 0xffffff, shininess: 120 });
+    const whiteGlossMat = new THREE.MeshPhysicalMaterial({ color: 0xf4f7fa, roughness: 0.16, metalness: 0.08, clearcoat: 0.95, clearcoatRoughness: 0.08, envMapIntensity: 1.35 });
+    const whiteSeamMat = new THREE.MeshStandardMaterial({ color: 0xd5dce6, metalness: 0.35, roughness: 0.32 });
+    const blackMetalMat = new THREE.MeshStandardMaterial({ color: 0x16181e, metalness: 0.62, roughness: 0.36, envMapIntensity: 1.2 });
+    const blackDoorMat = new THREE.MeshPhysicalMaterial({ color: 0x101216, metalness: 0.45, roughness: 0.24, clearcoat: 0.85, clearcoatRoughness: 0.12 });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf4f8fc, metalness: 0.97, roughness: 0.10, envMapIntensity: 1.75 });
     const darkInteriorMat = new THREE.MeshBasicMaterial({ color: 0x090406 });
-    const brassRingMat = new THREE.MeshPhongMaterial({ color: 0xcf9b2e, specular: 0xffe49e, shininess: 46 });
+    const brassRingMat = new THREE.MeshStandardMaterial({ color: 0xdfb03a, metalness: 0.94, roughness: 0.20, envMapIntensity: 1.55 });
 
     // 1. STUDIO FLOOR GLOW PEDESTAL
     const floorY = -2.42;
@@ -6239,9 +6444,9 @@ const tombola3D = {
 
     // 6. DOUBLE-SIDED 3D VINTAGE RAFFLE TICKET (BACK-TURNED INITIALLY -> FLIPS 180° ON HOST TRIGGER!)
     this.ticketGroup = new THREE.Group();
-    this.ticketBackMat = new THREE.MeshPhongMaterial({ color: 0xffffff, specular: 0x332211, shininess: 22 });
-    this.ticketFrontMat = new THREE.MeshPhongMaterial({ color: 0xffffff, specular: 0x332211, shininess: 22 });
-    const edgeMat = new THREE.MeshPhongMaterial({ color: 0xe8d5a8, shininess: 10 });
+    this.ticketBackMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.42, metalness: 0.08 });
+    this.ticketFrontMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.34, metalness: 0.12 });
+    const edgeMat = new THREE.MeshStandardMaterial({ color: 0xe8d5a8, roughness: 0.5 });
     // BoxGeometry material order: [+X, -X, +Y, -Y, +Z (Back initially facing camera!), -Z (Front revealed after 180° Y-flip!)]
     const ticketMesh = new THREE.Mesh(
       new THREE.BoxGeometry(3.45, 1.88, 0.045),
@@ -6288,6 +6493,7 @@ const tombola3D = {
     b.fillText('WAITING FOR HOST TO REVEAL...', 512, 455);
 
     const backTex = new THREE.CanvasTexture(bCan);
+    backTex.encoding = THREE.sRGBEncoding;
     backTex.anisotropy = 4;
     if (this.ticketBackMat.map) this.ticketBackMat.map.dispose();
     this.ticketBackMat.map = backTex;
@@ -6333,6 +6539,7 @@ const tombola3D = {
     f.fillText(`OFFICIAL TICKET  •  ${ticketNo}`, 512, 435);
 
     const frontTex = new THREE.CanvasTexture(fCan);
+    frontTex.encoding = THREE.sRGBEncoding;
     frontTex.anisotropy = 4;
     if (this.ticketFrontMat.map) this.ticketFrontMat.map.dispose();
     this.ticketFrontMat.map = frontTex;

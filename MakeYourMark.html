@@ -1521,19 +1521,60 @@ const slot3D = {
     // Lock DPR to 1.0 for guaranteed 60fps Chromebook performance & crisp pixel-art drums!
     this.renderer.setPixelRatio(1);
     this.renderer.shadowMap.enabled = false;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.10;
+    this.renderer.outputEncoding = THREE.sRGBEncoding;
+
+    // Baked lightweight procedural warm studio environment map for gleaming brass, chrome & lacquer!
+    try {
+      const ec = document.createElement('canvas');
+      ec.width = 256; ec.height = 128;
+      const ectx = ec.getContext('2d');
+      const ebg = ectx.createLinearGradient(0, 0, 0, 128);
+      ebg.addColorStop(0, '#160609'); ebg.addColorStop(0.45, '#421614'); ebg.addColorStop(1, '#080203');
+      ectx.fillStyle = ebg; ectx.fillRect(0, 0, 256, 128);
+      const sb = (x, y, r, col) => {
+        const g = ectx.createRadialGradient(x, y, 2, x, y, r);
+        g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ectx.fillStyle = g; ectx.beginPath(); ectx.arc(x, y, r, 0, Math.PI * 2); ectx.fill();
+      };
+      sb(128, 18, 64, 'rgba(255,244,214,0.95)');
+      sb(48, 46, 42, 'rgba(255,208,118,0.68)');
+      sb(208, 46, 42, 'rgba(255,228,165,0.68)');
+      const eq = new THREE.CanvasTexture(ec);
+      eq.mapping = THREE.EquirectangularReflectionMapping;
+      eq.encoding = THREE.sRGBEncoding;
+      const pmrem = new THREE.PMREMGenerator(this.renderer);
+      pmrem.compileEquirectangularShader();
+      this.scene.environment = pmrem.fromEquirectangular(eq).texture;
+      eq.dispose(); pmrem.dispose();
+    } catch (e) {}
+
+    // Reusable soft luminous glow texture for blooming Edison bulbs & bokeh sparks!
+    const gc = document.createElement('canvas');
+    gc.width = 128; gc.height = 128;
+    const gctx = gc.getContext('2d');
+    const gg = gctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+    gg.addColorStop(0, 'rgba(255,252,235,1)');
+    gg.addColorStop(0.32, 'rgba(255,215,110,0.62)');
+    gg.addColorStop(0.68, 'rgba(255,175,45,0.14)');
+    gg.addColorStop(1, 'rgba(0,0,0,0)');
+    gctx.fillStyle = gg; gctx.fillRect(0, 0, 128, 128);
+    this.glowTex = new THREE.CanvasTexture(gc);
+    this.glowTex.encoding = THREE.sRGBEncoding;
 
     container.innerHTML = '';
     container.appendChild(this.renderer.domElement);
 
-    // Even, low-glare studio lighting so top/bottom/sides of the burgundy & brushed-brass cabinet match the UI seamlessly
-    this.hemiLight = new THREE.HemisphereLight(0xfff3dd, 0x3b070c, 0.92);
+    // Cinema studio lighting paired with PMREM reflections
+    this.hemiLight = new THREE.HemisphereLight(0xfff3dd, 0x3b070c, 0.90);
     this.scene.add(this.hemiLight);
 
-    this.keyLight = new THREE.DirectionalLight(0xffe7ba, 0.45);
-    this.keyLight.position.set(0.5, 1.2, 12.0);
+    this.keyLight = new THREE.DirectionalLight(0xffe9c2, 0.85);
+    this.keyLight.position.set(1.5, 3.2, 12.0);
     this.scene.add(this.keyLight);
 
-    const rim = new THREE.DirectionalLight(0xffd54f, 0.22);
+    const rim = new THREE.DirectionalLight(0xffd54f, 0.36);
     rim.position.set(-5.0, -1.5, 9.0);
     this.scene.add(rim);
 
@@ -1551,7 +1592,7 @@ const slot3D = {
     const sPos = new Float32Array(sCount * 3);
     sGeom.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
     const sMat = new THREE.PointsMaterial({
-      color: 0xffd54f, size: 0.14, transparent: true, opacity: 0,
+      map: this.glowTex, color: 0xffd54f, size: 0.28, transparent: true, opacity: 0,
       blending: THREE.AdditiveBlending, depthWrite: false
     });
     const sPts = new THREE.Points(sGeom, sMat);
@@ -1564,10 +1605,10 @@ const slot3D = {
       count: sCount, life: 0
     };
 
-    // 2. Pre-allocated 3D Gold Coin Pool (24 InstancedMesh coins, 1 draw call, zero GC!)
+    // 2. Pre-allocated 3D Mirror-Gold Coin Pool (24 InstancedMesh coins, 1 draw call, zero GC!)
     const cCount = 24;
-    const cGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.036, 10);
-    const cMat = new THREE.MeshPhongMaterial({ color: 0xffd54f, specular: 0xffffff, shininess: 120 });
+    const cGeo = new THREE.CylinderGeometry(0.145, 0.145, 0.036, 16);
+    const cMat = new THREE.MeshStandardMaterial({ color: 0xffd54f, metalness: 0.96, roughness: 0.14, envMapIntensity: 1.8 });
     const cMesh = new THREE.InstancedMesh(cGeo, cMat, cCount);
     cMesh.visible = false;
     cMesh.frustumCulled = false;
@@ -1592,6 +1633,7 @@ const slot3D = {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 32, 128);
     const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
     tex.needsUpdate = true;
     return tex;
   },
@@ -1626,6 +1668,7 @@ const slot3D = {
     });
 
     const tex = new THREE.CanvasTexture(canvas);
+    tex.encoding = THREE.sRGBEncoding;
     tex.generateMipmaps = false;
     tex.minFilter = THREE.LinearFilter;
     tex.magFilter = THREE.LinearFilter;
@@ -1637,17 +1680,19 @@ const slot3D = {
     this.cabinetGroup = new THREE.Group();
     this.scene.add(this.cabinetGroup);
 
-    // Rich deep burgundy & satin brushed brass — exact material match to Gate Inn UI panels!
-    const crimsonTex = this.createCabinetFrameTexture('#56080f', '#360409', '#1e0205');
-    const goldTex = this.createCabinetFrameTexture('#f6cf65', '#c8921c', '#8f620a');
+    // Cinema PBR Piano-Burgundy Lacquer & Brushed Solid Brass Cabinet!
+    const crimsonTex = this.createCabinetFrameTexture('#5a0810', '#380409', '#1e0205');
+    const goldTex = this.createCabinetFrameTexture('#fae084', '#d49d28', '#96680c');
 
-    const crimsonMat = new THREE.MeshPhongMaterial({ map: crimsonTex, color: 0xffffff, specular: 0x3a0c10, shininess: 18 });
-    const darkTrimMat = new THREE.MeshPhongMaterial({ color: 0x160204, specular: 0x24080a, shininess: 14 });
-    const goldMat = new THREE.MeshPhongMaterial({ map: goldTex, color: 0xffffff, specular: 0xffe8a3, shininess: 38 });
-    const chromeMat = new THREE.MeshPhongMaterial({ color: 0xffe484, specular: 0xfff8dc, shininess: 55 });
+    const crimsonMat = new THREE.MeshPhysicalMaterial({ map: crimsonTex, color: 0xffffff, roughness: 0.20, metalness: 0.14, clearcoat: 0.92, clearcoatRoughness: 0.10 });
+    const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x160204, metalness: 0.65, roughness: 0.36 });
+    const goldMat = new THREE.MeshStandardMaterial({ map: goldTex, color: 0xffffff, metalness: 0.93, roughness: 0.20, envMapIntensity: 1.55 });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf4f8fc, metalness: 0.97, roughness: 0.10, envMapIntensity: 1.75 });
 
-    this.bulbOddMat = new THREE.MeshBasicMaterial({ color: 0xfff0b3 });
+    this.bulbOddMat = new THREE.MeshBasicMaterial({ color: 0xfff2b8 });
     this.bulbEvenMat = new THREE.MeshBasicMaterial({ color: 0x6b4710 });
+    this.haloOddMat = new THREE.SpriteMaterial({ map: this.glowTex, color: 0xffdf82, transparent: true, opacity: 0.80, blending: THREE.AdditiveBlending, depthWrite: false });
+    this.haloEvenMat = new THREE.SpriteMaterial({ map: this.glowTex, color: 0xffdf82, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false });
 
     // Exact tight window half-width (1.79 < 1.82 slot chord) so ZERO neighbor slivers chop the edges!
     const frontZ = this.DRUM_R + 0.08;
@@ -1672,9 +1717,9 @@ const slot3D = {
       outerRail.position.set(side * (winHalfW + pillarW + 0.01), 0, frontZ + 0.09);
       this.cabinetGroup.add(outerRail);
 
-      // 7 Warm Recessed Chasing Edison Bulbs per side pillar
+      // 7 Warm Blooming Recessed Chasing Edison Bulbs per side pillar!
       const bulbGeo = new THREE.SphereGeometry(0.064, 12, 10);
-      const socketGeo = new THREE.CylinderGeometry(0.082, 0.088, 0.05, 12);
+      const socketGeo = new THREE.CylinderGeometry(0.082, 0.088, 0.05, 14);
       socketGeo.rotateX(Math.PI / 2);
       for (let b = 0; b < 7; b++) {
         const by = -2.16 + b * 0.72;
@@ -1683,7 +1728,10 @@ const slot3D = {
         const isOdd = ((b + (side > 0 ? 1 : 0)) % 2 === 0);
         const bulb = new THREE.Mesh(bulbGeo, isOdd ? this.bulbOddMat : this.bulbEvenMat);
         bulb.position.set(px, by, frontZ + 0.20);
-        this.cabinetGroup.add(sock, bulb);
+        const halo = new THREE.Sprite(isOdd ? this.haloOddMat : this.haloEvenMat);
+        halo.position.set(px, by, frontZ + 0.26);
+        halo.scale.set(0.42, 0.42, 1);
+        this.cabinetGroup.add(sock, bulb, halo);
       }
     });
 
@@ -1703,16 +1751,23 @@ const slot3D = {
     backBox.position.set(0, 0, this.DRUM_R - 1.55);
     this.cabinetGroup.add(backBox);
 
-    // 4 Sleek Burnished Brass Horizontal Divider Bars
+    // 4 Sleek Burnished Brass Horizontal Divider Bars + Subtle Reflective Arcade Glass Window
     const divYs = [2.41, 0.81, -0.81, -2.41];
     this.dividerMats = [];
     divYs.forEach(dy => {
-      const dMat = new THREE.MeshPhongMaterial({ map: goldTex, color: 0xffffff, specular: 0xffe8a3, shininess: 38 });
+      const dMat = new THREE.MeshStandardMaterial({ map: goldTex, color: 0xffffff, metalness: 0.93, roughness: 0.20, envMapIntensity: 1.55 });
       this.dividerMats.push(dMat);
       const bar = new THREE.Mesh(new THREE.BoxGeometry(winHalfW * 2 + 0.06, 0.052, 0.18), dMat);
       bar.position.set(0, dy, frontZ + 0.11);
       this.cabinetGroup.add(bar);
     });
+    const frontGlass = new THREE.Mesh(
+      new THREE.PlaneGeometry(winHalfW * 2, 4.80),
+      new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.06, roughness: 0.04, clearcoat: 1.0, envMapIntensity: 1.8, depthWrite: false })
+    );
+    frontGlass.position.set(0, 0, frontZ + 0.13);
+    frontGlass.renderOrder = 2;
+    this.cabinetGroup.add(frontGlass);
 
     // Subtle brushed-gold row pointers on left & right rails
     const ptrGeo = new THREE.ConeGeometry(0.085, 0.17, 4);
@@ -1989,13 +2044,19 @@ const slot3D = {
     this.cabinetGroup.rotation.y = 0;
     this.cabinetGroup.position.set(shakeX, shakeY, 0);
 
-    // 3. Chasing 3D Edison Bulbs
+    // 3. Chasing 3D Edison Bulbs + Blooming Volumetric Halos!
     const chaseSpeed = this.tensionMode ? 18 : (this.winCelebration > 0 ? 15 : (anyMoving ? 9 : 3.2));
     const phase = Math.sin(t * chaseSpeed) >= 0;
+    const hotColor = this.winCelebration > 0 ? 0x86efac : (this.tensionMode ? 0xff9800 : 0xfff2b8);
     if (this.bulbOddMat && this.bulbEvenMat) {
-      const hotColor = this.winCelebration > 0 ? 0x86efac : (this.tensionMode ? 0xff9800 : 0xfff0b3);
       this.bulbOddMat.color.setHex(phase ? hotColor : 0x6b4710);
       this.bulbEvenMat.color.setHex(phase ? 0x6b4710 : hotColor);
+    }
+    if (this.haloOddMat && this.haloEvenMat) {
+      this.haloOddMat.color.setHex(hotColor);
+      this.haloEvenMat.color.setHex(hotColor);
+      this.haloOddMat.opacity = phase ? 0.85 : 0.05;
+      this.haloEvenMat.opacity = phase ? 0.05 : 0.85;
     }
     if (this.winCelebration > 0) {
       this.winCelebration = Math.max(0, this.winCelebration - dt);
