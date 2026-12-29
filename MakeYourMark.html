@@ -1684,7 +1684,10 @@ const slot3D = {
     const crimsonTex = this.createCabinetFrameTexture('#5a0810', '#380409', '#1e0205');
     const goldTex = this.createCabinetFrameTexture('#fae084', '#d49d28', '#96680c');
 
-    const crimsonMat = new THREE.MeshPhysicalMaterial({ map: crimsonTex, color: 0xffffff, roughness: 0.20, metalness: 0.14, clearcoat: 0.92, clearcoatRoughness: 0.10 });
+    const isCrOS = /CrOS/i.test(navigator.userAgent || '');
+    const crimsonMat = isCrOS
+      ? new THREE.MeshStandardMaterial({ map: crimsonTex, color: 0xffffff, roughness: 0.18, metalness: 0.16, envMapIntensity: 1.45 })
+      : new THREE.MeshPhysicalMaterial({ map: crimsonTex, color: 0xffffff, roughness: 0.20, metalness: 0.14, clearcoat: 0.92, clearcoatRoughness: 0.10 });
     const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x160204, metalness: 0.65, roughness: 0.36 });
     const goldMat = new THREE.MeshStandardMaterial({ map: goldTex, color: 0xffffff, metalness: 0.93, roughness: 0.20, envMapIntensity: 1.55 });
     const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf4f8fc, metalness: 0.97, roughness: 0.10, envMapIntensity: 1.75 });
@@ -1763,7 +1766,9 @@ const slot3D = {
     });
     const frontGlass = new THREE.Mesh(
       new THREE.PlaneGeometry(winHalfW * 2, 4.80),
-      new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.06, roughness: 0.04, clearcoat: 1.0, envMapIntensity: 1.8, depthWrite: false })
+      /CrOS/i.test(navigator.userAgent || '')
+        ? new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.06, roughness: 0.04, metalness: 0.1, envMapIntensity: 1.8, depthWrite: false })
+        : new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.06, roughness: 0.04, clearcoat: 1.0, envMapIntensity: 1.8, depthWrite: false })
     );
     frontGlass.position.set(0, 0, frontZ + 0.13);
     frontGlass.renderOrder = 2;

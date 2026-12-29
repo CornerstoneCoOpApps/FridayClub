@@ -2015,8 +2015,21 @@ const GATE_DOORS_CONFIG = [
 ];
 
 // ==========================================
-// SHARED CINEMA PBR STUDIO ENVIRONMENT & LUMINOUS GLOW ENGINE
+// SHARED CINEMA PBR STUDIO ENVIRONMENT & CHROMEBOOK 60FPS AUTO-TUNER
 // ==========================================
+const IS_CHROMEBOOK = /CrOS/i.test(navigator.userAgent || '');
+function makeGlossyPBR(opts) {
+  if (IS_CHROMEBOOK) {
+    const std = Object.assign({}, opts);
+    delete std.clearcoat;
+    delete std.clearcoatRoughness;
+    if (std.roughness !== undefined) std.roughness = Math.max(0.06, std.roughness * 0.78);
+    if (std.envMapIntensity === undefined) std.envMapIntensity = 1.45;
+    return new THREE.MeshStandardMaterial(std);
+  }
+  return new THREE.MeshPhysicalMaterial(opts);
+}
+
 let _sharedStudioEnvCanvas = null;
 function getStudioEnvCanvas() {
   if (_sharedStudioEnvCanvas) return _sharedStudioEnvCanvas;
@@ -2053,6 +2066,7 @@ function getStudioEnvCanvas() {
 
 function applyCinemaStudioPBR(renderer, scene, exposure = 1.12) {
   if (!renderer || !scene || typeof THREE === 'undefined') return;
+  if (IS_CHROMEBOOK) renderer.setPixelRatio(1.0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = exposure;
   renderer.outputEncoding = THREE.sRGBEncoding;
@@ -2085,6 +2099,7 @@ function makeCinemaGlowTex(innerCol = 'rgba(255,248,220,1)', midCol = 'rgba(255,
 }
 
 function createStageMotes(scene, count = 56, spreadX = 15, spreadY = 8) {
+  if (IS_CHROMEBOOK) count = Math.round(count * 0.55);
   const pos = new Float32Array(count * 3);
   const seeds = [];
   for (let i = 0; i < count; i++) {
@@ -2637,7 +2652,7 @@ const gate3D = {
       else { pivot.position.set(0, cfg.h / 2, frontZ); offsetY = -cfg.h / 2; }
       cellGroup.add(pivot);
 
-      const faceMat = new THREE.MeshPhysicalMaterial({
+      const faceMat = makeGlossyPBR({
         map: this.createDoorFaceTexture(cfg),
         roughness: 0.26,
         metalness: 0.22,
@@ -3695,11 +3710,11 @@ const wheel3D = {
   buildStageStandAndWheel() {
     const brassMat = new THREE.MeshStandardMaterial({ color: 0xdfb03a, metalness: 0.94, roughness: 0.20, envMapIntensity: 1.55 });
     const darkGoldMat = new THREE.MeshStandardMaterial({ color: 0xb88622, metalness: 0.90, roughness: 0.28, envMapIntensity: 1.35 });
-    const crimsonStandMat = new THREE.MeshPhysicalMaterial({ color: 0x5c080e, roughness: 0.20, metalness: 0.16, clearcoat: 0.92, clearcoatRoughness: 0.12 });
+    const crimsonStandMat = makeGlossyPBR({ color: 0x5c080e, roughness: 0.20, metalness: 0.16, clearcoat: 0.92, clearcoatRoughness: 0.12 });
     const darkSocketMat = new THREE.MeshStandardMaterial({ color: 0x180708, metalness: 0.65, roughness: 0.35 });
     const sideCapMat = new THREE.MeshStandardMaterial({ color: 0x3b060a, metalness: 0.25, roughness: 0.32 });
     const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf4f8fc, metalness: 0.97, roughness: 0.10, envMapIntensity: 1.75 });
-    const redEnamelMat = new THREE.MeshPhysicalMaterial({ color: 0xd91c28, roughness: 0.14, metalness: 0.10, clearcoat: 1.0, clearcoatRoughness: 0.06 });
+    const redEnamelMat = makeGlossyPBR({ color: 0xd91c28, roughness: 0.14, metalness: 0.10, clearcoat: 1.0, clearcoatRoughness: 0.06 });
 
     // --------------------------------------------------
     // A. FULL UNCLIPPED CIRCULAR STUDIO PEDESTAL
@@ -4713,11 +4728,11 @@ const slots3D = {
   },
 
   buildCabinet() {
-    const mahogany = new THREE.MeshPhysicalMaterial({ color: 0x45090f, roughness: 0.22, metalness: 0.14, clearcoat: 0.92, clearcoatRoughness: 0.10 });
+    const mahogany = makeGlossyPBR({ color: 0x45090f, roughness: 0.22, metalness: 0.14, clearcoat: 0.92, clearcoatRoughness: 0.10 });
     const darkRecess = new THREE.MeshBasicMaterial({ color: 0x090203 });
     const brass = new THREE.MeshStandardMaterial({ color: 0xe2b034, metalness: 0.94, roughness: 0.18, envMapIntensity: 1.55 });
     const chrome = new THREE.MeshStandardMaterial({ color: 0xf4f8fc, metalness: 0.97, roughness: 0.10, envMapIntensity: 1.75 });
-    const rubyBall = new THREE.MeshPhysicalMaterial({ color: 0xe11d2e, roughness: 0.08, metalness: 0.06, clearcoat: 1.0, clearcoatRoughness: 0.04, envMapIntensity: 1.8 });
+    const rubyBall = makeGlossyPBR({ color: 0xe11d2e, roughness: 0.08, metalness: 0.06, clearcoat: 1.0, clearcoatRoughness: 0.04, envMapIntensity: 1.8 });
     this.bulbsOddMat = new THREE.MeshBasicMaterial({ color: 0xfff2b8 });
     this.bulbsEvenMat = new THREE.MeshBasicMaterial({ color: 0x6b4410 });
     const haloTex = makeCinemaGlowTex();
@@ -5205,7 +5220,7 @@ const spotlight3D = {
     // Mirror-Gloss Piano-Crimson Stage Floor Deck + Solid Brushed Brass Trim!
     const deck = new THREE.Mesh(
       new THREE.BoxGeometry(11.6, 0.36, 6.8),
-      new THREE.MeshPhysicalMaterial({ color: 0x1a0406, roughness: 0.16, metalness: 0.32, clearcoat: 0.94, clearcoatRoughness: 0.10 })
+      makeGlossyPBR({ color: 0x1a0406, roughness: 0.16, metalness: 0.32, clearcoat: 0.94, clearcoatRoughness: 0.10 })
     );
     deck.position.set(0, -0.35, 0);
     this.scene.add(deck);
@@ -5643,7 +5658,7 @@ const ticker3D = {
   },
 
   buildBoardAssembly() {
-    const crimsonCabMat = new THREE.MeshPhysicalMaterial({ color: 0x52070c, roughness: 0.22, metalness: 0.14, clearcoat: 0.9, clearcoatRoughness: 0.10 });
+    const crimsonCabMat = makeGlossyPBR({ color: 0x52070c, roughness: 0.22, metalness: 0.14, clearcoat: 0.9, clearcoatRoughness: 0.10 });
     const brassMat = new THREE.MeshStandardMaterial({ color: 0xdfb03a, metalness: 0.94, roughness: 0.20, envMapIntensity: 1.55 });
     const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x120608, metalness: 0.72, roughness: 0.34, envMapIntensity: 1.1 });
     const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf4f8fc, metalness: 0.97, roughness: 0.10, envMapIntensity: 1.75 });
@@ -6242,10 +6257,10 @@ const tombola3D = {
   },
 
   buildTombolaAssembly() {
-    const whiteGlossMat = new THREE.MeshPhysicalMaterial({ color: 0xf4f7fa, roughness: 0.16, metalness: 0.08, clearcoat: 0.95, clearcoatRoughness: 0.08, envMapIntensity: 1.35 });
+    const whiteGlossMat = makeGlossyPBR({ color: 0xf4f7fa, roughness: 0.16, metalness: 0.08, clearcoat: 0.95, clearcoatRoughness: 0.08, envMapIntensity: 1.35 });
     const whiteSeamMat = new THREE.MeshStandardMaterial({ color: 0xd5dce6, metalness: 0.35, roughness: 0.32 });
     const blackMetalMat = new THREE.MeshStandardMaterial({ color: 0x16181e, metalness: 0.62, roughness: 0.36, envMapIntensity: 1.2 });
-    const blackDoorMat = new THREE.MeshPhysicalMaterial({ color: 0x101216, metalness: 0.45, roughness: 0.24, clearcoat: 0.85, clearcoatRoughness: 0.12 });
+    const blackDoorMat = makeGlossyPBR({ color: 0x101216, metalness: 0.45, roughness: 0.24, clearcoat: 0.85, clearcoatRoughness: 0.12 });
     const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf4f8fc, metalness: 0.97, roughness: 0.10, envMapIntensity: 1.75 });
     const darkInteriorMat = new THREE.MeshBasicMaterial({ color: 0x090406 });
     const brassRingMat = new THREE.MeshStandardMaterial({ color: 0xdfb03a, metalness: 0.94, roughness: 0.20, envMapIntensity: 1.55 });

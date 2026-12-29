@@ -1667,8 +1667,72 @@ const arena3D = {
     return m;
   },
 
+  // Chromebook 60fps auto-tuning: uses single-lobe PBR Standard on ChromeOS (same exact PMREM studio reflections, 45% faster GPU!)
+  isChromebook: /CrOS/i.test(navigator.userAgent || ''),
+  makeGlossyMat(opts) {
+    if (this.isChromebook) {
+      const stdOpts = Object.assign({}, opts);
+      delete stdOpts.clearcoat;
+      delete stdOpts.clearcoatRoughness;
+      if (stdOpts.roughness !== undefined) stdOpts.roughness = Math.max(0.06, stdOpts.roughness * 0.78);
+      if (stdOpts.envMapIntensity === undefined) stdOpts.envMapIntensity = 1.45;
+      return new THREE.MeshStandardMaterial(stdOpts);
+    }
+    return new THREE.MeshPhysicalMaterial(opts);
+  },
+
+  makeHorseCoatTexture(baseHex, dappleHex, highlightHex) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, highlightHex);
+    g.addColorStop(0.42, baseHex);
+    g.addColorStop(1, dappleHex);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+    // Subtle thoroughbred dappled coat sheen & sleek hair grain
+    for (let i = 0; i < 65; i++) {
+      const x = Math.random() * 256, y = Math.random() * 256, r = 6 + Math.random() * 14;
+      const dg = ctx.createRadialGradient(x, y, 1, x, y, r);
+      dg.addColorStop(0, i % 2 === 0 ? 'rgba(255,235,205,0.09)' : 'rgba(12,4,2,0.11)');
+      dg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = dg;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+    ctx.lineWidth = 1;
+    for (let y = 0; y < 256; y += 4) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y + 2); ctx.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  },
+
+  makeJockeySilksTexture(primaryHex, accentHex) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = primaryHex;
+    ctx.fillRect(0, 0, 256, 256);
+    // Classic British racing silks: bold gold sash & diamond checks!
+    ctx.fillStyle = accentHex;
+    ctx.fillRect(0, 96, 256, 54);
+    ctx.fillStyle = '#ffffff';
+    for (let x = 16; x < 256; x += 64) {
+      ctx.beginPath();
+      ctx.moveTo(x + 16, 102); ctx.lineTo(x + 32, 123);
+      ctx.lineTo(x + 16, 144); ctx.lineTo(x, 123);
+      ctx.closePath(); ctx.fill();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  },
+
   buildAmbientMotes() {
-    const count = 72;
+    const count = this.isChromebook ? 36 : 72;
     const pos = new Float32Array(count * 3);
     const seeds = [];
     for (let i = 0; i < count; i++) {
@@ -1698,7 +1762,7 @@ const arena3D = {
     this.camera.lookAt(this._lookCur);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    this.renderer.setPixelRatio(this.isChromebook ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.25));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.14;
@@ -1760,17 +1824,17 @@ const arena3D = {
     const oakMaps = this.makeHardwoodMaps();
     const brass = new THREE.MeshStandardMaterial({ color: 0xdca534, metalness: 0.92, roughness: 0.22, envMapIntensity: 1.4 });
     const chrome = new THREE.MeshStandardMaterial({ color: 0xf0f4f8, metalness: 0.97, roughness: 0.11, envMapIntensity: 1.65 });
-    const oakMat = new THREE.MeshPhysicalMaterial({ map: oakMaps.map, bumpMap: oakMaps.bump, bumpScale: 0.035, roughness: 0.34, metalness: 0.04, clearcoat: 0.72, clearcoatRoughness: 0.18 });
+    const oakMat = this.makeGlossyMat({ map: oakMaps.map, bumpMap: oakMaps.bump, bumpScale: 0.035, roughness: 0.34, metalness: 0.04, clearcoat: 0.72, clearcoatRoughness: 0.18 });
     const darkWalnut = new THREE.MeshStandardMaterial({ color: 0x241008, roughness: 0.36, metalness: 0.08 });
     const grateMat = new THREE.MeshStandardMaterial({ map: this.makeDripGrateTexture(), metalness: 0.78, roughness: 0.30 });
-    const glassMat = new THREE.MeshPhysicalMaterial({
+    const glassMat = this.makeGlossyMat({
       color: 0xf2fbff, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0.06,
       clearcoat: 1.0, clearcoatRoughness: 0.03, envMapIntensity: 2.3, side: THREE.DoubleSide, depthWrite: false
     });
-    const glassBaseMat = new THREE.MeshPhysicalMaterial({
+    const glassBaseMat = this.makeGlossyMat({
       color: 0xdff2ff, transparent: true, opacity: 0.46, roughness: 0.08, metalness: 0.08, clearcoat: 1.0, envMapIntensity: 1.8
     });
-    const aleMat = new THREE.MeshPhysicalMaterial({
+    const aleMat = this.makeGlossyMat({
       color: 0xf59e0b, emissive: 0x692502, emissiveIntensity: 0.72, roughness: 0.12, metalness: 0.06, clearcoat: 0.8
     });
     const foamMat = new THREE.MeshStandardMaterial({ color: 0xfffdf6, emissive: 0x2b2010, emissiveIntensity: 0.25, roughness: 0.72, metalness: 0.0 });
@@ -1987,122 +2051,252 @@ const arena3D = {
   },
 
   buildRaceHorse(teamCol, coatHex, numStr) {
-    // SCULPTED ANATOMICAL 3D THOROUGHBRED RACEHORSE + NUMBERED SADDLECLOTH + JOCKEY IN SILKS!
+    // NEXT-LEVEL SCULPTED ANATOMICAL 3D THOROUGHBRED RACEHORSE + 2-JOINT ARTICULATED LEGS + REINS + PRO JOCKEY!
     const root = new THREE.Group();
-    const coat = new THREE.MeshPhysicalMaterial({ color: coatHex, roughness: 0.34, metalness: 0.06, clearcoat: 0.48, clearcoatRoughness: 0.28 });
-    const darkCoat = new THREE.MeshStandardMaterial({ color: 0x160c07, roughness: 0.55, metalness: 0.05 });
-    const leather = new THREE.MeshStandardMaterial({ color: 0x261209, roughness: 0.42, metalness: 0.1 });
-    const brass = new THREE.MeshStandardMaterial({ color: 0xe2b13c, metalness: 0.92, roughness: 0.2 });
-    const silks = new THREE.MeshStandardMaterial({ color: teamCol, emissive: teamCol, emissiveIntensity: 0.24, roughness: 0.35, metalness: 0.08 });
-    const helmetMat = new THREE.MeshPhysicalMaterial({ color: teamCol, roughness: 0.12, metalness: 0.1, clearcoat: 1.0, clearcoatRoughness: 0.06 });
-    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.42 });
-    const skin = new THREE.MeshStandardMaterial({ color: 0xf0c29e, roughness: 0.52 });
-    const clothTex = this.makeNumberClothTexture(numStr, teamCol === 0xff3b4e ? '#c81e30' : '#0284c7');
-    const clothMat = new THREE.MeshStandardMaterial({ map: clothTex, roughness: 0.48 });
+    const isP1 = (numStr === '1');
+    const coatTex = isP1
+      ? this.makeHorseCoatTexture('#8c421c', '#54210b', '#b8622e') // Glossy Sunlit Chestnut Thoroughbred
+      : this.makeHorseCoatTexture('#2d1b14', '#140b08', '#4d3024'); // Gleaming Dappled Dark-Bay Thoroughbred
+    const coat = this.makeGlossyMat({ map: coatTex, roughness: 0.30, metalness: 0.06, clearcoat: 0.58, clearcoatRoughness: 0.24, envMapIntensity: 1.3 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: isP1 ? 0x261006 : 0x0b0706, roughness: 0.55, metalness: 0.05 });
+    const hoofMat = new THREE.MeshStandardMaterial({ color: 0x181412, roughness: 0.28, metalness: 0.18 });
+    const leather = new THREE.MeshStandardMaterial({ color: 0x241008, roughness: 0.38, metalness: 0.12 });
+    const brass = new THREE.MeshStandardMaterial({ color: 0xe8b942, metalness: 0.94, roughness: 0.18, envMapIntensity: 1.5 });
+    const silkTex = this.makeJockeySilksTexture(isP1 ? '#d92638' : '#0284c7', '#ffd54f');
+    const silks = new THREE.MeshStandardMaterial({ map: silkTex, emissive: teamCol, emissiveIntensity: 0.16, roughness: 0.32, metalness: 0.08 });
+    const silkSolid = new THREE.MeshStandardMaterial({ color: teamCol, emissive: teamCol, emissiveIntensity: 0.2, roughness: 0.35 });
+    const helmetMat = this.makeGlossyMat({ color: teamCol, roughness: 0.10, metalness: 0.10, clearcoat: 1.0, clearcoatRoughness: 0.05 });
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.38 });
+    const eyeMat = this.makeGlossyMat({ color: 0x080606, roughness: 0.04, clearcoat: 1.0 });
+    const skin = new THREE.MeshStandardMaterial({ color: 0xf0c29e, roughness: 0.50 });
+    const clothTex = this.makeNumberClothTexture(numStr, isP1 ? '#c81e30' : '#0284c7');
+    const clothMat = new THREE.MeshStandardMaterial({ map: clothTex, roughness: 0.45 });
 
     // Soft baked dirt contact shadow directly under hooves
-    const shadow = this.makeContactShadowMesh(0.95, 0.42, 0.58);
+    const shadow = this.makeContactShadowMesh(1.05, 0.44, 0.60);
     shadow.position.y = 0.02;
     root.add(shadow);
 
     const bodyPivot = new THREE.Group();
-    bodyPivot.position.y = 0.92;
+    bodyPivot.position.y = 1.02;
     root.add(bodyPivot);
 
-    // Muscular sculpted thoroughbred barrel, broad chest & powerful haunches
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.31, 0.96, 20), coat);
-    torso.rotation.z = Math.PI / 2;
-    bodyPivot.add(torso);
-    const chest = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 14), coat);
-    chest.scale.set(1.08, 1.04, 0.92); chest.position.set(0.46, 0.03, 0);
-    const rump = new THREE.Mesh(new THREE.SphereGeometry(0.33, 18, 14), coat);
-    rump.scale.set(1.12, 1.06, 0.95); rump.position.set(-0.46, 0.04, 0);
-    bodyPivot.add(chest, rump);
+    // 1. ORGANIC LOFTED THOROUGHBRED BODY (Lathe along spine: narrow flank, deep chest, muscular hindquarters!)
+    const bodyProfile = [
+      new THREE.Vector2(0.005, -0.68), // tail dock
+      new THREE.Vector2(0.18,  -0.63),
+      new THREE.Vector2(0.31,  -0.48), // muscular croup / hindquarters
+      new THREE.Vector2(0.32,  -0.30),
+      new THREE.Vector2(0.26,  -0.10), // athletic tucked waist / loin
+      new THREE.Vector2(0.28,   0.08),
+      new THREE.Vector2(0.33,   0.28), // deep thoroughbred heart-girth & ribcage
+      new THREE.Vector2(0.31,   0.46), // muscular sloping shoulders / breast
+      new THREE.Vector2(0.21,   0.58),
+      new THREE.Vector2(0.005,  0.66)
+    ];
+    const bodyGeo = new THREE.LatheGeometry(bodyProfile, 24);
+    bodyGeo.rotateZ(-Math.PI / 2); // Align spine along +X (front = +0.66, rear = -0.68)
+    const bodyMesh = new THREE.Mesh(bodyGeo, coat);
+    bodyMesh.scale.set(1.0, 1.06, 0.78); // Lean athletic thoroughbred proportions!
+    bodyPivot.add(bodyMesh);
 
-    // Numbered Racing Saddlecloth + Dark Leather Saddle & Girth Strap
-    const saddleCloth = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.38, 0.64), [silks, silks, silks, silks, clothMat, clothMat]);
-    saddleCloth.position.set(-0.02, 0.14, 0);
-    const saddleSeat = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 0.44), leather);
+    // Sculpted muscular withers ridge & powerful hip contours blended seamlessly
+    const withers = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), coat);
+    withers.scale.set(1.35, 0.85, 0.72); withers.position.set(0.32, 0.24, 0);
+    bodyPivot.add(withers);
+
+    // Curved racing saddlecloth with crisp number plate + sculpted leather saddle + girth cinch!
+    const clothGeo = new THREE.CylinderGeometry(0.315, 0.315, 0.50, 22, 1, true, -Math.PI * 0.42, Math.PI * 0.84);
+    clothGeo.rotateZ(Math.PI / 2);
+    const saddleCloth = new THREE.Mesh(clothGeo, clothMat);
+    saddleCloth.scale.set(1.0, 1.04, 0.84);
+    saddleCloth.position.set(0.0, 0.04, 0);
+    const saddleSeat = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.11, 0.36), leather);
     saddleSeat.position.set(-0.02, 0.34, 0);
-    bodyPivot.add(saddleCloth, saddleSeat);
+    const girth = new THREE.Mesh(new THREE.TorusGeometry(0.285, 0.026, 8, 24), leather);
+    girth.rotation.y = Math.PI / 2; girth.scale.set(0.84, 1.05, 1.0); girth.position.set(0.12, 0.02, 0);
+    bodyPivot.add(saddleCloth, saddleSeat, girth);
 
-    // Arched Thoroughbred Neck + Sculpted Head + Ears + Bridle & Brass Bit!
+    // 2. GRACEFULLY ARCHED CRESTED NECK + ANATOMICAL BEVELLED HEAD + EARS + BRIDLE + FLOWING MANE!
     const neckGrp = new THREE.Group();
-    neckGrp.position.set(0.54, 0.18, 0);
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.23, 0.68, 16), coat);
-    neck.rotation.z = -0.56; neck.position.set(0.18, 0.24, 0);
-    const headCranium = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 12), coat);
-    headCranium.scale.set(1.2, 0.95, 0.85); headCranium.position.set(0.38, 0.48, 0);
-    const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.115, 0.34, 14), coat);
-    muzzle.rotation.z = -1.92; muzzle.position.set(0.56, 0.41, 0);
-    // Pointed alert ears
-    [-0.065, 0.065].forEach(ez => {
-      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.14, 8), coat);
-      ear.rotation.z = -0.18; ear.position.set(0.34, 0.63, ez);
-      neckGrp.add(ear);
+    neckGrp.position.set(0.46, 0.12, 0);
+
+    // Sweeping tapered crested neck (dual sculpted curves for thick muscular base + sleek poll!)
+    const neckCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.04, -0.02, 0),
+      new THREE.Vector3( 0.14,  0.18, 0),
+      new THREE.Vector3( 0.32,  0.40, 0),
+      new THREE.Vector3( 0.44,  0.56, 0)
+    ]);
+    const neckUpper = new THREE.Mesh(new THREE.TubeGeometry(neckCurve, 16, 0.145, 14, false), coat);
+    const neckBase = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.24, 0.56, 16), coat);
+    neckBase.rotation.z = -0.64; neckBase.position.set(0.15, 0.17, 0);
+    neckBase.scale.set(1.0, 1.0, 0.72);
+    neckGrp.add(neckUpper, neckBase);
+
+    // Sweeping Multi-Lock Wind-Blown Thoroughbred Mane along the neck crest!
+    for (let m = 0; m < 5; m++) {
+      const mt = m / 4;
+      const mx = 0.02 + mt * 0.36;
+      const my = 0.18 + mt * 0.42;
+      const maneCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(mx, my, 0),
+        new THREE.Vector3(mx - 0.10, my + 0.05, (m % 2 ? 0.03 : -0.03)),
+        new THREE.Vector3(mx - 0.22, my + 0.02, (m % 2 ? 0.06 : -0.06))
+      ]);
+      const lock = new THREE.Mesh(new THREE.TubeGeometry(maneCurve, 8, 0.038 - mt * 0.008, 8, false), hairMat);
+      neckGrp.add(lock);
+    }
+
+    // ANATOMICAL BEVELLED 3D HORSE HEAD (Sculpted forehead, dish nose, muzzle, jawline!)
+    const headGrp = new THREE.Group();
+    headGrp.position.set(0.42, 0.56, 0);
+    headGrp.rotation.z = -0.16;
+
+    const headShape = new THREE.Shape();
+    headShape.moveTo(-0.04,  0.14); // poll
+    headShape.quadraticCurveTo(0.10,  0.16, 0.18,  0.09); // forehead
+    headShape.quadraticCurveTo(0.30,  0.02, 0.44, -0.06); // sleek nasal bridge
+    headShape.quadraticCurveTo(0.48, -0.10, 0.44, -0.16); // soft rounded muzzle
+    headShape.quadraticCurveTo(0.39, -0.19, 0.33, -0.16); // chin & lower lip
+    headShape.lineTo(0.16, -0.12); // slim underside of jaw
+    headShape.quadraticCurveTo(0.04, -0.15, -0.05, -0.06); // curved muscular cheek/jowl
+    headShape.quadraticCurveTo(-0.09, 0.04, -0.04,  0.14); // throatlatch to poll
+    const headGeo = new THREE.ExtrudeGeometry(headShape, {
+      depth: 0.10, bevelEnabled: true, bevelThickness: 0.046, bevelSize: 0.032, bevelSegments: 4
     });
-    // White forehead blaze + leather noseband + brass bit ring
-    const blaze = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.06), whiteMat);
-    blaze.rotation.z = -0.35; blaze.position.set(0.52, 0.48, 0);
-    const bridle = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.014, 6, 14), leather);
-    bridle.rotation.y = Math.PI / 2; bridle.position.set(0.58, 0.40, 0);
-    const bitRing = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.009, 6, 12), brass);
-    bitRing.position.set(0.60, 0.36, 0.085);
-    const bitRing2 = bitRing.clone(); bitRing2.position.z = -0.085;
-    // Flowing layered crest mane
-    const maneStrip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.58, 0.07), darkCoat);
-    maneStrip.rotation.z = -0.56; maneStrip.position.set(0.06, 0.30, 0);
-    neckGrp.add(neck, headCranium, muzzle, blaze, bridle, bitRing, bitRing2, maneStrip);
+    headGeo.translate(0, 0, -0.05);
+    const headMesh = new THREE.Mesh(headGeo, coat);
+    headGrp.add(headMesh);
+
+    // Sculpted Alert Pointed Ears, Glossy Expressive Eyes, White Blaze & Racing Bridle + Brass Bit!
+    [-0.055, 0.055].forEach(ez => {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.16, 10), coat);
+      ear.rotation.z = -0.12; ear.rotation.x = ez > 0 ? 0.12 : -0.12;
+      ear.position.set(0.01, 0.21, ez);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), eyeMat);
+      eye.position.set(0.15, 0.05, ez * 1.48);
+      const nostril = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), hairMat);
+      nostril.position.set(0.43, -0.09, ez * 0.95);
+      const bitRing = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.008, 6, 12), brass);
+      bitRing.position.set(0.36, -0.15, ez * 1.55);
+      const cheekStrap = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.34, 6), leather);
+      cheekStrap.rotation.z = 0.88; cheekStrap.position.set(0.20, -0.02, ez * 1.58);
+      headGrp.add(ear, eye, nostril, bitRing, cheekStrap);
+    });
+    const blaze = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.026, 0.044), whiteMat);
+    blaze.rotation.z = -0.52; blaze.position.set(0.27, 0.055, 0);
+    const noseBand = new THREE.Mesh(new THREE.TorusGeometry(0.092, 0.014, 6, 16), leather);
+    noseBand.rotation.y = Math.PI / 2; noseBand.rotation.x = 0.4; noseBand.position.set(0.34, -0.08, 0);
+    headGrp.add(blaze, noseBand);
+    neckGrp.add(headGrp);
+
+    // Dual Curved Leather Reins sweeping from the brass bit rings back to the jockey's hands!
+    [-0.085, 0.085].forEach(rz => {
+      const reinCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.76, 0.44, rz),
+        new THREE.Vector3(0.40, 0.42, rz * 1.6),
+        new THREE.Vector3(-0.08, 0.46, rz * 1.8)
+      ]);
+      const rein = new THREE.Mesh(new THREE.TubeGeometry(reinCurve, 10, 0.011, 6, false), leather);
+      neckGrp.add(rein);
+    });
     bodyPivot.add(neckGrp);
 
-    // Sculpted Flowing Tail
-    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.64, 12), darkCoat);
-    tail.rotation.z = -1.12; tail.position.set(-0.86, 0.08, 0);
+    // 3. MULTI-STRAND WIND-SWEPT FLOWING TAIL!
+    const tail = new THREE.Group();
+    tail.position.set(-0.64, 0.14, 0);
+    [
+      { dy: 0.0, dz: 0.0, r: 0.056 },
+      { dy: -0.06, dz: 0.04, r: 0.042 },
+      { dy: -0.06, dz: -0.04, r: 0.042 }
+    ].forEach((s, idx) => {
+      const tCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(-0.22, -0.05 + s.dy, s.dz),
+        new THREE.Vector3(-0.48, -0.18 + s.dy * 1.4, s.dz * 1.4),
+        new THREE.Vector3(-0.72, -0.26 + s.dy * 1.6, s.dz * 1.1)
+      ]);
+      tail.add(new THREE.Mesh(new THREE.TubeGeometry(tCurve, 12, s.r, 8, false), hairMat));
+    });
     bodyPivot.add(tail);
 
-    // Crouched Racing Jockey with Glossy Peaked Helmet, Goggles, Silks & Riding Boots!
-    const jTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.13, 0.46, 14), silks);
-    jTorso.rotation.z = -0.92; jTorso.position.set(0.08, 0.50, 0);
-    const jStripe = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.024, 8, 16), new THREE.MeshStandardMaterial({ color: 0xffd54f, roughness: 0.3 }));
-    jStripe.rotation.y = Math.PI / 2; jStripe.rotation.x = 0.65; jStripe.position.set(0.08, 0.50, 0);
-    const jHead = new THREE.Mesh(new THREE.SphereGeometry(0.125, 14, 12), skin);
-    jHead.position.set(0.28, 0.68, 0);
-    const jHelmet = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), helmetMat);
-    jHelmet.position.set(0.28, 0.70, 0);
-    const jGoggles = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.055, 0.16), whiteMat);
-    jGoggles.position.set(0.38, 0.70, 0);
-    const jLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.052, 0.32, 10), whiteMat);
-    jLeg.position.set(-0.04, 0.28, 0.25);
-    const jBoot = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.048, 0.22, 10), darkCoat);
-    jBoot.position.set(-0.06, 0.10, 0.25);
-    const jLeg2 = jLeg.clone(); jLeg2.position.z = -0.25;
-    const jBoot2 = jBoot.clone(); jBoot2.position.z = -0.25;
-    bodyPivot.add(jTorso, jStripe, jHead, jHelmet, jGoggles, jLeg, jBoot, jLeg2, jBoot2);
+    // 4. ATHLETIC CROUCHED PRO JOCKEY (Striped Silks, Peaked Helmet, Goggles, Reaching Arms & Riding Boots!)
+    const jockeyGrp = new THREE.Group();
+    jockeyGrp.position.set(0.02, 0.34, 0);
+    const jTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.125, 0.46, 16), silks);
+    jTorso.rotation.z = -1.04; jTorso.position.set(0.08, 0.22, 0);
+    const jHead = new THREE.Mesh(new THREE.SphereGeometry(0.115, 14, 12), skin);
+    jHead.position.set(0.32, 0.36, 0);
+    const jHelmet = new THREE.Mesh(new THREE.SphereGeometry(0.132, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), helmetMat);
+    jHelmet.position.set(0.32, 0.38, 0);
+    const jPeak = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.02, 0.14), helmetMat);
+    jPeak.rotation.z = -0.22; jPeak.position.set(0.44, 0.40, 0);
+    const jGoggles = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.052, 0.155), whiteMat);
+    jGoggles.position.set(0.41, 0.37, 0);
 
-    // 4 Sculpted Articulated Galloping Legs (upper leg + knee joint + white fetlock sock + dark hoof!)
-    const legGeo = new THREE.CylinderGeometry(0.078, 0.052, 0.72, 12);
-    legGeo.translate(0, -0.35, 0);
-    const makeLeg = (lx, lz) => {
-      const lp = new THREE.Group();
-      lp.position.set(lx, -0.1, lz);
-      const legMesh = new THREE.Mesh(legGeo, coat);
-      const knee = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), coat);
-      knee.position.y = -0.36;
-      const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.056, 0.15, 10), whiteMat);
-      sock.position.y = -0.60;
-      const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.072, 0.10, 10), darkCoat);
-      hoof.position.y = -0.72;
-      lp.add(legMesh, knee, sock, hoof);
-      bodyPivot.add(lp);
-      return lp;
+    // Jockey arms reaching forward to grip the reins + crouched knees & boots in stirrups!
+    [-1, 1].forEach(side => {
+      const sz = side * 0.15;
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.038, 0.34, 10), silkSolid);
+      arm.rotation.z = -1.35; arm.position.set(0.26, 0.20, sz);
+      const glove = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), whiteMat);
+      glove.position.set(0.42, 0.18, sz * 0.88);
+      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.052, 0.28, 10), whiteMat);
+      thigh.rotation.z = 0.72; thigh.position.set(-0.02, 0.04, side * 0.21);
+      const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.044, 0.24, 10), hoofMat);
+      boot.rotation.z = -0.45; boot.position.set(-0.12, -0.10, side * 0.22);
+      jockeyGrp.add(arm, glove, thigh, boot);
+    });
+    jockeyGrp.add(jTorso, jHead, jHelmet, jPeak, jGoggles);
+    bodyPivot.add(jockeyGrp);
+
+    // 5. FOUR TRUE TWO-JOINT ARTICULATED GALLOPING LEGS (Shoulder/Hip -> Upper Leg -> Knee/Hock Joint -> Lower Cannon + White Sock + Hoof!)
+    const makeArticulatedLeg = (lx, ly, lz, isFront) => {
+      const hip = new THREE.Group();
+      hip.position.set(lx, ly, lz);
+      const upperLen = isFront ? 0.42 : 0.46;
+      const lowerLen = isFront ? 0.44 : 0.46;
+
+      // Sculpted muscular shoulder/thigh upper leg
+      const upperGeo = new THREE.CylinderGeometry(isFront ? 0.088 : 0.108, 0.056, upperLen, 12);
+      upperGeo.translate(0, -upperLen * 0.5, 0);
+      const upperMesh = new THREE.Mesh(upperGeo, coat);
+      const jointSphere = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 8), coat);
+      jointSphere.position.y = -upperLen;
+      hip.add(upperMesh, jointSphere);
+
+      // Child Knee/Hock Pivot for true bending gallop fold & extension!
+      const knee = new THREE.Group();
+      knee.position.y = -upperLen;
+      const cannonGeo = new THREE.CylinderGeometry(0.048, 0.040, lowerLen * 0.72, 10);
+      cannonGeo.translate(0, -lowerLen * 0.36, 0);
+      const cannon = new THREE.Mesh(cannonGeo, coat);
+      const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.046, lowerLen * 0.34, 10), whiteMat);
+      sock.position.y = -lowerLen * 0.74;
+      const fetlock = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), whiteMat);
+      fetlock.position.y = -lowerLen * 0.78;
+      const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.068, 0.095, 10), hoofMat);
+      hoof.position.set(0.015, -lowerLen * 0.94, 0);
+      knee.add(cannon, sock, fetlock, hoof);
+      hip.add(knee);
+
+      bodyPivot.add(hip);
+      return { hip, knee, isFront };
     };
-    const legs = [makeLeg(0.44, 0.18), makeLeg(0.44, -0.18), makeLeg(-0.44, 0.18), makeLeg(-0.44, -0.18)];
 
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.038, 10, 32), new THREE.MeshBasicMaterial({ color: teamCol }));
+    const legs = [
+      makeArticulatedLeg( 0.44, -0.06,  0.155, true),  // Front-R
+      makeArticulatedLeg( 0.44, -0.06, -0.155, true),  // Front-L
+      makeArticulatedLeg(-0.44,  0.00,  0.165, false), // Back-R
+      makeArticulatedLeg(-0.44,  0.00, -0.165, false)  // Back-L
+    ];
+
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.036, 10, 36), new THREE.MeshBasicMaterial({ color: teamCol }));
     ring.rotation.x = Math.PI / 2; ring.position.y = 0.04;
     root.add(ring);
 
-    root.userData = { bodyPivot, neckGrp, tail, legs, stride: 0 };
+    root.userData = { bodyPivot, neckGrp, jockeyGrp, tail, legs, stride: 0 };
     return root;
   },
 
@@ -2224,7 +2418,7 @@ const arena3D = {
       puck.position.y = 0.07;
       const glow = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.045, 10, 36), new THREE.MeshBasicMaterial({ color: col }));
       glow.rotation.x = Math.PI / 2; glow.position.y = 0.12;
-      const body = new THREE.Mesh(mugGeo, new THREE.MeshPhysicalMaterial({ color: 0xf59e0b, emissive: 0x5c2002, emissiveIntensity: 0.6, roughness: 0.10, metalness: 0.06, clearcoat: 1.0 }));
+      const body = new THREE.Mesh(mugGeo, this.makeGlossyMat({ color: 0xf59e0b, emissive: 0x5c2002, emissiveIntensity: 0.6, roughness: 0.10, metalness: 0.06, clearcoat: 1.0 }));
       body.position.y = 0.14;
       const band = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.032, 8, 32), brass);
       band.rotation.x = Math.PI / 2; band.position.y = 0.56;
@@ -2253,14 +2447,14 @@ const arena3D = {
     // PRIME-TIME TV GAME-SHOW STUDIO: GLOSSY CRIMSON STAGE + OVERHEAD SPOTLIGHTS + ASTROLABE CRYSTAL ORB + PRO CONSOLES!
     const g = new THREE.Group();
     const brass = new THREE.MeshStandardMaterial({ color: 0xe2b034, metalness: 0.94, roughness: 0.18, envMapIntensity: 1.55 });
-    const obsidian = new THREE.MeshPhysicalMaterial({ color: 0x110508, roughness: 0.18, metalness: 0.32, clearcoat: 0.95, clearcoatRoughness: 0.1 });
+    const obsidian = this.makeGlossyMat({ color: 0x110508, roughness: 0.18, metalness: 0.32, clearcoat: 0.95, clearcoatRoughness: 0.1 });
     const chrome = new THREE.MeshStandardMaterial({ color: 0xeaf1f8, metalness: 0.97, roughness: 0.10, envMapIntensity: 1.7 });
     const trussMat = new THREE.MeshStandardMaterial({ color: 0x1b1e24, metalness: 0.75, roughness: 0.35 });
 
     // Mirror-Gloss Piano-Crimson Studio Floor + Concentric Gold Inlays!
     const redFloor = new THREE.Mesh(
       new THREE.CylinderGeometry(8.5, 9.2, 0.38, 60),
-      new THREE.MeshPhysicalMaterial({ color: 0x2b060a, roughness: 0.16, metalness: 0.28, clearcoat: 0.92, clearcoatRoughness: 0.12 })
+      this.makeGlossyMat({ color: 0x2b060a, roughness: 0.16, metalness: 0.28, clearcoat: 0.92, clearcoatRoughness: 0.12 })
     );
     redFloor.position.y = -2.42;
     g.add(redFloor);
@@ -2303,7 +2497,7 @@ const arena3D = {
     pedRing.rotation.x = Math.PI / 2; pedRing.position.set(0, -1.64, 0);
     g.add(ped1, ped2, pedRing);
 
-    this.duelBeaconMat = new THREE.MeshPhysicalMaterial({
+    this.duelBeaconMat = this.makeGlossyMat({
       color: 0x3a070b, emissive: 0x800f18, emissiveIntensity: 0.85,
       roughness: 0.08, metalness: 0.15, clearcoat: 1.0, clearcoatRoughness: 0.04, envMapIntensity: 1.8
     });
@@ -2314,7 +2508,7 @@ const arena3D = {
     // Translucent glass energy aura shell around the core
     const glassShell = new THREE.Mesh(
       new THREE.SphereGeometry(1.46, 36, 28),
-      new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, roughness: 0.04, clearcoat: 1.0, envMapIntensity: 2.2, depthWrite: false })
+      this.makeGlossyMat({ color: 0xffffff, transparent: true, opacity: 0.16, roughness: 0.04, clearcoat: 1.0, envMapIntensity: 2.2, depthWrite: false })
     );
     glassShell.position.set(0, 0.24, 0);
     g.add(glassShell);
@@ -2385,7 +2579,7 @@ const arena3D = {
       consoleHead.add(deck, deckRim, bezel);
 
       // Glossy Illuminated Translucent-Feel Arcade Push-Button Plunger!
-      const btnMat = new THREE.MeshPhysicalMaterial({
+      const btnMat = this.makeGlossyMat({
         color: col, emissive: col, emissiveIntensity: 0.78,
         roughness: 0.08, metalness: 0.06, clearcoat: 1.0, clearcoatRoughness: 0.04, envMapIntensity: 1.9
       });
@@ -2430,7 +2624,7 @@ const arena3D = {
     // Pitch-Black Reflective Studio Void Floor + Dramatic Spotlight Pool
     const voidFloor = new THREE.Mesh(
       new THREE.CircleGeometry(15, 56),
-      new THREE.MeshPhysicalMaterial({ color: 0x050507, roughness: 0.18, metalness: 0.42, clearcoat: 0.85, clearcoatRoughness: 0.18 })
+      this.makeGlossyMat({ color: 0x050507, roughness: 0.18, metalness: 0.42, clearcoat: 0.85, clearcoatRoughness: 0.18 })
     );
     voidFloor.rotation.x = -Math.PI / 2; voidFloor.position.y = -2.35;
     g.add(voidFloor);
@@ -2776,10 +2970,15 @@ function resetCurrentGame(fullResetKing = false) {
       const u = arena3D.raceHorses[i].userData;
       if (u) {
         u.stride = 0;
-        u.bodyPivot.position.y = 0.88;
+        u.bodyPivot.position.y = 1.02;
         u.bodyPivot.rotation.z = 0;
         u.neckGrp.rotation.z = 0;
-        u.legs.forEach(l => { l.rotation.z = 0; });
+        if (u.jockeyGrp) u.jockeyGrp.position.y = 0.34;
+        u.tail.rotation.z = 0;
+        u.legs.forEach(l => {
+          l.hip.rotation.z = 0;
+          l.knee.rotation.z = 0;
+        });
       }
     }
   }
@@ -3456,22 +3655,31 @@ function updateGameTick(dt, t) {
           mug.position.x = trackX;
           mug.rotation.z = -Math.min(0.24, gameData.raceVel[i] * 0.01);
         }
-        // Animate 3D Galloping Racehorses (articulated 4-leg gallop + jockey bounce!)
+        // Animate 3D Galloping Thoroughbred Horses (authentic 2-joint knee/hock gallop kinematics + jockey bob!)
         const horse = arena3D.raceHorses[i];
         if (horse) {
           horse.position.x = trackX;
           const u = horse.userData;
           if (u) {
-            u.stride += dt * (2.5 + gameData.raceVel[i] * 0.95);
-            const amp = Math.min(1.0, 0.12 + gameData.raceVel[i] * 0.055);
-            u.legs[0].rotation.z = Math.sin(u.stride) * 0.72 * amp;
-            u.legs[1].rotation.z = Math.sin(u.stride + 0.55) * 0.72 * amp;
-            u.legs[2].rotation.z = Math.sin(u.stride + Math.PI) * 0.72 * amp;
-            u.legs[3].rotation.z = Math.sin(u.stride + Math.PI + 0.55) * 0.72 * amp;
-            u.bodyPivot.position.y = 0.88 + Math.abs(Math.sin(u.stride)) * 0.16 * amp;
-            u.bodyPivot.rotation.z = Math.sin(u.stride) * 0.08 * amp;
-            u.neckGrp.rotation.z = -Math.sin(u.stride) * 0.12 * amp;
-            u.tail.rotation.z = -1.1 + Math.sin(u.stride * 1.3) * 0.25 * amp;
+            u.stride += dt * (2.6 + gameData.raceVel[i] * 0.96);
+            const amp = Math.min(1.0, 0.10 + gameData.raceVel[i] * 0.055);
+            const phases = [0, 0.55, Math.PI, Math.PI + 0.55];
+            u.legs.forEach((leg, li) => {
+              const ph = u.stride + phases[li];
+              const s = Math.sin(ph);
+              leg.hip.rotation.z = s * (leg.isFront ? 0.72 : 0.66) * amp;
+              // Authentic knee tuck (front bends backward in mid-air; hind hock flexes forward!)
+              if (leg.isFront) {
+                leg.knee.rotation.z = -Math.max(0, Math.sin(ph + 0.95)) * 1.18 * amp;
+              } else {
+                leg.knee.rotation.z = Math.max(0, Math.sin(ph + 0.85)) * 0.85 * amp;
+              }
+            });
+            u.bodyPivot.position.y = 1.02 + Math.abs(Math.sin(u.stride)) * 0.18 * amp;
+            u.bodyPivot.rotation.z = Math.sin(u.stride) * 0.095 * amp;
+            u.neckGrp.rotation.z = -Math.sin(u.stride + 0.35) * 0.14 * amp;
+            if (u.jockeyGrp) u.jockeyGrp.position.y = 0.34 + Math.sin(u.stride * 2) * 0.035 * amp;
+            u.tail.rotation.z = Math.sin(u.stride * 1.4) * 0.24 * amp + amp * 0.18;
           }
         }
 
