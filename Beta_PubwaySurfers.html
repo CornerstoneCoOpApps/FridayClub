@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pubway Surfers — Private Beta (The Gate Inn)</title>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+* { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+html, body {
+  margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden;
+  background: #140507; color: #fff; font-family: 'Oswald', sans-serif;
+  touch-action: none;
+}
+#viewport { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+
+.hud-top {
+  position: fixed; top: 14px; left: 18px; right: 18px; z-index: 20;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+  pointer-events: none;
+}
+.hud-top > * { pointer-events: auto; }
+.beta-badge {
+  justify-self: start; display: flex; align-items: center; gap: 8px;
+  background: rgba(16, 4, 8, 0.9); border: 1.5px solid rgba(255, 213, 79, 0.55);
+  border-radius: 30px; padding: 6px 14px; font-size: 0.86rem; letter-spacing: 1.5px; color: #ffe082;
+}
+.beta-dot { width: 9px; height: 9px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 10px #4ade80; }
+
+.score-bar {
+  justify-self: center; display: flex; align-items: center; gap: 16px;
+  background: linear-gradient(180deg, rgba(64, 10, 16, 0.94), rgba(20, 4, 6, 0.96));
+  border: 2px solid #ffd54f; border-radius: 18px; padding: 7px 24px;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.75);
+}
+.sc-item { text-align: center; }
+.sc-val { font-family: 'Luckiest Guy', cursive; font-size: 1.6rem; color: #ffd54f; line-height: 1; }
+.sc-lbl { font-size: 0.68rem; letter-spacing: 1.4px; color: rgba(255,255,255,0.72); }
+
+.nav-back {
+  justify-self: end; text-decoration: none; background: rgba(16, 4, 8, 0.88);
+  border: 1.5px solid rgba(255,255,255,0.28); color: #fff;
+  padding: 6px 14px; border-radius: 30px; font-size: 0.82rem; letter-spacing: 1.3px;
+}
+.nav-back:hover { border-color: #ffd54f; color: #ffd54f; }
+
+/* ON-SCREEN TOUCH / CLICK CONTROLS */
+.touch-dock {
+  position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 20;
+  display: flex; gap: 10px;
+}
+.ctrl-btn {
+  background: rgba(16, 4, 8, 0.88); border: 2px solid rgba(255, 213, 79, 0.55);
+  color: #ffe082; font-family: 'Oswald', sans-serif; font-weight: 700;
+  font-size: 1rem; letter-spacing: 1.2px; padding: 10px 18px; border-radius: 14px;
+  cursor: pointer; min-width: 78px;
+}
+.ctrl-btn:active { background: #ffd54f; color: #160902; transform: scale(0.95); }
+
+#overlay {
+  position: fixed; inset: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 45%, rgba(36, 8, 12, 0.64), rgba(6, 2, 4, 0.90));
+}
+#overlay.hidden { display: none; }
+.modal-box {
+  width: min(540px, 92vw); text-align: center;
+  background: linear-gradient(165deg, rgba(46, 8, 14, 0.97), rgba(14, 3, 6, 0.98));
+  border: 3px solid #ffd54f; border-radius: 26px; padding: 26px 30px;
+  box-shadow: 0 28px 70px rgba(0,0,0,0.92), 0 0 55px rgba(255,213,79,0.22);
+}
+.title-big {
+  font-family: 'Luckiest Guy', cursive; font-size: clamp(2.3rem, 5vw, 3.5rem);
+  color: #ffd54f; margin: 0; letter-spacing: 3px; line-height: 1;
+  text-shadow: 0 4px 0 #7a1018, 0 8px 20px rgba(0,0,0,0.85);
+}
+.story { margin: 12px 0 18px; font-size: 1.02rem; line-height: 1.45; color: rgba(255,255,255,0.9); }
+.cta-btn {
+  font-family: 'Luckiest Guy', cursive; font-size: 1.65rem; letter-spacing: 2.5px;
+  padding: 13px 40px; border-radius: 99px; border: 3px solid #fff8dc;
+  background: linear-gradient(180deg, #2ecc71, #15803d); color: #fff; cursor: pointer;
+  box-shadow: 0 6px 0 #0c4a24, 0 14px 30px rgba(0,0,0,0.65);
+}
+.cta-btn:active { transform: translateY(4px); }
+.hint { margin-top: 14px; font-size: 0.82rem; letter-spacing: 1.4px; color: rgba(255,235,175,0.82); }
+</style>
+</head>
+<body>
+<div id="viewport"></div>
+
+<div class="hud-top">
+  <div class="beta-badge"><span class="beta-dot"></span> PRIVATE BETA • PUBWAY SURFERS</div>
+  <div class="score-bar">
+    <div class="sc-item"><div class="sc-val" id="hud-score">0</div><div class="sc-lbl">SCORE</div></div>
+    <div class="sc-item"><div class="sc-val" id="hud-pints">🍺 0</div><div class="sc-lbl">PINTS</div></div>
+    <div class="sc-item"><div class="sc-val" id="hud-mult">×1</div><div class="sc-lbl">HAPPY HOUR</div></div>
+    <div class="sc-item"><div class="sc-val" id="hud-best">0</div><div class="sc-lbl">BEST</div></div>
+  </div>
+  <a class="nav-back" href="HeadToHead.html">← BACK TO H2H</a>
+</div>
+
+<div class="touch-dock">
+  <button class="ctrl-btn" onpointerdown="moveLane(-1)">◀ LEFT</button>
+  <button class="ctrl-btn" onpointerdown="doJump()">▲ JUMP</button>
+  <button class="ctrl-btn" onpointerdown="doSlide()">▼ DUCK</button>
+  <button class="ctrl-btn" onpointerdown="moveLane(1)">RIGHT ▶</button>
+</div>
+
+<div id="overlay">
+  <div class="modal-box">
+    <h1 class="title-big" id="ov-title">🏃 PUBWAY SURFERS</h1>
+    <p class="story" id="ov-story">
+      <b>LAST ORDERS BELL HAS RUNG!</b><br>
+      Sprint down the 3-lane <b>Gate Inn</b> pub corridor! Dodge stacked <b>Beer Kegs</b>, leap over <b>Wet Floor Signs</b>, slide under <b>Low Pub Beams</b>, and grab spinning <b>Golden Pints</b> to boost your Happy Hour multiplier!
+    </p>
+    <button class="cta-btn" id="ov-btn" onclick="startGame()">🍺 DASH TO THE BAR!</button>
+    <div class="hint">ARROWS / WASD / SWIPE / ON-SCREEN BUTTONS</div>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// PUBWAY SURFERS: PRIVATE BETA — 3D PUB 3-LANE RUNNER (60FPS TURBO-PHONG!)
+// ==========================================
+let audioCtx = null;
+const bgMusic = new Audio('assets/audio/happy-game-show.mp3');
+bgMusic.loop = true; bgMusic.volume = 0.25;
+const sfxSad = new Audio('assets/audio/sad.mp3');
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playTone(f, d = 0.1, t = 'triangle', v = 0.11, ef = null) {
+  try {
+    initAudio();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain(), now = audioCtx.currentTime;
+    o.type = t; o.frequency.setValueAtTime(f, now);
+    if (ef) o.frequency.exponentialRampToValueAtTime(ef, now + d);
+    g.gain.setValueAtTime(v, now); g.gain.exponentialRampToValueAtTime(0.001, now + d);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(now); o.stop(now + d + 0.02);
+  } catch (_) {}
+}
+
+// 3D Scene Setup
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x160507, 0.024);
+const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 90);
+camera.position.set(0, 3.6, 7.6);
+camera.lookAt(0, 1.1, -12);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: false });
+renderer.setPixelRatio(window.innerWidth >= 1280 ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.15));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.90;
+renderer.outputEncoding = THREE.sRGBEncoding;
+document.getElementById('viewport').appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffecc2, 0x26080b, 0.78));
+const keyL = new THREE.DirectionalLight(0xffe2a8, 0.95);
+keyL.position.set(4, 10, 8);
+scene.add(keyL);
+
+// Procedural Oak Floor Planks Texture
+function makeOakFloorTex() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 512;
+  const ctx = c.getContext('2d');
+  for (let i = 0; i < 6; i++) {
+    const x = i * (256 / 6);
+    ctx.fillStyle = i % 2 === 0 ? '#5c3317' : '#4a2710';
+    ctx.fillRect(x, 0, 256 / 6, 512);
+    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(x, 0, 2, 512);
+  }
+  // Lane divider brass stripes
+  ctx.fillStyle = 'rgba(255,213,79,0.55)';
+  ctx.fillRect(84, 0, 4, 512); ctx.fillRect(168, 0, 4, 512);
+  const t = new THREE.CanvasTexture(c);
+  t.encoding = THREE.sRGBEncoding;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(1, 14);
+  return t;
+}
+
+const floorTex = makeOakFloorTex();
+const floorMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(9.6, 110),
+  new THREE.MeshPhongMaterial({ map: floorTex, specular: 0x442211, shininess: 35 })
+);
+floorMesh.rotation.x = -Math.PI / 2; floorMesh.position.set(0, 0, -44);
+scene.add(floorMesh);
+
+// Pub Corridor Walls + Repeating Oak Pillars & Warm Wall Sconces!
+const wallMat = new THREE.MeshPhongMaterial({ color: 0x3b0b10, specular: 0x22080a, shininess: 22 });
+const timberMat = new THREE.MeshPhongMaterial({ color: 0x2a140a, specular: 0x4a2414, shininess: 30 });
+const brassMat = new THREE.MeshPhongMaterial({ color: 0xd49c24, specular: 0xffe49e, shininess: 90 });
+const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffe49e });
+
+[-4.9, 4.9].forEach(wx => {
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 7.5, 110), wallMat);
+  wall.position.set(wx, 3.6, -44);
+  scene.add(wall);
+});
+
+const arches = [];
+for (let z = 4; z > -86; z -= 9) {
+  const grp = new THREE.Group();
+  grp.position.z = z;
+  [-4.65, 4.65].forEach(px => {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.45, 7.2, 0.45), timberMat);
+    post.position.set(px, 3.6, 0);
+    const sconce = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), bulbMat);
+    sconce.position.set(px > 0 ? px - 0.35 : px + 0.35, 3.4, 0);
+    grp.add(post, sconce);
+  });
+  const topBeam = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.55, 0.55), timberMat);
+  topBeam.position.set(0, 6.8, 0);
+  grp.add(topBeam);
+  scene.add(grp);
+  arches.push(grp);
+}
+
+// 3D RUNNER CHARACTER (Starring Mark's real portrait badge!)
+const runner = new THREE.Group();
+const runnerMat = new THREE.MeshPhongMaterial({ color: 0xd92638, specular: 0xffb3ba, shininess: 65 });
+const jeansMat = new THREE.MeshPhongMaterial({ color: 0x1d4ed8, shininess: 25 });
+const rTorso = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.92, 0.46), runnerMat);
+rTorso.position.y = 1.26;
+const rHead = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 14), new THREE.MeshPhongMaterial({ color: 0xf5cba7, shininess: 35 }));
+rHead.position.y = 2.04;
+// Mark portrait medallion on back & front so crowd sees Mark dashing!
+const markLoader = new THREE.TextureLoader();
+const markTex = markLoader.load('assets/faces/mark.png');
+markTex.encoding = THREE.sRGBEncoding;
+const badgeBack = new THREE.Mesh(new THREE.CircleGeometry(0.36, 20), new THREE.MeshBasicMaterial({ map: markTex }));
+badgeBack.position.set(0, 2.04, 0.39);
+const rLegL = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.82, 10), jeansMat);
+rLegL.position.set(-0.20, 0.42, 0);
+const rLegR = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.82, 10), jeansMat);
+rLegR.position.set(0.20, 0.42, 0);
+runner.add(rTorso, rHead, badgeBack, rLegL, rLegR);
+runner.position.set(0, 0, 1.5);
+scene.add(runner);
+
+// Obstacle & Collectible Builders
+const LANES = [-2.55, 0, 2.55];
+const kegMat = new THREE.MeshPhongMaterial({ color: 0x94a3b8, specular: 0xffffff, shininess: 110 });
+const signMat = new THREE.MeshPhongMaterial({ color: 0xfacc15, specular: 0xffffff, shininess: 70 });
+const pintGlassMat = new THREE.MeshPhongMaterial({ color: 0xd97706, emissive: 0x3d1400, specular: 0xffe49e, shininess: 95 });
+const foamMat = new THREE.MeshPhongMaterial({ color: 0xfffdf5, shininess: 20 });
+
+function makeObstacle(laneIdx, kind) {
+  const g = new THREE.Group();
+  g.position.set(LANES[laneIdx], 0, -78);
+  if (kind === 'keg') {
+    // Tall double-stacked silver beer kegs -> DODGE LEFT/RIGHT!
+    [0.55, 1.62].forEach(y => {
+      const k = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 1.02, 18), kegMat);
+      k.position.y = y;
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.63, 0.05, 8, 20), brassMat);
+      ring.rotation.x = Math.PI / 2; ring.position.y = y;
+      g.add(k, ring);
+    });
+  } else if (kind === 'wetfloor') {
+    // Low yellow "WET FLOOR" A-Frame sign -> JUMP OVER!
+    const a1 = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.95, 0.14), signMat);
+    a1.position.set(0, 0.46, 0.18); a1.rotation.x = -0.25;
+    const a2 = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.95, 0.14), signMat);
+    a2.position.set(0, 0.46, -0.18); a2.rotation.x = 0.25;
+    g.add(a1, a2);
+  } else {
+    // Low Hanging Overhead Pub Beam -> DUCK / SLIDE UNDER!
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.65, 0.55), timberMat);
+    beam.position.y = 1.95;
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), bulbMat);
+    lamp.position.y = 1.52;
+    [-1.08, 1.08].forEach(sx => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.2, 8), brassMat);
+      leg.position.set(sx, 1.1, 0);
+      g.add(leg);
+    });
+    g.add(beam, lamp);
+  }
+  scene.add(g);
+  return { mesh: g, lane: laneIdx, kind };
+}
+
+function makePintCoin(laneIdx, zPos, yPos = 0.95) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.72, 16), pintGlassMat);
+  const foam = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), foamMat);
+  foam.scale.y = 0.45; foam.position.y = 0.35;
+  g.add(body, foam);
+  g.position.set(LANES[laneIdx], yPos, zPos);
+  scene.add(g);
+  return { mesh: g, lane: laneIdx };
+}
+
+// Game State
+let state = 'menu'; // 'menu' | 'play' | 'over'
+let curLane = 1, targetX = 0, yPos = 0, vy = 0, slideTimer = 0;
+let speed = 22, score = 0, pints = 0, mult = 1, best = parseInt(localStorage.getItem('pubway_best') || '0', 10);
+let obstacles = [], coins = [], spawnTimer = 0, runPhase = 0;
+document.getElementById('hud-best').innerText = best;
+
+function clearWorld() {
+  obstacles.forEach(o => scene.remove(o.mesh));
+  coins.forEach(c => scene.remove(c.mesh));
+  obstacles = []; coins = [];
+}
+
+function startGame() {
+  initAudio();
+  clearWorld();
+  state = 'play';
+  curLane = 1; targetX = 0; yPos = 0; vy = 0; slideTimer = 0;
+  speed = 22; score = 0; pints = 0; mult = 1; spawnTimer = 0.9;
+  runner.position.set(0, 0, 1.5);
+  document.getElementById('overlay').classList.add('hidden');
+  try { bgMusic.currentTime = 0; bgMusic.play().catch(() => {}); } catch (_) {}
+}
+
+function gameOver(reason) {
+  state = 'over';
+  bgMusic.pause();
+  try { sfxSad.currentTime = 0; sfxSad.volume = 0.55; sfxSad.play().catch(() => {}); } catch (_) {}
+  if (Math.floor(score) > best) {
+    best = Math.floor(score);
+    localStorage.setItem('pubway_best', String(best));
+    document.getElementById('hud-best').innerText = best;
+  }
+  document.getElementById('ov-title').innerText = '💥 BARRED!!';
+  document.getElementById('ov-story').innerHTML = `<b>${reason}</b><br>Score: <b>${Math.floor(score)}</b> • Pints Grabbed: <b>🍺 ${pints}</b>`;
+  document.getElementById('ov-btn').innerText = '🏃 RUN AGAIN!';
+  document.getElementById('overlay').classList.remove('hidden');
+}
+
+function moveLane(dir) {
+  if (state !== 'play') return;
+  const next = Math.max(0, Math.min(2, curLane + dir));
+  if (next !== curLane) {
+    curLane = next; targetX = LANES[curLane];
+    playTone(dir < 0 ? 440 : 540, 0.07, 'triangle', 0.09);
+  }
+}
+function doJump() {
+  if (state !== 'play') return;
+  if (yPos <= 0.05) {
+    vy = 13.8; slideTimer = 0;
+    playTone(340, 0.12, 'triangle', 0.12, 680);
+  }
+}
+function doSlide() {
+  if (state !== 'play') return;
+  slideTimer = 0.65;
+  if (yPos > 0.1) vy = -16;
+  playTone(280, 0.10, 'sine', 0.10, 140);
+}
+
+window.addEventListener('keydown', e => {
+  if (e.code === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLane(-1);
+  else if (e.code === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveLane(1);
+  else if (e.code === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.code === 'Space') {
+    e.preventDefault();
+    if (state === 'play') doJump(); else startGame();
+  }
+  else if (e.code === 'ArrowDown' || e.key === 's' || e.key === 'S') doSlide();
+});
+
+// Touch swipe support
+let tStartX = 0, tStartY = 0;
+window.addEventListener('touchstart', e => { tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY; }, { passive: true });
+window.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tStartX;
+  const dy = e.changedTouches[0].clientY - tStartY;
+  if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 30) moveLane(dx > 0 ? 1 : -1);
+  else if (Math.abs(dy) > 30) { if (dy < 0) doJump(); else doSlide(); }
+}, { passive: true });
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.04, clock.getDelta());
+
+  if (state === 'play') {
+    speed = Math.min(42, speed + dt * 0.45);
+    score += dt * speed * mult * 0.55;
+    floorTex.offset.y += dt * speed * 0.14;
+
+    // Scroll corridor arches endlessly
+    arches.forEach(a => {
+      a.position.z += speed * dt;
+      if (a.position.z > 10) a.position.z -= 90;
+    });
+
+    // Runner movement, jump & duck-slide
+    runner.position.x += (targetX - runner.position.x) * Math.min(1, dt * 14);
+    runner.rotation.z = (runner.position.x - targetX) * 0.12;
+    vy -= 36 * dt;
+    yPos = Math.max(0, yPos + vy * dt);
+    runner.position.y = yPos;
+    if (slideTimer > 0) slideTimer = Math.max(0, slideTimer - dt);
+    const targetScaleY = slideTimer > 0 ? 0.52 : 1.0;
+    runner.scale.y += (targetScaleY - runner.scale.y) * Math.min(1, dt * 16);
+
+    runPhase += dt * speed * 0.55;
+    rLegL.rotation.x = Math.sin(runPhase) * 0.75;
+    rLegR.rotation.x = -Math.sin(runPhase) * 0.75;
+
+    // Spawn obstacle waves + trailing pint lines
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      const kinds = ['keg', 'wetfloor', 'beam'];
+      const blocked1 = Math.floor(Math.random() * 3);
+      obstacles.push(makeObstacle(blocked1, kinds[Math.floor(Math.random() * kinds.length)]));
+      if (Math.random() < 0.45) {
+        const blocked2 = (blocked1 + 1 + Math.floor(Math.random() * 2)) % 3;
+        obstacles.push(makeObstacle(blocked2, kinds[Math.floor(Math.random() * kinds.length)]));
+      }
+      const coinLane = Math.floor(Math.random() * 3);
+      for (let c = 0; c < 4; c++) coins.push(makePintCoin(coinLane, -66 - c * 2.8));
+      spawnTimer = Math.max(0.58, 1.35 - (speed - 22) * 0.032);
+    }
+
+    // Check obstacle collisions
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const o = obstacles[i];
+      o.mesh.position.z += speed * dt;
+      if (o.mesh.position.z > 8) { scene.remove(o.mesh); obstacles.splice(i, 1); continue; }
+      if (Math.abs(o.mesh.position.z - runner.position.z) < 0.85 && Math.abs(o.mesh.position.x - runner.position.x) < 0.92) {
+        if (o.kind === 'wetfloor' && yPos > 0.75) continue;
+        if (o.kind === 'beam' && slideTimer > 0) continue;
+        const msg = o.kind === 'keg' ? 'SMASHED INTO A STACK OF BEER KEGS!' : (o.kind === 'wetfloor' ? 'SLIPPED ON A WET FLOOR SIGN!' : 'BONKED YOUR HEAD ON A LOW PUB BEAM!');
+        gameOver(msg);
+        break;
+      }
+    }
+
+    // Collect spinning 3D Golden Pints!
+    for (let i = coins.length - 1; i >= 0; i--) {
+      const c = coins[i];
+      c.mesh.position.z += speed * dt;
+      c.mesh.rotation.y += dt * 4.5;
+      if (c.mesh.position.z > 8) { scene.remove(c.mesh); coins.splice(i, 1); continue; }
+      if (Math.abs(c.mesh.position.z - runner.position.z) < 0.95 && Math.abs(c.mesh.position.x - runner.position.x) < 0.95) {
+        pints++;
+        mult = Math.min(5, 1 + Math.floor(pints / 10));
+        score += 25 * mult;
+        playTone(880 + mult * 80, 0.09, 'triangle', 0.10, 1280);
+        scene.remove(c.mesh);
+        coins.splice(i, 1);
+      }
+    }
+
+    document.getElementById('hud-score').innerText = Math.floor(score);
+    document.getElementById('hud-pints').innerText = '🍺 ' + pints;
+    document.getElementById('hud-mult').innerText = '×' + mult;
+  }
+
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

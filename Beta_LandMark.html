@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LandMark — Private Beta (The Gate Inn)</title>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+html, body {
+  margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden;
+  background: #0e0614; color: #fff; font-family: 'Oswald', sans-serif;
+  touch-action: manipulation;
+}
+#game-canvas { display: block; width: 100vw; height: 100vh; }
+
+/* TOP HUD */
+.hud-top {
+  position: fixed; top: 14px; left: 18px; right: 18px; z-index: 20;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+  pointer-events: none;
+}
+.hud-top > * { pointer-events: auto; }
+.beta-badge {
+  justify-self: start;
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(16, 4, 8, 0.88); border: 1.5px solid rgba(255, 213, 79, 0.55);
+  border-radius: 30px; padding: 6px 14px; font-size: 0.86rem; letter-spacing: 1.5px;
+  color: #ffe082; box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+}
+.beta-dot { width: 9px; height: 9px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 10px #4ade80; }
+
+.hud-progress-wrap {
+  justify-self: center;
+  background: rgba(14, 4, 8, 0.9); border: 2px solid rgba(255, 213, 79, 0.65);
+  border-radius: 18px; padding: 7px 18px; min-width: min(470px, 52vw);
+  box-shadow: 0 10px 26px rgba(0,0,0,0.72);
+}
+.zone-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; letter-spacing: 1.6px; margin-bottom: 5px; }
+#zone-label { color: #ffd54f; font-weight: 700; }
+#dist-label { color: #fff; font-weight: 700; }
+.prog-track {
+  position: relative; width: 100%; height: 11px; border-radius: 99px;
+  background: rgba(255,255,255,0.12); overflow: hidden;
+}
+#prog-fill {
+  height: 100%; width: 0%; border-radius: 99px;
+  background: linear-gradient(90deg, #22c55e, #38bdf8, #f59e0b, #ffd54f);
+  transition: width 0.08s linear;
+}
+.prog-ticks { display: flex; justify-content: space-between; font-size: 0.65rem; letter-spacing: 1px; color: rgba(255,255,255,0.68); margin-top: 3px; }
+
+.hud-right {
+  justify-self: end; display: flex; align-items: center; gap: 10px;
+}
+.score-pill {
+  background: rgba(16, 4, 8, 0.9); border: 1.5px solid rgba(255, 213, 79, 0.55);
+  border-radius: 30px; padding: 6px 16px; font-size: 1.05rem; font-weight: 700;
+  letter-spacing: 1.5px; color: #ffd54f; box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+}
+.nav-back {
+  text-decoration: none; background: rgba(16, 4, 8, 0.88);
+  border: 1.5px solid rgba(255,255,255,0.28); color: #fff;
+  padding: 6px 14px; border-radius: 30px; font-size: 0.82rem; letter-spacing: 1.3px;
+}
+.nav-back:hover { border-color: #ffd54f; color: #ffd54f; }
+
+/* ZONE TOAST BANNER */
+#zone-banner {
+  position: fixed; top: 96px; left: 50%; transform: translateX(-50%) scale(0.86);
+  z-index: 25; pointer-events: none; opacity: 0;
+  background: linear-gradient(180deg, rgba(160, 18, 28, 0.96), rgba(78, 8, 12, 0.98));
+  border: 2.5px solid #ffd54f; border-radius: 18px; padding: 10px 28px; text-align: center;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.82), 0 0 32px rgba(255,213,79,0.35);
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+#zone-banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
+#zb-title { font-family: 'Luckiest Guy', cursive; font-size: 1.7rem; color: #ffd54f; letter-spacing: 2px; }
+#zb-sub { font-size: 0.88rem; letter-spacing: 1.8px; color: #fff; opacity: 0.92; text-transform: uppercase; }
+
+/* START / GAME OVER MODAL */
+#overlay-card {
+  position: fixed; inset: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 45%, rgba(28, 6, 14, 0.62), rgba(6, 2, 8, 0.88));
+}
+#overlay-card.hidden { display: none; }
+.modal-box {
+  width: min(560px, 92vw); text-align: center;
+  background: linear-gradient(165deg, rgba(44, 8, 14, 0.97), rgba(14, 3, 6, 0.98));
+  border: 3px solid #ffd54f; border-radius: 26px; padding: 26px 30px;
+  box-shadow: 0 28px 70px rgba(0,0,0,0.92), 0 0 55px rgba(255,213,79,0.22);
+}
+.title-big {
+  font-family: 'Luckiest Guy', cursive; font-size: clamp(2.4rem, 5vw, 3.6rem);
+  color: #ffd54f; margin: 0; letter-spacing: 3px; line-height: 1;
+  text-shadow: 0 4px 0 #7a1018, 0 8px 20px rgba(0,0,0,0.85);
+}
+.story-copy {
+  margin: 12px 0 18px; font-size: 1.02rem; line-height: 1.45; color: rgba(255,255,255,0.9);
+  letter-spacing: 0.6px;
+}
+.picker-row {
+  display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;
+}
+.pick-btn {
+  background: rgba(255,255,255,0.08); border: 2px solid rgba(255,213,79,0.35);
+  color: #fff; font-family: 'Oswald', sans-serif; font-size: 0.94rem; font-weight: 700;
+  letter-spacing: 1.2px; padding: 8px 16px; border-radius: 14px; cursor: pointer;
+  transition: all 0.16s;
+}
+.pick-btn.active {
+  background: linear-gradient(180deg, #ffe082, #d49617); color: #160902;
+  border-color: #fff8dc; box-shadow: 0 0 18px rgba(255,213,79,0.45);
+}
+.cta-btn {
+  font-family: 'Luckiest Guy', cursive; font-size: 1.65rem; letter-spacing: 2.5px;
+  padding: 13px 40px; border-radius: 99px; border: 3px solid #fff8dc;
+  background: linear-gradient(180deg, #2ecc71, #15803d); color: #fff; cursor: pointer;
+  box-shadow: 0 6px 0 #0c4a24, 0 14px 30px rgba(0,0,0,0.65); transition: transform 0.1s;
+}
+.cta-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #0c4a24; }
+.controls-hint {
+  margin-top: 14px; font-size: 0.82rem; letter-spacing: 1.5px; color: rgba(255,235,175,0.8);
+  text-transform: uppercase;
+}
+.stats-summary {
+  display: none; justify-content: center; gap: 18px; margin: 14px 0 18px;
+}
+.stats-summary.show { display: flex; }
+.stat-card {
+  background: rgba(0,0,0,0.45); border: 1.5px solid rgba(255,213,79,0.45);
+  border-radius: 14px; padding: 10px 18px; min-width: 120px;
+}
+.stat-num { font-size: 1.7rem; font-weight: 700; color: #ffd54f; line-height: 1.1; }
+.stat-lbl { font-size: 0.72rem; letter-spacing: 1.4px; color: rgba(255,255,255,0.72); }
+</style>
+</head>
+<body>
+<canvas id="game-canvas"></canvas>
+
+<div class="hud-top">
+  <div class="beta-badge"><span class="beta-dot"></span> PRIVATE BETA • LANDMARK</div>
+  <div class="hud-progress-wrap">
+    <div class="zone-row">
+      <span id="zone-label">🛒 ZONE 1: THE BIG ASDA</span>
+      <span id="dist-label">0m / 1000m</span>
+    </div>
+    <div class="prog-track"><div id="prog-fill"></div></div>
+    <div class="prog-ticks">
+      <span>🛒 ASDA</span>
+      <span>⚽ LIFESTYLE</span>
+      <span>🧂 SALT MINES</span>
+      <span>🍺 THE GATE INN</span>
+    </div>
+  </div>
+  <div class="hud-right">
+    <div class="score-pill" id="score-pill">🍺 0 PTS • BEST 0</div>
+    <a class="nav-back" href="HeadToHead.html">← BACK TO H2H</a>
+  </div>
+</div>
+
+<div id="zone-banner">
+  <div id="zb-title">🛒 THE BIG ASDA!</div>
+  <div id="zb-sub">WATCH OUT FOR FLYING SHOPPING TROLLEYS!</div>
+</div>
+
+<div id="overlay-card">
+  <div class="modal-box">
+    <h1 class="title-big" id="modal-title">🚀 LANDMARK!</h1>
+    <p class="story-copy" id="modal-story">
+      <b>Mark is running late for The Friday Club!</b><br>
+      Fire up the jetpack and weave past Winsford's finest landmarks — <b>The Big ASDA</b> (flying trolleys!), <b>Winsford Lifestyle Centre</b> (footballs!), and <b>The Salt Mines</b> (salt shakers & grit bags!) — to touch down at <b>The Gate Inn</b> before last orders!
+    </p>
+    <div class="stats-summary" id="stats-summary">
+      <div class="stat-card"><div class="stat-num" id="st-score">0</div><div class="stat-lbl">SCORE</div></div>
+      <div class="stat-card"><div class="stat-num" id="st-dist">0m</div><div class="stat-lbl">DISTANCE</div></div>
+      <div class="stat-card"><div class="stat-num" id="st-pints">0</div><div class="stat-lbl">PINTS GRABBED</div></div>
+    </div>
+    <div class="picker-row">
+      <button class="pick-btn active" id="ride-jetpack" onclick="setRide('jetpack')">🚀 JETPACK MARK</button>
+      <button class="pick-btn" id="ride-trolley" onclick="setRide('trolley')">🛒 FLYING TROLLEY MARK</button>
+    </div>
+    <div class="picker-row">
+      <button class="pick-btn active" id="diff-chill" onclick="setDiff('chill')">🍺 CHILL PUB MODE</button>
+      <button class="pick-btn" id="diff-pro" onclick="setDiff('pro')">🔥 PRO PILOT MODE</button>
+    </div>
+    <button class="cta-btn" id="start-btn" onclick="startRun()">🚀 LAUNCH TO THE GATE!</button>
+    <div class="controls-hint">SPACE / CLICK / TAP / USB BUZZ! BUTTON TO FLY</div>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// LANDMARK: PRIVATE BETA — WINSFORD JETPACK ARCADE
+// ==========================================
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+let W = window.innerWidth, H = window.innerHeight;
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+window.addEventListener('resize', resize);
+resize();
+
+// Load real Mark face from existing Make Your Mark assets!
+const markImg = new Image();
+let markReady = false;
+markImg.onload = () => { markReady = true; };
+markImg.src = 'assets/faces/mark.png';
+
+// Audio Engine (uses existing Friday Club audio + crisp WebAudio synth!)
+let audioCtx = null;
+const bgMusic = new Audio('assets/audio/bit-quest.mp3');
+bgMusic.loop = true; bgMusic.volume = 0.28;
+const sfxSad = new Audio('assets/audio/sad.mp3');
+const sfxOoh = new Audio('assets/audio/ooh.mp3');
+const sfxWhistle = new Audio('assets/audio/whistle.mp3');
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playSynth(freq, dur, type = 'triangle', vol = 0.12, endFreq = null) {
+  try {
+    initAudio();
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    const now = audioCtx.currentTime;
+    osc.type = type; osc.frequency.setValueAtTime(freq, now);
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+    g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + dur + 0.02);
+  } catch (_) {}
+}
+
+// Winsford Landmark Zones!
+const ZONES = [
+  {
+    id: 'asda', name: '🛒 ZONE 1: THE BIG ASDA', banner: '🛒 THE BIG ASDA!',
+    sub: 'DODGE FLYING SHOPPING TROLLEYS & ROLLBACK PILLARS!',
+    startM: 0, skyTop: '#164e63', skyMid: '#0ea5e9', skyBot: '#86efac',
+    pillarMain: '#15803d', pillarTrim: '#bef264', ground: '#1e293b', stripe: '#22c55e',
+    hazards: ['🛒', '🧾', '🛒']
+  },
+  {
+    id: 'lifestyle', name: '⚽ ZONE 2: WINSFORD LIFESTYLE', banner: '⚽ WINSFORD LIFESTYLE CENTRE!',
+    sub: 'INCOMING FOOTBALLS, DUMBBELLS & POOL DUCKS!',
+    startM: 320, skyTop: '#1e1b4b', skyMid: '#2563eb', skyBot: '#38bdf8',
+    pillarMain: '#1d4ed8', pillarTrim: '#93c5fd', ground: '#1e3a5f', stripe: '#38bdf8',
+    hazards: ['⚽', '🏋️', '🦆']
+  },
+  {
+    id: 'salt', name: '🧂 ZONE 3: WINSFORD SALT MINES', banner: '🧂 WINSFORD SALT MINES!',
+    sub: 'WATCH FOR FLYING SALT SHAKERS & 25KG GRIT BAGS!',
+    startM: 660, skyTop: '#1c1026', skyMid: '#5b21b6', skyBot: '#f59e0b',
+    pillarMain: '#475569', pillarTrim: '#e2e8f0', ground: '#27272a', stripe: '#f8fafc',
+    hazards: ['🧂', '🛍️', '⛏️']
+  },
+  {
+    id: 'gate', name: '🍺 FINAL APPROACH: THE GATE INN!', banner: '🍺 THE GATE INN AHEAD!',
+    sub: 'TOUCH DOWN FOR FRIDAY CLUB — LAST ORDERS!',
+    startM: 940, skyTop: '#240508', skyMid: '#7f1d1d', skyBot: '#f59e0b',
+    pillarMain: '#991b1b', pillarTrim: '#ffd54f', ground: '#2b130a', stripe: '#ffd54f',
+    hazards: ['🍺']
+  }
+];
+
+let rideMode = 'jetpack'; // 'jetpack' | 'trolley'
+let diffMode = 'chill';   // 'chill' | 'pro'
+let gameState = 'menu';   // 'menu' | 'playing' | 'over' | 'won'
+let bestScore = parseInt(localStorage.getItem('landmark_best') || '0', 10);
+
+const FINISH_DIST = 1000;
+let distM = 0, score = 0, pintsGrabbed = 0, currentZoneIdx = 0;
+let endlessMode = false;
+
+const player = { x: 200, y: 300, vy: 0, rot: 0, radius: 26, shieldTimer: 0 };
+let pillars = [], hazards = [], pickups = [], particles = [], clouds = [], landmarksBg = [];
+let nextPillarTimer = 0, nextHazardTimer = 0, nextPickupTimer = 0, bgScroll = 0, lastTs = 0;
+
+function setRide(r) {
+  rideMode = r;
+  document.getElementById('ride-jetpack').classList.toggle('active', r === 'jetpack');
+  document.getElementById('ride-trolley').classList.toggle('active', r === 'trolley');
+}
+function setDiff(d) {
+  diffMode = d;
+  document.getElementById('diff-chill').classList.toggle('active', d === 'chill');
+  document.getElementById('diff-pro').classList.toggle('active', d === 'pro');
+}
+
+let bannerTid = null;
+function showZoneBanner(title, sub) {
+  document.getElementById('zb-title').innerText = title;
+  document.getElementById('zb-sub').innerText = sub;
+  const el = document.getElementById('zone-banner');
+  el.classList.add('show');
+  clearTimeout(bannerTid);
+  bannerTid = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function getZoneForDist(m) {
+  if (endlessMode) return ZONES[Math.floor((m / 260) % 3)];
+  for (let i = ZONES.length - 1; i >= 0; i--) {
+    if (m >= ZONES[i].startM) return ZONES[i];
+  }
+  return ZONES[0];
+}
+
+function initClouds() {
+  clouds = [];
+  for (let i = 0; i < 9; i++) {
+    clouds.push({ x: Math.random() * W, y: 60 + Math.random() * (H * 0.45), r: 36 + Math.random() * 48, spd: 28 + Math.random() * 32 });
+  }
+}
+initClouds();
+
+function startRun(goEndless = false) {
+  initAudio();
+  endlessMode = goEndless;
+  gameState = 'playing';
+  distM = goEndless ? 0 : 0;
+  score = 0;
+  pintsGrabbed = 0;
+  currentZoneIdx = 0;
+  player.x = Math.min(260, W * 0.24);
+  player.y = H * 0.46;
+  player.vy = -220;
+  player.rot = 0;
+  player.shieldTimer = 0;
+  pillars = []; hazards = []; pickups = []; particles = []; landmarksBg = [];
+  nextPillarTimer = 1.1;
+  nextHazardTimer = 2.0;
+  nextPickupTimer = 1.6;
+
+  document.getElementById('overlay-card').classList.add('hidden');
+  showZoneBanner(ZONES[0].banner, ZONES[0].sub);
+  try { bgMusic.currentTime = 0; bgMusic.play().catch(() => {}); } catch (_) {}
+  try { sfxWhistle.currentTime = 0; sfxWhistle.volume = 0.55; sfxWhistle.play().catch(() => {}); } catch (_) {}
+}
+
+function flap() {
+  if (gameState !== 'playing') return;
+  const boost = diffMode === 'chill' ? -405 : -440;
+  player.vy = boost;
+  playSynth(rideMode === 'jetpack' ? 240 : 320, 0.10, 'triangle', 0.11, 520);
+  // Jetpack flame & beer-foam burst!
+  for (let i = 0; i < 10; i++) {
+    particles.push({
+      x: player.x - 24, y: player.y + 12 + (Math.random() - 0.5) * 14,
+      vx: -140 - Math.random() * 140, vy: 70 + Math.random() * 120,
+      r: 5 + Math.random() * 7, life: 0.45 + Math.random() * 0.25,
+      col: i % 2 === 0 ? '#ffd54f' : '#ff5722'
+    });
+  }
+}
+
+function endRun(won, reason) {
+  gameState = won ? 'won' : 'over';
+  bgMusic.pause();
+  if (score > bestScore) {
+    bestScore = Math.floor(score);
+    localStorage.setItem('landmark_best', String(bestScore));
+  }
+  if (won) {
+    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playSynth(f, 0.25, 'triangle', 0.14), i * 95));
+  } else {
+    try { sfxSad.currentTime = 0; sfxSad.volume = 0.55; sfxSad.play().catch(() => {}); } catch (_) {}
+  }
+
+  document.getElementById('modal-title').innerText = won ? '🍺 MADE IT TO THE GATE!!' : '💥 CRASHED IN WINSFORD!';
+  document.getElementById('modal-story').innerHTML = won
+    ? `<b>MARK LANDED JUST IN TIME FOR FRIDAY CLUB!</b><br>Survived The Big ASDA, Lifestyle Centre & Salt Mines!`
+    : `<b>${reason}</b><br>Mark spilled his crisps — strap the jetpack back on and try again!`;
+  document.getElementById('st-score').innerText = Math.floor(score);
+  document.getElementById('st-dist').innerText = Math.floor(distM) + 'm';
+  document.getElementById('st-pints').innerText = pintsGrabbed;
+  document.getElementById('stats-summary').classList.add('show');
+  const btn = document.getElementById('start-btn');
+  btn.innerText = won ? '🔥 FLY ENDLESS OVERTIME!' : '🚀 FLY AGAIN!';
+  btn.onclick = () => startRun(won);
+  document.getElementById('overlay-card').classList.remove('hidden');
+}
+
+function spawnPillar(zone) {
+  const gapH = diffMode === 'chill' ? Math.max(200, H * 0.30) : Math.max(165, H * 0.24);
+  const topH = 85 + Math.random() * Math.max(80, H - 150 - gapH - 85);
+  pillars.push({
+    x: W + 80, w: 78, topH, gapH, passed: false,
+    col: zone.pillarMain, trim: zone.pillarTrim, zoneId: zone.id
+  });
+}
+
+function spawnHazard(zone) {
+  const emoji = zone.hazards[Math.floor(Math.random() * zone.hazards.length)];
+  const fromBottom = Math.random() < 0.72;
+  const speedX = (diffMode === 'chill' ? 290 : 370) + Math.random() * 110;
+  hazards.push({
+    x: W + 60,
+    y: fromBottom ? H - 70 : (110 + Math.random() * (H * 0.4)),
+    vx: -speedX,
+    vy: fromBottom ? (-420 - Math.random() * 240) : (40 + Math.random() * 90),
+    grav: fromBottom ? 520 : 120,
+    rot: 0, vrot: (Math.random() - 0.5) * 7,
+    r: 24, emoji,
+    label: emoji === '🛒' ? 'ASDA TROLLEY' : (emoji === '⚽' ? 'LIFESTYLE FOOTBALL' : (emoji === '🧂' ? 'WINSFORD SALT SHAKER' : (emoji === '🛍️' ? '25KG GRIT BAG' : 'FLYING OBJECT')))
+  });
+}
+
+function spawnPickup() {
+  const isPint = Math.random() < 0.65;
+  pickups.push({
+    x: W + 60, y: 120 + Math.random() * (H - 260),
+    r: 22, emoji: isPint ? '🍺' : '🎟️', isPint, bob: Math.random() * 6.28
+  });
+}
+
+// Inputs: Space / Click / Touch / USB Buzz! Controller
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+    e.preventDefault();
+    if (gameState === 'playing') flap();
+    else startRun(gameState === 'won');
+  }
+});
+canvas.addEventListener('pointerdown', e => { e.preventDefault(); flap(); });
+
+let usbWasDown = false;
+function pollBuzz() {
+  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  let down = false;
+  for (let i = 0; i < pads.length; i++) {
+    const p = pads[i];
+    if (!p) continue;
+    for (let b = 0; b < Math.min(20, p.buttons.length); b++) {
+      if (p.buttons[b] && p.buttons[b].pressed) { down = true; break; }
+    }
+  }
+  if (down && !usbWasDown) {
+    if (gameState === 'playing') flap();
+    else startRun(gameState === 'won');
+  }
+  usbWasDown = down;
+}
+
+function drawLandmarkBuilding(x, zoneId) {
+  const gY = H - 54;
+  ctx.save();
+  if (zoneId === 'asda') {
+    ctx.fillStyle = '#0f3d24'; ctx.fillRect(x, gY - 150, 260, 150);
+    ctx.fillStyle = '#22c55e'; ctx.fillRect(x, gY - 165, 260, 24);
+    ctx.fillStyle = '#ffffff'; ctx.font = '700 30px Oswald, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('THE BIG ASDA', x + 130, gY - 102);
+    ctx.fillStyle = '#bef264'; ctx.font = '700 16px Oswald, sans-serif';
+    ctx.fillText('WINSFORD SUPERSTORE', x + 130, gY - 75);
+    ctx.fillStyle = 'rgba(186,230,253,0.45)'; ctx.fillRect(x + 40, gY - 52, 180, 52);
+  } else if (zoneId === 'lifestyle') {
+    ctx.fillStyle = '#1e3a8a'; ctx.fillRect(x, gY - 175, 290, 175);
+    ctx.fillStyle = '#38bdf8';
+    for (let i = 0; i < 6; i++) ctx.fillRect(x + 16 + i * 44, gY - 148, 30, 88);
+    ctx.fillStyle = '#ffd54f'; ctx.font = '700 24px Oswald, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('WINSFORD LIFESTYLE', x + 145, gY - 182);
+  } else if (zoneId === 'salt') {
+    // Iconic Salt Mine Headgear Tower!
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(x + 40, gY); ctx.lineTo(x + 110, gY - 220); ctx.lineTo(x + 180, gY); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + 110, gY - 205, 32, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#f8fafc'; ctx.font = '700 22px Oswald, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('WINSFORD SALT MINE', x + 110, gY - 250);
+  } else {
+    // THE GATE INN PUB!
+    ctx.fillStyle = '#5c0c12'; ctx.fillRect(x, gY - 190, 320, 190);
+    ctx.fillStyle = '#1e0a08';
+    ctx.beginPath(); ctx.moveTo(x - 16, gY - 190); ctx.lineTo(x + 160, gY - 255); ctx.lineTo(x + 336, gY - 190); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 5; ctx.strokeRect(x + 12, gY - 178, 296, 168);
+    // Warm glowing pub windows!
+    ctx.fillStyle = '#ffe082';
+    [40, 220].forEach(wx => ctx.fillRect(x + wx, gY - 110, 62, 56));
+    ctx.fillStyle = '#3b150a'; ctx.fillRect(x + 132, gY - 92, 56, 92);
+    ctx.fillStyle = '#ffd54f'; ctx.font = '700 34px Luckiest Guy, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('THE GATE INN', x + 160, gY - 138);
+  }
+  ctx.restore();
+}
+
+function loop(ts) {
+  requestAnimationFrame(loop);
+  pollBuzz();
+  const dt = lastTs ? Math.min(0.04, (ts - lastTs) / 1000) : 0.016;
+  lastTs = ts;
+
+  const zone = getZoneForDist(distM);
+  const scrollSpeed = diffMode === 'chill' ? 275 : 345;
+
+  if (gameState === 'playing') {
+    const prevZone = getZoneForDist(distM);
+    distM += dt * (diffMode === 'chill' ? 24 : 30);
+    score += dt * 12;
+    bgScroll += dt * scrollSpeed;
+    const nextZone = getZoneForDist(distM);
+    if (nextZone.id !== prevZone.id) {
+      showZoneBanner(nextZone.banner, nextZone.sub);
+      landmarksBg.push({ x: W + 120, zoneId: nextZone.id });
+    }
+    if (landmarksBg.length === 0) landmarksBg.push({ x: W * 0.65, zoneId: zone.id });
+
+    // Finish line at 1000m (unless in Endless Overtime!)
+    if (!endlessMode && distM >= FINISH_DIST) {
+      score += 500;
+      endRun(true, '');
+    }
+
+    // Player physics
+    const grav = diffMode === 'chill' ? 980 : 1140;
+    player.vy = Math.min(620, player.vy + grav * dt);
+    player.y += player.vy * dt;
+    player.rot = Math.max(-0.42, Math.min(0.55, player.vy / 650));
+    if (player.shieldTimer > 0) player.shieldTimer = Math.max(0, player.shieldTimer - dt);
+
+    if (player.y < 36) { player.y = 36; player.vy = 0; }
+    if (player.y > H - 72) {
+      if (player.shieldTimer > 0) { player.y = H - 90; player.vy = -340; player.shieldTimer = 0; }
+      else endRun(false, 'MARK FACEPLANTED ON WINSFORD HIGH STREET!');
+    }
+
+    // Spawners
+    nextPillarTimer -= dt;
+    if (nextPillarTimer <= 0 && (endlessMode || distM < FINISH_DIST - 70)) {
+      spawnPillar(zone);
+      nextPillarTimer = diffMode === 'chill' ? 2.05 : 1.62;
+    }
+    nextHazardTimer -= dt;
+    if (nextHazardTimer <= 0 && (endlessMode || distM < FINISH_DIST - 60)) {
+      spawnHazard(zone);
+      nextHazardTimer = diffMode === 'chill' ? (2.1 + Math.random() * 1.4) : (1.35 + Math.random() * 1.0);
+    }
+    nextPickupTimer -= dt;
+    if (nextPickupTimer <= 0) {
+      spawnPickup();
+      nextPickupTimer = 2.4 + Math.random() * 1.5;
+    }
+
+    // Update pillars + collision
+    for (let i = pillars.length - 1; i >= 0; i--) {
+      const p = pillars[i];
+      p.x -= scrollSpeed * dt;
+      if (!p.passed && p.x + p.w < player.x) {
+        p.passed = true; score += 20;
+        playSynth(680, 0.08, 'sine', 0.07, 880);
+      }
+      if (p.x + p.w < -40) { pillars.splice(i, 1); continue; }
+      const hitX = (player.x + player.radius * 0.72 > p.x) && (player.x - player.radius * 0.72 < p.x + p.w);
+      if (hitX && (player.y - player.radius * 0.72 < p.topH || player.y + player.radius * 0.72 > p.topH + p.gapH)) {
+        if (player.shieldTimer > 0) {
+          player.shieldTimer = 0;
+          pillars.splice(i, 1);
+          playSynth(220, 0.16, 'sawtooth', 0.12, 110);
+        } else {
+          endRun(false, `CLIPPED A ${p.zoneId.toUpperCase()} TOWER!`);
+        }
+      }
+    }
+
+    // Update flying landmark hazards (trolleys, footballs, salt shakers!)
+    for (let i = hazards.length - 1; i >= 0; i--) {
+      const h = hazards[i];
+      h.x += h.vx * dt;
+      h.vy += h.grav * dt;
+      h.y += h.vy * dt;
+      h.rot += h.vrot * dt;
+      if (h.x < -80 || h.y > H + 120) { hazards.splice(i, 1); continue; }
+      const dx = player.x - h.x, dy = player.y - h.y;
+      if (dx * dx + dy * dy < Math.pow(player.radius + h.r - 8, 2)) {
+        if (player.shieldTimer > 0) {
+          player.shieldTimer = 0;
+          hazards.splice(i, 1);
+          playSynth(300, 0.14, 'triangle', 0.12, 140);
+        } else {
+          endRun(false, `CLATTERED BY A FLYING ${h.label}!!`);
+        }
+      }
+    }
+
+    // Update pickups (Golden Pints + Friday Club Tickets!)
+    for (let i = pickups.length - 1; i >= 0; i--) {
+      const pk = pickups[i];
+      pk.x -= scrollSpeed * dt;
+      pk.bob += dt * 5;
+      const py = pk.y + Math.sin(pk.bob) * 10;
+      if (pk.x < -60) { pickups.splice(i, 1); continue; }
+      const dx = player.x - pk.x, dy = player.y - py;
+      if (dx * dx + dy * dy < Math.pow(player.radius + pk.r, 2)) {
+        score += pk.isPint ? 50 : 25;
+        if (pk.isPint) { pintsGrabbed++; player.shieldTimer = 4.5; }
+        playSynth(880, 0.14, 'triangle', 0.14, 1320);
+        for (let k = 0; k < 12; k++) {
+          particles.push({ x: pk.x, y: py, vx: (Math.random() - 0.5) * 260, vy: (Math.random() - 0.5) * 260, r: 5, life: 0.55, col: '#ffd54f' });
+        }
+        pickups.splice(i, 1);
+      }
+    }
+
+    // Scroll landmark buildings
+    for (let i = landmarksBg.length - 1; i >= 0; i--) {
+      landmarksBg[i].x -= scrollSpeed * 0.35 * dt;
+      if (landmarksBg[i].x < -380) landmarksBg.splice(i, 1);
+    }
+
+    // Update HUD
+    document.getElementById('zone-label').innerText = endlessMode ? `🔥 OVERTIME: ${zone.name}` : zone.name;
+    document.getElementById('dist-label').innerText = endlessMode ? `${Math.floor(distM)}m` : `${Math.min(FINISH_DIST, Math.floor(distM))}m / ${FINISH_DIST}m`;
+    document.getElementById('prog-fill').style.width = endlessMode ? '100%' : `${Math.min(100, (distM / FINISH_DIST) * 100)}%`;
+    document.getElementById('score-pill').innerText = `🍺 ${Math.floor(score)} PTS • BEST ${Math.max(bestScore, Math.floor(score))}`;
+  }
+
+  // Update clouds & particles
+  clouds.forEach(c => { c.x -= c.spd * dt; if (c.x < -120) { c.x = W + 120; c.y = 60 + Math.random() * (H * 0.45); } });
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const pt = particles[i];
+    pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+    if (pt.life <= 0) particles.splice(i, 1);
+  }
+
+  // ================= RENDER =================
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, zone.skyTop);
+  sky.addColorStop(0.55, zone.skyMid);
+  sky.addColorStop(1, zone.skyBot);
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+  // Soft parallax clouds
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  clouds.forEach(c => {
+    ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+    ctx.arc(c.x + c.r * 0.75, c.y + 8, c.r * 0.75, 0, Math.PI * 2);
+    ctx.arc(c.x - c.r * 0.7, c.y + 10, c.r * 0.65, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Parallax Winsford landmark buildings!
+  landmarksBg.forEach(lb => drawLandmarkBuilding(lb.x, lb.zoneId));
+
+  // Ground road
+  ctx.fillStyle = zone.ground; ctx.fillRect(0, H - 54, W, 54);
+  ctx.fillStyle = zone.stripe;
+  const off = -(bgScroll % 64);
+  for (let gx = off; gx < W + 64; gx += 64) ctx.fillRect(gx, H - 54, 34, 8);
+
+  // Pillars
+  pillars.forEach(p => {
+    ctx.fillStyle = p.col;
+    ctx.fillRect(p.x, 0, p.w, p.topH);
+    ctx.fillRect(p.x, p.topH + p.gapH, p.w, H - 54 - (p.topH + p.gapH));
+    ctx.fillStyle = p.trim;
+    ctx.fillRect(p.x - 6, p.topH - 22, p.w + 12, 22);
+    ctx.fillRect(p.x - 6, p.topH + p.gapH, p.w + 12, 22);
+  });
+
+  // Pickups
+  pickups.forEach(pk => {
+    const py = pk.y + Math.sin(pk.bob) * 10;
+    ctx.save();
+    ctx.shadowColor = '#ffd54f'; ctx.shadowBlur = 18;
+    ctx.font = '38px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(pk.emoji, pk.x, py);
+    ctx.restore();
+  });
+
+  // Flying Landmark Hazards (Trolleys, Footballs, Salt Shakers!)
+  hazards.forEach(h => {
+    ctx.save();
+    ctx.translate(h.x, h.y);
+    ctx.rotate(h.rot);
+    ctx.shadowColor = '#ff3b4e'; ctx.shadowBlur = 14;
+    ctx.font = '44px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(h.emoji, 0, 0);
+    ctx.restore();
+  });
+
+  // Particles
+  particles.forEach(pt => {
+    ctx.save(); ctx.globalAlpha = Math.max(0, pt.life * 1.6);
+    ctx.fillStyle = pt.col;
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+
+  // PLAYER: JETPACK MARK / FLYING ASDA TROLLEY MARK!
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  ctx.rotate(player.rot);
+
+  // Pint Shield Golden Aura!
+  if (player.shieldTimer > 0) {
+    ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 4;
+    ctx.shadowColor = '#ffd54f'; ctx.shadowBlur = 22;
+    ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2); ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+
+  // Ride body (Jetpack OR Flying Shopping Trolley!)
+  if (rideMode === 'jetpack') {
+    ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-36, -12, 18, 32);
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(-38, -6, 22, 8);
+    ctx.fillStyle = '#ffd54f'; ctx.fillRect(-32, 20, 10, 7);
+  } else {
+    ctx.font = '44px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🛒', -4, 18);
+  }
+
+  // Real Mark Face Portrait in Crisp Golden Medallion!
+  ctx.save();
+  ctx.beginPath(); ctx.arc(2, -2, 28, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+  if (markReady) {
+    ctx.drawImage(markImg, -26, -30, 56, 56);
+  } else {
+    ctx.fillStyle = '#ffd54f'; ctx.fillRect(-26, -30, 56, 56);
+  }
+  ctx.restore();
+  ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.arc(2, -2, 28, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

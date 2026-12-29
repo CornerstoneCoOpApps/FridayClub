@@ -1419,21 +1419,21 @@ const arena3D = {
       const ctx = c.getContext('2d');
       const g = ctx.createLinearGradient(0, 0, 0, 64);
       if (f === 2) {
-        g.addColorStop(0, '#fff5d8'); g.addColorStop(1, '#ffd480');
+        g.addColorStop(0, '#e6c27a'); g.addColorStop(1, '#b8842a');
       } else if (f === 3) {
-        g.addColorStop(0, '#1e090b'); g.addColorStop(1, '#080203');
+        g.addColorStop(0, '#1a0709'); g.addColorStop(1, '#070203');
       } else {
-        g.addColorStop(0.00, '#1c080b');
-        g.addColorStop(0.28, '#ffe9b8');
-        g.addColorStop(0.46, '#612216');
-        g.addColorStop(0.64, '#240b0c');
-        g.addColorStop(1.00, '#090203');
+        g.addColorStop(0.00, '#160608');
+        g.addColorStop(0.28, '#cfa048');
+        g.addColorStop(0.46, '#4d1a10');
+        g.addColorStop(0.64, '#1e080a');
+        g.addColorStop(1.00, '#070203');
       }
       ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
       if (f !== 2 && f !== 3) {
-        const sg = ctx.createRadialGradient(32, 20, 2, 32, 20, 24);
-        sg.addColorStop(0, 'rgba(255,250,232,0.95)');
-        sg.addColorStop(0.5, 'rgba(255,210,120,0.38)');
+        const sg = ctx.createRadialGradient(32, 20, 2, 32, 20, 22);
+        sg.addColorStop(0, 'rgba(255,232,175,0.68)');
+        sg.addColorStop(0.5, 'rgba(220,165,68,0.26)');
         sg.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = sg; ctx.fillRect(0, 0, 64, 64);
       }
@@ -1462,19 +1462,19 @@ const arena3D = {
     if (opts.side !== undefined) p.side = opts.side;
     if (opts.depthWrite !== undefined) p.depthWrite = opts.depthWrite;
 
-    // Hardware CubeMap reflections ONLY on metallic, glass, or glossy lacquered surfaces!
-    if (this.studioCube) {
+    // Hardware CubeMap reflections ONLY on metallic, glass, or glossy lacquered surfaces (balanced — zero white glare!)
+    if (this.studioCube && !opts.noEnv) {
       if (opts.transparent && r < 0.2) {
-        p.specular = 0xffffff; p.envMap = this.studioCube; p.combine = THREE.AddOperation; p.reflectivity = 0.52;
+        p.specular = 0xe8f4ff; p.envMap = this.studioCube; p.combine = THREE.AddOperation; p.reflectivity = 0.24;
       } else if (m >= 0.85) {
-        p.specular = (opts.color === 0xf0f4f8 || opts.color === 0xeaf1f8 || opts.color === 0xd0d8e2) ? 0xffffff : 0xfff3c4;
-        p.envMap = this.studioCube; p.combine = THREE.MixOperation; p.reflectivity = m >= 0.95 ? 0.62 : 0.44;
+        p.specular = (opts.color === 0xf0f4f8 || opts.color === 0xeaf1f8 || opts.color === 0xd0d8e2) ? 0xeef4fa : 0xffe094;
+        p.envMap = this.studioCube; p.combine = THREE.MixOperation; p.reflectivity = m >= 0.95 ? 0.38 : 0.22;
       } else if (m >= 0.45) {
-        p.specular = 0x8ea0b5; p.envMap = this.studioCube; p.combine = THREE.AddOperation; p.reflectivity = 0.24;
+        p.specular = 0x708299; p.envMap = this.studioCube; p.combine = THREE.AddOperation; p.reflectivity = 0.16;
       } else if (cc >= 0.4 || r <= 0.32) {
-        p.specular = 0xffeacc; p.envMap = this.studioCube; p.combine = THREE.AddOperation; p.reflectivity = 0.16;
+        p.specular = 0xd9b88c; p.envMap = this.studioCube; p.combine = THREE.AddOperation; p.reflectivity = 0.09;
       } else {
-        p.specular = 0x2a1c14;
+        p.specular = 0x241810;
       }
     }
     return new THREE.MeshPhongMaterial(p);
@@ -1778,7 +1778,7 @@ const arena3D = {
     this.renderer.setPixelRatio(window.innerWidth >= 1280 ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.15));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.12;
+    this.renderer.toneMappingExposure = 0.86;
     this.renderer.outputEncoding = THREE.sRGBEncoding;
     vp.appendChild(this.renderer.domElement);
 
@@ -1786,9 +1786,9 @@ const arena3D = {
     this.studioCube = this.buildFastStudioCubeMap();
     this.glowTex = this.makeSoftGlowTex();
 
-    this.hemiLight = new THREE.HemisphereLight(0xfff4d6, 0x26120c, 0.78);
+    this.hemiLight = new THREE.HemisphereLight(0xffeec8, 0x24100a, 0.68);
     this.scene.add(this.hemiLight);
-    this.keyLight = new THREE.DirectionalLight(0xffefc9, 1.25);
+    this.keyLight = new THREE.DirectionalLight(0xffe5b0, 0.92);
     this.keyLight.position.set(5, 9, 10);
     this.scene.add(this.keyLight);
     this.rimL = new THREE.PointLight(0xff3b4e, 1.2, 20);
@@ -1834,22 +1834,23 @@ const arena3D = {
     // AUTHENTIC VICTORIAN BRITISH PUB BAR: VARNISHED OAK + SWAN-NECK DRAUGHT TOWERS + CRYSTAL TULIP PINTS!
     const g = new THREE.Group();
     const oakMaps = this.makeHardwoodMaps();
-    const brass = this.fastMat({ color: 0xdca534, metalness: 0.92, roughness: 0.22, envMapIntensity: 1.4 });
-    const chrome = this.fastMat({ color: 0xf0f4f8, metalness: 0.97, roughness: 0.11, envMapIntensity: 1.65 });
-    const oakMat = this.makeGlossyMat({ map: oakMaps.map, bumpMap: oakMaps.bump, bumpScale: 0.035, roughness: 0.34, metalness: 0.04, clearcoat: 0.72, clearcoatRoughness: 0.18 });
-    const darkWalnut = this.fastMat({ color: 0x241008, roughness: 0.36, metalness: 0.08 });
-    const grateMat = this.fastMat({ map: this.makeDripGrateTexture(), metalness: 0.78, roughness: 0.30 });
+    const brass = this.fastMat({ color: 0xc48b22, metalness: 0.92, roughness: 0.28, envMapIntensity: 1.2 });
+    const chrome = this.fastMat({ color: 0xdbe3ec, metalness: 0.97, roughness: 0.14, envMapIntensity: 1.4 });
+    const oakMat = this.makeGlossyMat({ map: oakMaps.map, roughness: 0.42, metalness: 0.04, clearcoat: 0.35 });
+    const darkWalnut = this.fastMat({ color: 0x241008, roughness: 0.42, metalness: 0.08 });
+    const grateMat = this.fastMat({ map: this.makeDripGrateTexture(), metalness: 0.78, roughness: 0.34 });
     const glassMat = this.makeGlossyMat({
-      color: 0xf2fbff, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0.06,
-      clearcoat: 1.0, clearcoatRoughness: 0.03, envMapIntensity: 2.3, side: THREE.DoubleSide, depthWrite: false
+      color: 0xe6f4ff, transparent: true, opacity: 0.20, roughness: 0.06, metalness: 0.04,
+      clearcoat: 0.9, side: THREE.DoubleSide, depthWrite: false
     });
     const glassBaseMat = this.makeGlossyMat({
-      color: 0xdff2ff, transparent: true, opacity: 0.46, roughness: 0.08, metalness: 0.08, clearcoat: 1.0, envMapIntensity: 1.8
+      color: 0xcde4f5, transparent: true, opacity: 0.42, roughness: 0.10, metalness: 0.06
     });
-    const aleMat = this.makeGlossyMat({
-      color: 0xf59e0b, emissive: 0x692502, emissiveIntensity: 0.72, roughness: 0.12, metalness: 0.06, clearcoat: 0.8
+    // Rich sunlit British pub amber-gold ale (zero bleached-lemon glare!)
+    const aleMat = this.fastMat({
+      color: 0xd97706, emissive: 0x3b1200, emissiveIntensity: 0.32, roughness: 0.45, metalness: 0.0, noEnv: true
     });
-    const foamMat = this.fastMat({ color: 0xfffdf6, emissive: 0x2b2010, emissiveIntensity: 0.25, roughness: 0.72, metalness: 0.0 });
+    const foamMat = this.fastMat({ color: 0xf7f2e4, emissive: 0x1a1208, emissiveIntensity: 0.12, roughness: 0.80, metalness: 0.0, noEnv: true });
     const bubbleMat = new THREE.MeshBasicMaterial({ color: 0xfff8cf, transparent: true, opacity: 0.85 });
 
     // Bevelled Varnished Oak Pub Bar Counter + Dark Mahogany Bullnose Edge + Brass Foot/Drink Rail!
@@ -1931,14 +1932,14 @@ const arena3D = {
       const flangeRing = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.04, 10, 24), brass);
       flangeRing.rotation.x = Math.PI / 2; flangeRing.position.set(0, -1.66, -1.55);
       const swanNeck = new THREE.Mesh(towerGeo, chrome);
-      // Glowing Illuminated Pub Beer Medallion Badge on the front of the tower!
-      const badgeCase = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.12, 28), brass);
-      badgeCase.rotation.x = Math.PI / 2; badgeCase.position.set(0, 1.35, -1.34);
+      // Glowing Illuminated Pub Beer Medallion Badge mounted cleanly ABOVE the glass rim!
+      const badgeCase = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.12, 28), brass);
+      badgeCase.rotation.x = Math.PI / 2; badgeCase.position.set(0, 1.72, -1.28);
       const badgeFace = new THREE.Mesh(
-        new THREE.CircleGeometry(0.41, 28),
+        new THREE.CircleGeometry(0.37, 28),
         new THREE.MeshBasicMaterial({ map: this.makeBadgeTexture(idx === 0 ? 'P1' : 'P2', teamHexStr) })
       );
-      badgeFace.position.set(0, 1.35, -1.27);
+      badgeFace.position.set(0, 1.72, -1.21);
       const towerShadow = this.makeContactShadowMesh(0.75, 0.75, 0.55);
       towerShadow.position.set(0, -1.88, -1.55);
       towerGrp.add(flange, flangeRing, swanNeck, badgeCase, badgeFace, towerShadow);
@@ -2775,10 +2776,10 @@ const arena3D = {
     const compact = window.innerHeight <= 820 || window.innerWidth <= 1400;
     const zPad = compact ? 2.4 : 0.8;
     const isClock = (id === 'clock');
-    if (this.hemiLight) this.hemiLight.intensity = isClock ? 0.14 : 0.78;
-    if (this.keyLight)  this.keyLight.intensity  = isClock ? 0.28 : 1.25;
-    if (this.rimL)      this.rimL.intensity      = isClock ? 0.16 : 1.2;
-    if (this.rimR)      this.rimR.intensity      = isClock ? 0.16 : 1.2;
+    if (this.hemiLight) this.hemiLight.intensity = isClock ? 0.14 : 0.68;
+    if (this.keyLight)  this.keyLight.intensity  = isClock ? 0.26 : 0.92;
+    if (this.rimL)      this.rimL.intensity      = isClock ? 0.16 : 0.95;
+    if (this.rimR)      this.rimR.intensity      = isClock ? 0.16 : 0.95;
     if (this.ambientMotes) {
       this.ambientMotes.material.color.setHex(isClock ? 0xffd5a0 : (id === 'race' ? 0xfff3d1 : 0xffe4a3));
       this.ambientMotes.material.opacity = isClock ? 0.34 : 0.42;

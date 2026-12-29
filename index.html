@@ -2027,20 +2027,20 @@ function getStudioCubeFaces() {
     c.width = 64; c.height = 64;
     const ctx = c.getContext('2d');
     const g = ctx.createLinearGradient(0, 0, 0, 64);
-    if (f === 2) { g.addColorStop(0, '#fff6da'); g.addColorStop(1, '#ffd480'); }
-    else if (f === 3) { g.addColorStop(0, '#1e080b'); g.addColorStop(1, '#080203'); }
+    if (f === 2) { g.addColorStop(0, '#e6c27a'); g.addColorStop(1, '#b8842a'); }
+    else if (f === 3) { g.addColorStop(0, '#1a0709'); g.addColorStop(1, '#070203'); }
     else {
-      g.addColorStop(0.00, '#1b070b');
-      g.addColorStop(0.28, '#ffe9b8');
-      g.addColorStop(0.46, '#612116');
-      g.addColorStop(0.64, '#240b0c');
-      g.addColorStop(1.00, '#090203');
+      g.addColorStop(0.00, '#160608');
+      g.addColorStop(0.28, '#cfa048');
+      g.addColorStop(0.46, '#4d1a10');
+      g.addColorStop(0.64, '#1e080a');
+      g.addColorStop(1.00, '#070203');
     }
     ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
     if (f !== 2 && f !== 3) {
-      const sg = ctx.createRadialGradient(32, 20, 2, 32, 20, 24);
-      sg.addColorStop(0, 'rgba(255,250,232,0.95)');
-      sg.addColorStop(0.5, 'rgba(255,210,120,0.38)');
+      const sg = ctx.createRadialGradient(32, 20, 2, 32, 20, 22);
+      sg.addColorStop(0, 'rgba(255,232,175,0.68)');
+      sg.addColorStop(0.5, 'rgba(220,165,68,0.26)');
       sg.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = sg; ctx.fillRect(0, 0, 64, 64);
     }
@@ -2078,27 +2078,27 @@ function makeFastCinemaMat(opts = {}) {
 
   const cube = getFastStudioCube();
   if (opts.transparent && r < 0.2) {
-    p.specular = 0xffffff; p.envMap = cube; p.combine = THREE.AddOperation; p.reflectivity = 0.50;
+    p.specular = 0xe8f4ff; p.envMap = cube; p.combine = THREE.AddOperation; p.reflectivity = 0.24;
   } else if (m >= 0.85) {
-    p.specular = (opts.color === 0xf4f8fc || opts.color === 0xeaf1f8) ? 0xffffff : 0xfff3c4;
-    p.envMap = cube; p.combine = THREE.MixOperation; p.reflectivity = m >= 0.95 ? 0.62 : 0.44;
+    p.specular = (opts.color === 0xf4f8fc || opts.color === 0xeaf1f8) ? 0xeef4fa : 0xffe094;
+    p.envMap = cube; p.combine = THREE.MixOperation; p.reflectivity = m >= 0.95 ? 0.38 : 0.20;
   } else if (m >= 0.45) {
-    p.specular = 0x8ea0b5; p.envMap = cube; p.combine = THREE.AddOperation; p.reflectivity = 0.25;
+    p.specular = 0x708299; p.envMap = cube; p.combine = THREE.AddOperation; p.reflectivity = 0.15;
   } else if (cc >= 0.4 || r <= 0.30) {
-    p.specular = 0xffeacc; p.envMap = cube; p.combine = THREE.AddOperation; p.reflectivity = 0.16;
+    p.specular = 0xd9b88c; p.envMap = cube; p.combine = THREE.AddOperation; p.reflectivity = 0.09;
   } else {
-    p.specular = 0x2a1c14;
+    p.specular = 0x241810;
   }
   return new THREE.MeshPhongMaterial(p);
 }
 
 function makeGlossyPBR(opts) { return makeFastCinemaMat(opts); }
 
-function applyCinemaStudioPBR(renderer, scene, exposure = 1.12) {
+function applyCinemaStudioPBR(renderer, scene, exposure = 0.86) {
   if (!renderer || !scene || typeof THREE === 'undefined') return;
   if (IS_CHROMEBOOK || window.innerWidth >= 1280) renderer.setPixelRatio(1.0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = exposure;
+  renderer.toneMappingExposure = Math.min(exposure, 0.88);
   renderer.outputEncoding = THREE.sRGBEncoding;
 }
 
