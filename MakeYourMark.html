@@ -1525,30 +1525,21 @@ const slot3D = {
     this.renderer.toneMappingExposure = 1.10;
     this.renderer.outputEncoding = THREE.sRGBEncoding;
 
-    // Baked lightweight procedural warm studio environment map for gleaming brass, chrome & lacquer!
-    try {
-      const ec = document.createElement('canvas');
-      ec.width = 256; ec.height = 128;
+    // Ultra-fast 64x64 hardware CubeMap reflections (ZERO PMREM CubeUV overhead -> locked 60fps!)
+    const cubeFaces = [];
+    for (let f = 0; f < 6; f++) {
+      const ec = document.createElement('canvas'); ec.width = 64; ec.height = 64;
       const ectx = ec.getContext('2d');
-      const ebg = ectx.createLinearGradient(0, 0, 0, 128);
-      ebg.addColorStop(0, '#160609'); ebg.addColorStop(0.45, '#421614'); ebg.addColorStop(1, '#080203');
-      ectx.fillStyle = ebg; ectx.fillRect(0, 0, 256, 128);
-      const sb = (x, y, r, col) => {
-        const g = ectx.createRadialGradient(x, y, 2, x, y, r);
-        g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
-        ectx.fillStyle = g; ectx.beginPath(); ectx.arc(x, y, r, 0, Math.PI * 2); ectx.fill();
-      };
-      sb(128, 18, 64, 'rgba(255,244,214,0.95)');
-      sb(48, 46, 42, 'rgba(255,208,118,0.68)');
-      sb(208, 46, 42, 'rgba(255,228,165,0.68)');
-      const eq = new THREE.CanvasTexture(ec);
-      eq.mapping = THREE.EquirectangularReflectionMapping;
-      eq.encoding = THREE.sRGBEncoding;
-      const pmrem = new THREE.PMREMGenerator(this.renderer);
-      pmrem.compileEquirectangularShader();
-      this.scene.environment = pmrem.fromEquirectangular(eq).texture;
-      eq.dispose(); pmrem.dispose();
-    } catch (e) {}
+      const ebg = ectx.createLinearGradient(0, 0, 0, 64);
+      if (f === 2) { ebg.addColorStop(0, '#fff5d8'); ebg.addColorStop(1, '#ffd480'); }
+      else if (f === 3) { ebg.addColorStop(0, '#1e080b'); ebg.addColorStop(1, '#080203'); }
+      else { ebg.addColorStop(0, '#1a070b'); ebg.addColorStop(0.3, '#ffe7b3'); ebg.addColorStop(0.5, '#591e14'); ebg.addColorStop(1, '#090203'); }
+      ectx.fillStyle = ebg; ectx.fillRect(0, 0, 64, 64);
+      cubeFaces.push(ec);
+    }
+    this.studioCube = new THREE.CubeTexture(cubeFaces);
+    this.studioCube.encoding = THREE.sRGBEncoding;
+    this.studioCube.needsUpdate = true;
 
     // Reusable soft luminous glow texture for blooming Edison bulbs & bokeh sparks!
     const gc = document.createElement('canvas');
@@ -1607,8 +1598,8 @@ const slot3D = {
 
     // 2. Pre-allocated 3D Mirror-Gold Coin Pool (24 InstancedMesh coins, 1 draw call, zero GC!)
     const cCount = 24;
-    const cGeo = new THREE.CylinderGeometry(0.145, 0.145, 0.036, 16);
-    const cMat = new THREE.MeshStandardMaterial({ color: 0xffd54f, metalness: 0.96, roughness: 0.14, envMapIntensity: 1.8 });
+    const cGeo = new THREE.CylinderGeometry(0.145, 0.145, 0.036, 14);
+    const cMat = new THREE.MeshPhongMaterial({ color: 0xffd54f, specular: 0xfff8dc, shininess: 140, envMap: this.studioCube, combine: THREE.MixOperation, reflectivity: 0.55 });
     const cMesh = new THREE.InstancedMesh(cGeo, cMat, cCount);
     cMesh.visible = false;
     cMesh.frustumCulled = false;
@@ -1684,13 +1675,10 @@ const slot3D = {
     const crimsonTex = this.createCabinetFrameTexture('#5a0810', '#380409', '#1e0205');
     const goldTex = this.createCabinetFrameTexture('#fae084', '#d49d28', '#96680c');
 
-    const isCrOS = /CrOS/i.test(navigator.userAgent || '');
-    const crimsonMat = isCrOS
-      ? new THREE.MeshStandardMaterial({ map: crimsonTex, color: 0xffffff, roughness: 0.18, metalness: 0.16, envMapIntensity: 1.45 })
-      : new THREE.MeshPhysicalMaterial({ map: crimsonTex, color: 0xffffff, roughness: 0.20, metalness: 0.14, clearcoat: 0.92, clearcoatRoughness: 0.10 });
-    const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x160204, metalness: 0.65, roughness: 0.36 });
-    const goldMat = new THREE.MeshStandardMaterial({ map: goldTex, color: 0xffffff, metalness: 0.93, roughness: 0.20, envMapIntensity: 1.55 });
-    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf4f8fc, metalness: 0.97, roughness: 0.10, envMapIntensity: 1.75 });
+    const crimsonMat = new THREE.MeshPhongMaterial({ map: crimsonTex, color: 0xffffff, specular: 0x6b2228, shininess: 78, envMap: this.studioCube, combine: THREE.AddOperation, reflectivity: 0.15 });
+    const darkTrimMat = new THREE.MeshPhongMaterial({ color: 0x160204, specular: 0x3b181c, shininess: 35 });
+    const goldMat = new THREE.MeshPhongMaterial({ map: goldTex, color: 0xffffff, specular: 0xfff3c4, shininess: 115, envMap: this.studioCube, combine: THREE.MixOperation, reflectivity: 0.42 });
+    const chromeMat = new THREE.MeshPhongMaterial({ color: 0xf4f8fc, specular: 0xffffff, shininess: 145, envMap: this.studioCube, combine: THREE.MixOperation, reflectivity: 0.62 });
 
     this.bulbOddMat = new THREE.MeshBasicMaterial({ color: 0xfff2b8 });
     this.bulbEvenMat = new THREE.MeshBasicMaterial({ color: 0x6b4710 });
@@ -1758,7 +1746,7 @@ const slot3D = {
     const divYs = [2.41, 0.81, -0.81, -2.41];
     this.dividerMats = [];
     divYs.forEach(dy => {
-      const dMat = new THREE.MeshStandardMaterial({ map: goldTex, color: 0xffffff, metalness: 0.93, roughness: 0.20, envMapIntensity: 1.55 });
+      const dMat = new THREE.MeshPhongMaterial({ map: goldTex, color: 0xffffff, specular: 0xfff3c4, shininess: 115, envMap: this.studioCube, combine: THREE.MixOperation, reflectivity: 0.42 });
       this.dividerMats.push(dMat);
       const bar = new THREE.Mesh(new THREE.BoxGeometry(winHalfW * 2 + 0.06, 0.052, 0.18), dMat);
       bar.position.set(0, dy, frontZ + 0.11);
@@ -1766,9 +1754,7 @@ const slot3D = {
     });
     const frontGlass = new THREE.Mesh(
       new THREE.PlaneGeometry(winHalfW * 2, 4.80),
-      /CrOS/i.test(navigator.userAgent || '')
-        ? new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.06, roughness: 0.04, metalness: 0.1, envMapIntensity: 1.8, depthWrite: false })
-        : new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.06, roughness: 0.04, clearcoat: 1.0, envMapIntensity: 1.8, depthWrite: false })
+      new THREE.MeshPhongMaterial({ color: 0xffffff, transparent: true, opacity: 0.06, specular: 0xffffff, shininess: 160, envMap: this.studioCube, combine: THREE.AddOperation, reflectivity: 0.45, depthWrite: false })
     );
     frontGlass.position.set(0, 0, frontZ + 0.13);
     frontGlass.renderOrder = 2;

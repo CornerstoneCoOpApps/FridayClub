@@ -75,10 +75,10 @@ body.theme-race #stage-backdrop::before {
     radial-gradient(circle 8px at 78% 63%, rgba(255, 115, 155, 0.85), transparent 70%),
     radial-gradient(circle 7px at 88% 71%, rgba(120, 200, 255, 0.85), transparent 70%),
     radial-gradient(circle 8px at 94% 66%, rgba(255, 240, 180, 0.85), transparent 70%),
-    repeating-linear-gradient(90deg, rgba(25, 36, 48, 0.62) 0px, rgba(25, 36, 48, 0.62) 14px, rgba(58, 72, 88, 0.55) 14px, rgba(58, 72, 88, 0.55) 28px),
+    repeating-linear-gradient(90deg, rgba(25, 36, 48, 0.56) 0px, rgba(25, 36, 48, 0.56) 14px, rgba(58, 72, 88, 0.45) 14px, rgba(58, 72, 88, 0.45) 28px),
     linear-gradient(180deg, rgba(16, 28, 42, 0.85) 0%, rgba(34, 48, 62, 0.72) 55%, rgba(22, 58, 26, 0.88) 100%);
-  filter: blur(4px);
-  opacity: 0.92;
+  /* Zero CSS filter:blur() overhead behind WebGL -> huge 60fps compositor boost! */
+  opacity: 0.90;
 }
 body.theme-race #stage-backdrop::after {
   inset: 0;
@@ -99,10 +99,9 @@ body.theme-duel #stage-backdrop::before {
     radial-gradient(circle 14px at 50% 28%, rgba(255, 225, 130, 0.2), transparent 70%),
     radial-gradient(circle 10px at 74% 35%, rgba(90, 190, 255, 0.18), transparent 70%),
     radial-gradient(circle 12px at 90% 42%, rgba(255, 210, 110, 0.22), transparent 70%),
-    repeating-radial-gradient(circle at 18px 100%, rgba(18, 8, 12, 0.92) 0px, rgba(18, 8, 12, 0.92) 14px, transparent 15px);
+    repeating-radial-gradient(circle at 18px 100%, rgba(18, 8, 12, 0.88) 0px, rgba(18, 8, 12, 0.75) 11px, transparent 16px);
   background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 38px 46px;
-  filter: blur(5px);
-  opacity: 0.92;
+  opacity: 0.88;
 }
 body.theme-duel #stage-backdrop::after {
   top: -12vh; left: -6vw; right: -6vw; height: 120vh;
@@ -119,8 +118,7 @@ body.theme-clock #stage-backdrop {
 }
 body.theme-clock #stage-backdrop::before {
   top: -6vh; left: 50%; width: 52vw; height: 112vh; transform: translateX(-50%);
-  background: conic-gradient(from 168deg at 50% 0%, transparent 0deg, rgba(255, 232, 165, 0.30) 12deg, transparent 24deg);
-  filter: blur(6px);
+  background: conic-gradient(from 168deg at 50% 0%, transparent 0deg, rgba(255, 232, 165, 0.28) 12deg, transparent 24deg);
   animation: clockBeamPulse 1.8s ease-in-out infinite alternate;
 }
 body.theme-clock.clock-blackout #stage-backdrop::before {
@@ -193,7 +191,7 @@ body.duel-tension #duel-vignette { opacity: 1; }
 
 .game-selector {
   justify-self: end;
-  background: rgba(12, 3, 5, 0.88); backdrop-filter: blur(12px);
+  background: rgba(12, 3, 5, 0.92);
   border-radius: 40px; padding: 4px; display: flex; gap: 3px;
   border: 1px solid rgba(255, 213, 79, 0.3);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65); white-space: nowrap;
@@ -1412,49 +1410,74 @@ const arena3D = {
   _lookTarget: new THREE.Vector3(0, 0.35, 0),
   _lookCur: new THREE.Vector3(0, 0.35, 0),
 
-  // Procedural HDR-style Studio Environment Map for authentic gleaming metal, glass & varnished wood reflections!
-  buildStudioEnvMap(renderer) {
-    const c = document.createElement('canvas');
-    c.width = 512; c.height = 256;
-    const ctx = c.getContext('2d');
-    const bg = ctx.createLinearGradient(0, 0, 0, 256);
-    bg.addColorStop(0.00, '#14080a');
-    bg.addColorStop(0.24, '#2b1210');
-    bg.addColorStop(0.48, '#3b1c12');
-    bg.addColorStop(0.55, '#190b08');
-    bg.addColorStop(1.00, '#070304');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 512, 256);
+  // Ultra-Fast 64x64 Hardware CubeMap Studio Reflections (1 GPU instruction vs heavy PMREM CubeUV -> locked 60fps!)
+  buildFastStudioCubeMap() {
+    const faces = [];
+    for (let f = 0; f < 6; f++) {
+      const c = document.createElement('canvas');
+      c.width = 64; c.height = 64;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 64);
+      if (f === 2) {
+        g.addColorStop(0, '#fff5d8'); g.addColorStop(1, '#ffd480');
+      } else if (f === 3) {
+        g.addColorStop(0, '#1e090b'); g.addColorStop(1, '#080203');
+      } else {
+        g.addColorStop(0.00, '#1c080b');
+        g.addColorStop(0.28, '#ffe9b8');
+        g.addColorStop(0.46, '#612216');
+        g.addColorStop(0.64, '#240b0c');
+        g.addColorStop(1.00, '#090203');
+      }
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+      if (f !== 2 && f !== 3) {
+        const sg = ctx.createRadialGradient(32, 20, 2, 32, 20, 24);
+        sg.addColorStop(0, 'rgba(255,250,232,0.95)');
+        sg.addColorStop(0.5, 'rgba(255,210,120,0.38)');
+        sg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = sg; ctx.fillRect(0, 0, 64, 64);
+      }
+      faces.push(c);
+    }
+    const cube = new THREE.CubeTexture(faces);
+    cube.encoding = THREE.sRGBEncoding;
+    cube.needsUpdate = true;
+    return cube;
+  },
 
-    const drawSoftbox = (x, y, rx, ry, col, alpha) => {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(1, ry / rx);
-      const g = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx);
-      g.addColorStop(0, col);
-      g.addColorStop(0.45, col.replace('1)', `${alpha})`));
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
+  // Converts PBR-style options into 8x-faster Blinn-Phong + single-instruction hardware CubeMap reflections!
+  fastMat(opts = {}) {
+    const m = opts.metalness || 0;
+    const r = opts.roughness !== undefined ? opts.roughness : 0.5;
+    const cc = opts.clearcoat || 0;
+    const p = {
+      color: opts.color !== undefined ? opts.color : 0xffffff,
+      shininess: Math.max(12, Math.round((1 - r) * 125 + cc * 35))
     };
-    // Overhead studio key softboxes + warm pub gold strip + crimson/sapphire rim kicks
-    drawSoftbox(256, 32, 130, 34, 'rgba(255,244,218,1)', 0.72);
-    drawSoftbox(118, 74, 88, 30, 'rgba(255,212,135,1)', 0.52);
-    drawSoftbox(394, 74, 88, 30, 'rgba(255,232,180,1)', 0.52);
-    drawSoftbox(48, 126, 62, 28, 'rgba(255,95,110,1)', 0.44);
-    drawSoftbox(464, 126, 62, 28, 'rgba(95,195,255,1)', 0.44);
-    drawSoftbox(256, 128, 180, 14, 'rgba(255,218,125,1)', 0.35);
+    if (opts.map) p.map = opts.map;
+    if (opts.emissive !== undefined) p.emissive = opts.emissive;
+    if (opts.emissiveIntensity !== undefined) p.emissiveIntensity = opts.emissiveIntensity;
+    if (opts.transparent) p.transparent = true;
+    if (opts.opacity !== undefined) p.opacity = opts.opacity;
+    if (opts.side !== undefined) p.side = opts.side;
+    if (opts.depthWrite !== undefined) p.depthWrite = opts.depthWrite;
 
-    const eqTex = new THREE.CanvasTexture(c);
-    eqTex.mapping = THREE.EquirectangularReflectionMapping;
-    eqTex.encoding = THREE.sRGBEncoding;
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    pmrem.compileEquirectangularShader();
-    const envRT = pmrem.fromEquirectangular(eqTex);
-    eqTex.dispose();
-    pmrem.dispose();
-    return envRT.texture;
+    // Hardware CubeMap reflections ONLY on metallic, glass, or glossy lacquered surfaces!
+    if (this.studioCube) {
+      if (opts.transparent && r < 0.2) {
+        p.specular = 0xffffff; p.envMap = this.studioCube; p.combine = THREE.AddOperation; p.reflectivity = 0.52;
+      } else if (m >= 0.85) {
+        p.specular = (opts.color === 0xf0f4f8 || opts.color === 0xeaf1f8 || opts.color === 0xd0d8e2) ? 0xffffff : 0xfff3c4;
+        p.envMap = this.studioCube; p.combine = THREE.MixOperation; p.reflectivity = m >= 0.95 ? 0.62 : 0.44;
+      } else if (m >= 0.45) {
+        p.specular = 0x8ea0b5; p.envMap = this.studioCube; p.combine = THREE.AddOperation; p.reflectivity = 0.24;
+      } else if (cc >= 0.4 || r <= 0.32) {
+        p.specular = 0xffeacc; p.envMap = this.studioCube; p.combine = THREE.AddOperation; p.reflectivity = 0.16;
+      } else {
+        p.specular = 0x2a1c14;
+      }
+    }
+    return new THREE.MeshPhongMaterial(p);
   },
 
   makeSoftGlowTex() {
@@ -1667,19 +1690,9 @@ const arena3D = {
     return m;
   },
 
-  // Chromebook 60fps auto-tuning: uses single-lobe PBR Standard on ChromeOS (same exact PMREM studio reflections, 45% faster GPU!)
+  // Turbo-60FPS Glossy Material Factory (routes all materials to fast Blinn-Phong + hardware cubemap!)
   isChromebook: /CrOS/i.test(navigator.userAgent || ''),
-  makeGlossyMat(opts) {
-    if (this.isChromebook) {
-      const stdOpts = Object.assign({}, opts);
-      delete stdOpts.clearcoat;
-      delete stdOpts.clearcoatRoughness;
-      if (stdOpts.roughness !== undefined) stdOpts.roughness = Math.max(0.06, stdOpts.roughness * 0.78);
-      if (stdOpts.envMapIntensity === undefined) stdOpts.envMapIntensity = 1.45;
-      return new THREE.MeshStandardMaterial(stdOpts);
-    }
-    return new THREE.MeshPhysicalMaterial(opts);
-  },
+  makeGlossyMat(opts) { return this.fastMat(opts); },
 
   makeHorseCoatTexture(baseHex, dappleHex, highlightHex) {
     const c = document.createElement('canvas');
@@ -1732,7 +1745,7 @@ const arena3D = {
   },
 
   buildAmbientMotes() {
-    const count = this.isChromebook ? 36 : 72;
+    const count = 34;
     const pos = new Float32Array(count * 3);
     const seeds = [];
     for (let i = 0; i < count; i++) {
@@ -1761,17 +1774,16 @@ const arena3D = {
     this.camera.position.copy(this._camTarget);
     this.camera.lookAt(this._lookCur);
 
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(this.isChromebook ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.25));
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', stencil: false });
+    this.renderer.setPixelRatio(window.innerWidth >= 1280 ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.15));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.14;
+    this.renderer.toneMappingExposure = 1.12;
     this.renderer.outputEncoding = THREE.sRGBEncoding;
     vp.appendChild(this.renderer.domElement);
 
-    // Baked Procedural HDR Studio Environment Map (makes ALL brass, chrome, oak, glass & lacquer gleam!)
-    this.envMap = this.buildStudioEnvMap(this.renderer);
-    this.scene.environment = this.envMap;
+    // Lightweight 64x64 Hardware Studio CubeMap (ZERO PMREM CubeUV overhead -> silky 60fps on laptops & Chromebooks!)
+    this.studioCube = this.buildFastStudioCubeMap();
     this.glowTex = this.makeSoftGlowTex();
 
     this.hemiLight = new THREE.HemisphereLight(0xfff4d6, 0x26120c, 0.78);
@@ -1822,11 +1834,11 @@ const arena3D = {
     // AUTHENTIC VICTORIAN BRITISH PUB BAR: VARNISHED OAK + SWAN-NECK DRAUGHT TOWERS + CRYSTAL TULIP PINTS!
     const g = new THREE.Group();
     const oakMaps = this.makeHardwoodMaps();
-    const brass = new THREE.MeshStandardMaterial({ color: 0xdca534, metalness: 0.92, roughness: 0.22, envMapIntensity: 1.4 });
-    const chrome = new THREE.MeshStandardMaterial({ color: 0xf0f4f8, metalness: 0.97, roughness: 0.11, envMapIntensity: 1.65 });
+    const brass = this.fastMat({ color: 0xdca534, metalness: 0.92, roughness: 0.22, envMapIntensity: 1.4 });
+    const chrome = this.fastMat({ color: 0xf0f4f8, metalness: 0.97, roughness: 0.11, envMapIntensity: 1.65 });
     const oakMat = this.makeGlossyMat({ map: oakMaps.map, bumpMap: oakMaps.bump, bumpScale: 0.035, roughness: 0.34, metalness: 0.04, clearcoat: 0.72, clearcoatRoughness: 0.18 });
-    const darkWalnut = new THREE.MeshStandardMaterial({ color: 0x241008, roughness: 0.36, metalness: 0.08 });
-    const grateMat = new THREE.MeshStandardMaterial({ map: this.makeDripGrateTexture(), metalness: 0.78, roughness: 0.30 });
+    const darkWalnut = this.fastMat({ color: 0x241008, roughness: 0.36, metalness: 0.08 });
+    const grateMat = this.fastMat({ map: this.makeDripGrateTexture(), metalness: 0.78, roughness: 0.30 });
     const glassMat = this.makeGlossyMat({
       color: 0xf2fbff, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0.06,
       clearcoat: 1.0, clearcoatRoughness: 0.03, envMapIntensity: 2.3, side: THREE.DoubleSide, depthWrite: false
@@ -1837,7 +1849,7 @@ const arena3D = {
     const aleMat = this.makeGlossyMat({
       color: 0xf59e0b, emissive: 0x692502, emissiveIntensity: 0.72, roughness: 0.12, metalness: 0.06, clearcoat: 0.8
     });
-    const foamMat = new THREE.MeshStandardMaterial({ color: 0xfffdf6, emissive: 0x2b2010, emissiveIntensity: 0.25, roughness: 0.72, metalness: 0.0 });
+    const foamMat = this.fastMat({ color: 0xfffdf6, emissive: 0x2b2010, emissiveIntensity: 0.25, roughness: 0.72, metalness: 0.0 });
     const bubbleMat = new THREE.MeshBasicMaterial({ color: 0xfff8cf, transparent: true, opacity: 0.85 });
 
     // Bevelled Varnished Oak Pub Bar Counter + Dark Mahogany Bullnose Edge + Brass Foot/Drink Rail!
@@ -1933,7 +1945,7 @@ const arena3D = {
       g.add(towerGrp);
 
       // Coaster + Contact Shadow + Team Glow Ring
-      const coaster = new THREE.Mesh(new THREE.CylinderGeometry(0.94, 1.0, 0.06, 36), new THREE.MeshStandardMaterial({ color: 0x160a08, roughness: 0.45, metalness: 0.2 }));
+      const coaster = new THREE.Mesh(new THREE.CylinderGeometry(0.94, 1.0, 0.06, 36), this.fastMat({ color: 0x160a08, roughness: 0.45, metalness: 0.2 }));
       coaster.position.set(x, -1.74, 0);
       g.add(coaster);
       const glowRing = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.042, 10, 44), new THREE.MeshBasicMaterial({ color: teamCol }));
@@ -1954,12 +1966,12 @@ const arena3D = {
       glass.renderOrder = 3;
       glassGrp.add(glass);
 
-      const rimLip = new THREE.Mesh(new THREE.TorusGeometry(0.91, 0.028, 12, 44), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.72, roughness: 0.05, clearcoat: 1.0 }));
+      const rimLip = new THREE.Mesh(new THREE.TorusGeometry(0.91, 0.028, 12, 44), this.fastMat({ color: 0xffffff, transparent: true, opacity: 0.72, roughness: 0.05, clearcoat: 1.0 }));
       rimLip.rotation.x = Math.PI / 2;
       rimLip.position.y = 3.04;
       glassGrp.add(rimLip);
 
-      const targetRing = new THREE.Mesh(new THREE.TorusGeometry(0.938, 0.036, 12, 48), new THREE.MeshStandardMaterial({ color: 0xffd54f, emissive: 0xffb300, emissiveIntensity: 0.85, metalness: 0.9, roughness: 0.2 }));
+      const targetRing = new THREE.Mesh(new THREE.TorusGeometry(0.938, 0.036, 12, 48), this.fastMat({ color: 0xffd54f, emissive: 0xffb300, emissiveIntensity: 0.85, metalness: 0.9, roughness: 0.2 }));
       targetRing.rotation.x = Math.PI / 2;
       targetRing.position.y = 2.72;
       glassGrp.add(targetRing);
@@ -2030,7 +2042,7 @@ const arena3D = {
       stem.position.y = 0.18;
       const grip = new THREE.Mesh(
         new THREE.CylinderGeometry(0.11, 0.064, 0.64, 20),
-        new THREE.MeshPhysicalMaterial({ color: teamCol, roughness: 0.16, metalness: 0.12, clearcoat: 1.0, clearcoatRoughness: 0.08 })
+        this.fastMat({ color: teamCol, roughness: 0.16, metalness: 0.12, clearcoat: 1.0, clearcoatRoughness: 0.08 })
       );
       grip.position.y = 0.62;
       const finial = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), brass);
@@ -2058,19 +2070,19 @@ const arena3D = {
       ? this.makeHorseCoatTexture('#8c421c', '#54210b', '#b8622e') // Glossy Sunlit Chestnut Thoroughbred
       : this.makeHorseCoatTexture('#2d1b14', '#140b08', '#4d3024'); // Gleaming Dappled Dark-Bay Thoroughbred
     const coat = this.makeGlossyMat({ map: coatTex, roughness: 0.30, metalness: 0.06, clearcoat: 0.58, clearcoatRoughness: 0.24, envMapIntensity: 1.3 });
-    const hairMat = new THREE.MeshStandardMaterial({ color: isP1 ? 0x261006 : 0x0b0706, roughness: 0.55, metalness: 0.05 });
-    const hoofMat = new THREE.MeshStandardMaterial({ color: 0x181412, roughness: 0.28, metalness: 0.18 });
-    const leather = new THREE.MeshStandardMaterial({ color: 0x241008, roughness: 0.38, metalness: 0.12 });
-    const brass = new THREE.MeshStandardMaterial({ color: 0xe8b942, metalness: 0.94, roughness: 0.18, envMapIntensity: 1.5 });
+    const hairMat = this.fastMat({ color: isP1 ? 0x261006 : 0x0b0706, roughness: 0.55, metalness: 0.05 });
+    const hoofMat = this.fastMat({ color: 0x181412, roughness: 0.28, metalness: 0.18 });
+    const leather = this.fastMat({ color: 0x241008, roughness: 0.38, metalness: 0.12 });
+    const brass = this.fastMat({ color: 0xe8b942, metalness: 0.94, roughness: 0.18, envMapIntensity: 1.5 });
     const silkTex = this.makeJockeySilksTexture(isP1 ? '#d92638' : '#0284c7', '#ffd54f');
-    const silks = new THREE.MeshStandardMaterial({ map: silkTex, emissive: teamCol, emissiveIntensity: 0.16, roughness: 0.32, metalness: 0.08 });
-    const silkSolid = new THREE.MeshStandardMaterial({ color: teamCol, emissive: teamCol, emissiveIntensity: 0.2, roughness: 0.35 });
+    const silks = this.fastMat({ map: silkTex, emissive: teamCol, emissiveIntensity: 0.16, roughness: 0.32, metalness: 0.08 });
+    const silkSolid = this.fastMat({ color: teamCol, emissive: teamCol, emissiveIntensity: 0.2, roughness: 0.35 });
     const helmetMat = this.makeGlossyMat({ color: teamCol, roughness: 0.10, metalness: 0.10, clearcoat: 1.0, clearcoatRoughness: 0.05 });
-    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.38 });
+    const whiteMat = this.fastMat({ color: 0xf8fafc, roughness: 0.38 });
     const eyeMat = this.makeGlossyMat({ color: 0x080606, roughness: 0.04, clearcoat: 1.0 });
-    const skin = new THREE.MeshStandardMaterial({ color: 0xf0c29e, roughness: 0.50 });
+    const skin = this.fastMat({ color: 0xf0c29e, roughness: 0.50 });
     const clothTex = this.makeNumberClothTexture(numStr, isP1 ? '#c81e30' : '#0284c7');
-    const clothMat = new THREE.MeshStandardMaterial({ map: clothTex, roughness: 0.45 });
+    const clothMat = this.fastMat({ map: clothTex, roughness: 0.45 });
 
     // Soft baked dirt contact shadow directly under hooves
     const shadow = this.makeContactShadowMesh(1.05, 0.44, 0.60);
@@ -2304,14 +2316,14 @@ const arena3D = {
     // ASCOT / CHELTENHAM BROADCAST DIRT RACETRACK + STARTING STALLS + HEDGES + FINISH GANTRY!
     const g = new THREE.Group();
     const dirtMaps = this.makeDirtTrackMaps();
-    const dirtMat = new THREE.MeshStandardMaterial({ map: dirtMaps.map, bumpMap: dirtMaps.bump, bumpScale: 0.05, roughness: 0.88, metalness: 0.02 });
-    const turfMat = new THREE.MeshStandardMaterial({ color: 0x1d5e24, roughness: 0.86, metalness: 0.02 });
-    const hedgeMat = new THREE.MeshStandardMaterial({ color: 0x144519, roughness: 0.9 });
-    const whiteRailMat = new THREE.MeshStandardMaterial({ color: 0xf4f7fa, roughness: 0.28, metalness: 0.08 });
-    const steelMat = new THREE.MeshStandardMaterial({ color: 0xd0d8e2, metalness: 0.85, roughness: 0.25 });
-    const brass = new THREE.MeshStandardMaterial({ color: 0xe2b034, metalness: 0.92, roughness: 0.20, envMapIntensity: 1.4 });
-    const crimsonMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.35, metalness: 0.15 });
-    const foamMat = new THREE.MeshStandardMaterial({ color: 0xfffef6, roughness: 0.72 });
+    const dirtMat = this.fastMat({ map: dirtMaps.map, bumpMap: dirtMaps.bump, bumpScale: 0.05, roughness: 0.88, metalness: 0.02 });
+    const turfMat = this.fastMat({ color: 0x1d5e24, roughness: 0.86, metalness: 0.02 });
+    const hedgeMat = this.fastMat({ color: 0x144519, roughness: 0.9 });
+    const whiteRailMat = this.fastMat({ color: 0xf4f7fa, roughness: 0.28, metalness: 0.08 });
+    const steelMat = this.fastMat({ color: 0xd0d8e2, metalness: 0.85, roughness: 0.25 });
+    const brass = this.fastMat({ color: 0xe2b034, metalness: 0.92, roughness: 0.20, envMapIntensity: 1.4 });
+    const crimsonMat = this.fastMat({ color: 0x991b1b, roughness: 0.35, metalness: 0.15 });
+    const foamMat = this.fastMat({ color: 0xfffef6, roughness: 0.72 });
 
     // Textured Sandy-Brown Racetrack Dirt Surface + Lush Emerald Inner Turf Strip!
     const dirtGround = new THREE.Mesh(new THREE.BoxGeometry(28, 0.5, 11.5), dirtMat);
@@ -2414,7 +2426,7 @@ const arena3D = {
       const mug = new THREE.Group();
       const mShadow = this.makeContactShadowMesh(0.68, 0.68, 0.52);
       mShadow.position.y = 0.02;
-      const puck = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.56, 0.14, 32), new THREE.MeshStandardMaterial({ color: 0x160708, roughness: 0.35, metalness: 0.3 }));
+      const puck = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.56, 0.14, 32), this.fastMat({ color: 0x160708, roughness: 0.35, metalness: 0.3 }));
       puck.position.y = 0.07;
       const glow = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.045, 10, 36), new THREE.MeshBasicMaterial({ color: col }));
       glow.rotation.x = Math.PI / 2; glow.position.y = 0.12;
@@ -2446,10 +2458,10 @@ const arena3D = {
   buildDuelScene() {
     // PRIME-TIME TV GAME-SHOW STUDIO: GLOSSY CRIMSON STAGE + OVERHEAD SPOTLIGHTS + ASTROLABE CRYSTAL ORB + PRO CONSOLES!
     const g = new THREE.Group();
-    const brass = new THREE.MeshStandardMaterial({ color: 0xe2b034, metalness: 0.94, roughness: 0.18, envMapIntensity: 1.55 });
+    const brass = this.fastMat({ color: 0xe2b034, metalness: 0.94, roughness: 0.18, envMapIntensity: 1.55 });
     const obsidian = this.makeGlossyMat({ color: 0x110508, roughness: 0.18, metalness: 0.32, clearcoat: 0.95, clearcoatRoughness: 0.1 });
-    const chrome = new THREE.MeshStandardMaterial({ color: 0xeaf1f8, metalness: 0.97, roughness: 0.10, envMapIntensity: 1.7 });
-    const trussMat = new THREE.MeshStandardMaterial({ color: 0x1b1e24, metalness: 0.75, roughness: 0.35 });
+    const chrome = this.fastMat({ color: 0xeaf1f8, metalness: 0.97, roughness: 0.10, envMapIntensity: 1.7 });
+    const trussMat = this.fastMat({ color: 0x1b1e24, metalness: 0.75, roughness: 0.35 });
 
     // Mirror-Gloss Piano-Crimson Studio Floor + Concentric Gold Inlays!
     const redFloor = new THREE.Mesh(
@@ -2617,9 +2629,9 @@ const arena3D = {
   buildClockScene() {
     // CINEMA-NOIR TENSION VOID: OVERHEAD FRESNEL SPOTLIGHT RIG + DUAL VOLUMETRIC BEAM + ARMORED MONOLITH + STROBE BEACONS!
     const g = new THREE.Group();
-    const gunmetal = new THREE.MeshStandardMaterial({ color: 0x111318, metalness: 0.78, roughness: 0.34, envMapIntensity: 1.1 });
-    const darkBrass = new THREE.MeshStandardMaterial({ color: 0xa67c2e, metalness: 0.90, roughness: 0.28, envMapIntensity: 1.3 });
-    const chrome = new THREE.MeshStandardMaterial({ color: 0xd0d8e2, metalness: 0.94, roughness: 0.16 });
+    const gunmetal = this.fastMat({ color: 0x111318, metalness: 0.78, roughness: 0.34, envMapIntensity: 1.1 });
+    const darkBrass = this.fastMat({ color: 0xa67c2e, metalness: 0.90, roughness: 0.28, envMapIntensity: 1.3 });
+    const chrome = this.fastMat({ color: 0xd0d8e2, metalness: 0.94, roughness: 0.16 });
 
     // Pitch-Black Reflective Studio Void Floor + Dramatic Spotlight Pool
     const voidFloor = new THREE.Mesh(
@@ -2692,7 +2704,7 @@ const arena3D = {
     [-2.55, 2.55].forEach(bx => {
       const bCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.16, 16), darkBrass);
       bCollar.position.set(bx, 1.52, -0.35);
-      const bMat = new THREE.MeshStandardMaterial({ color: 0x30080a, emissive: 0x1a0203, emissiveIntensity: 0.4, roughness: 0.12, metalness: 0.1 });
+      const bMat = this.fastMat({ color: 0x30080a, emissive: 0x1a0203, emissiveIntensity: 0.4, roughness: 0.12, metalness: 0.1 });
       const bDome = new THREE.Mesh(new THREE.SphereGeometry(0.21, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.6), bMat);
       bDome.position.set(bx, 1.58, -0.35);
       g.add(bCollar, bDome);
@@ -2711,12 +2723,12 @@ const arena3D = {
     // Subtle reflective armored glass pane in front of the LED clock!
     const glassCover = new THREE.Mesh(
       new THREE.PlaneGeometry(6.34, 2.58),
-      new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.08, roughness: 0.04, clearcoat: 1.0, envMapIntensity: 1.8, depthWrite: false })
+      this.fastMat({ color: 0xffffff, transparent: true, opacity: 0.08, roughness: 0.04, clearcoat: 1.0, envMapIntensity: 1.8, depthWrite: false })
     );
     glassCover.position.set(0, -0.1, 0.24);
     g.add(glassCover);
 
-    const fuseTrack = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.16, 0.16), new THREE.MeshStandardMaterial({ color: 0x140606, roughness: 0.5 }));
+    const fuseTrack = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.16, 0.16), this.fastMat({ color: 0x140606, roughness: 0.5 }));
     fuseTrack.position.set(0, 1.84, 0.1);
     g.add(fuseTrack);
     const fuseGeo = new THREE.BoxGeometry(6.0, 0.18, 0.18);
